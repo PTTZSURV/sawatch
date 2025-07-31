@@ -63,7 +63,7 @@ export default function SurveyPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
-            <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+            <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
             </Button>
