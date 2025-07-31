@@ -23,18 +23,38 @@ export default function SurveyPage() {
     const [isPlaying, setIsPlaying] = useState(false);
 
     useEffect(() => {
-        fetch('/data/surveys.json')
-            .then(res => res.json())
-            .then(data => {
+        const getSurvey = async () => {
+            // First, try to get the survey from localStorage
+            const storedSurveys = localStorage.getItem('shuffledSurveys');
+            if (storedSurveys) {
+                const surveys: Survey[] = JSON.parse(storedSurveys);
+                const foundSurvey = surveys.find((s) => s.surveyId === id);
+                if (foundSurvey) {
+                    setSurvey(foundSurvey);
+                    return;
+                }
+            }
+
+            // Fallback to fetching if not in localStorage
+            try {
+                const res = await fetch('/data/surveys.json');
+                const data = await res.json();
                 const foundSurvey = data.surveys.find((s: Survey) => s.surveyId === id);
                 setSurvey(foundSurvey);
-            });
+            } catch (error) {
+                console.error("Failed to fetch survey:", error);
+            }
+        };
+
+        getSurvey();
     }, [id]);
 
     useEffect(() => {
         if (timeLeft > 0 && survey && isPlaying) {
             const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
             return () => clearTimeout(timer);
+        } else if (timeLeft === 0 && isPlaying) {
+            // Optional: Auto-enable claim button or give a visual cue
         }
     }, [timeLeft, survey, isPlaying]);
 
@@ -54,12 +74,22 @@ export default function SurveyPage() {
     const handleSkip = () => {
         router.push('/dashboard');
     }
+
+    const handlePlay = () => {
+        if (!isPlaying) {
+            setIsPlaying(true);
+            setTimeLeft(15); // Reset timer on play
+        }
+    }
     
-    const progress = survey ? ((15 - timeLeft) / 15) * 100 : 0;
+    const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
 
     const getYouTubeThumbnail = (url: string) => {
-        const videoId = url.split('embed/')[1];
-        return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        const videoIdMatch = url.match(/embed\/([^?]+)/);
+        if (videoIdMatch && videoIdMatch[1]) {
+            return `https://img.youtube.com/vi/${videoIdMatch[1]}/hqdefault.jpg`;
+        }
+        return 'https://placehold.co/1280x720.png'; // Fallback thumbnail
     }
 
     if (!survey) return (
@@ -82,7 +112,7 @@ export default function SurveyPage() {
                 <CardContent>
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
                         {!isPlaying ? (
-                            <div className="w-full h-full cursor-pointer relative" onClick={() => setIsPlaying(true)}>
+                            <div className="w-full h-full cursor-pointer relative" onClick={handlePlay}>
                                 <Image 
                                     src={getYouTubeThumbnail(survey.surveyVideoUrl)} 
                                     alt="Video thumbnail"
@@ -114,10 +144,10 @@ export default function SurveyPage() {
                             {!isPlaying ? "Click play to start the video and timer." : timeLeft > 0 ? `You can skip in ${timeLeft} seconds...` : "You can now claim your earnings or skip."}
                         </p>
                         <div className="flex justify-center gap-4">
-                            <Button onClick={handleClaim} disabled={timeLeft > 0 || earned} className="bg-primary hover:bg-primary/90">
+                            <Button onClick={handleClaim} disabled={!isPlaying || timeLeft > 0 || earned} className="bg-primary hover:bg-primary/90">
                                 {earned ? 'Claimed!' : `Claim Kshs ${survey.surveyAmount}`}
                             </Button>
-                            <Button onClick={handleSkip} variant="secondary" disabled={timeLeft > 0}>
+                            <Button onClick={handleSkip} variant="secondary" disabled={timeLeft > 0 && isPlaying}>
                                 Skip Video
                             </Button>
                         </div>
