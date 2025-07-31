@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2 } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 
 
 export default function DashboardPage() {
-    const { balance, points, plan, withdraw } = useUser();
+    const { balance, points, plan, withdraw, watchedSurveyIds } = useUser();
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -72,7 +72,9 @@ export default function DashboardPage() {
     };
     const { surveyLimit, minWithdrawal } = getPlanLimits(plan);
 
-    const handleSurveyClick = (e: React.MouseEvent, isLocked: boolean, surveyId: string) => {
+    const handleSurveyClick = (e: React.MouseEvent, isDisabled: boolean, isLocked: boolean, surveyId: string) => {
+        if(isDisabled) return;
+
         if (isLocked) {
             e.preventDefault();
             router.push('/dashboard/upgrade');
@@ -200,10 +202,13 @@ export default function DashboardPage() {
             {/* Surveys Section */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {surveys.map((survey, index) => {
-                    const isLocked = index >= surveyLimit;
+                    const isWatched = watchedSurveyIds.includes(survey.surveyId);
+                    const isLocked = index >= surveyLimit && !isWatched;
+                    const isDisabled = isWatched || (index >= surveyLimit);
+
                     return (
-                        <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isLocked })}>
-                            <Card className={cn('transition-colors flex flex-col h-full', isLocked ? 'bg-muted/50 border-dashed' : 'hover:border-primary')}>
+                        <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isDisabled, 'opacity-60': isWatched })}>
+                            <Card className={cn('transition-colors flex flex-col h-full', isLocked ? 'bg-muted/50 border-dashed' : 'hover:border-primary', { 'border-green-500': isWatched })}>
                                 <CardHeader>
                                     <div className="flex justify-between items-start">
                                         <div>
@@ -212,6 +217,8 @@ export default function DashboardPage() {
                                         </div>
                                         {isLocked ? (
                                             <Lock className="h-6 w-6 text-muted-foreground" />
+                                        ) : isWatched ? (
+                                            <CheckCircle className="h-6 w-6 text-green-500" />
                                         ) : (
                                             <>
                                                 {index === 0 && !survey.surveyPaid ? (
@@ -224,8 +231,8 @@ export default function DashboardPage() {
                                     </div>
                                 </CardHeader>
                                 <CardContent className="mt-auto">
-                                    <Button className={cn("w-full", isLocked && 'bg-gray-400')} disabled={isLocked}>
-                                        {isLocked ? <><Lock className="mr-2 h-4 w-4" /> Locked</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
+                                    <Button className={cn("w-full", (isLocked || isWatched) && 'bg-gray-400')} disabled={isDisabled}>
+                                        {isLocked ? <><Lock className="mr-2 h-4 w-4" /> Locked</> : isWatched ? <><CheckCircle className="mr-2 h-4 w-4" /> Watched</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
                                     </Button>
                                 </CardContent>
                             </Card>

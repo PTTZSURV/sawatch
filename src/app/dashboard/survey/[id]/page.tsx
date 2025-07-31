@@ -13,7 +13,7 @@ import { ArrowLeft } from 'lucide-react';
 export default function SurveyPage() {
     const { id } = useParams();
     const router = useRouter();
-    const { addBalance } = useUser();
+    const { addBalance, addWatchedSurvey } = useUser();
     const { toast } = useToast();
 
     const [survey, setSurvey] = useState<Survey | null>(null);
@@ -39,6 +39,7 @@ export default function SurveyPage() {
     const handleClaim = () => {
         if (survey && !earned) {
             addBalance(survey.surveyAmount);
+            addWatchedSurvey(survey.surveyId);
             toast({
                 title: "Earnings Claimed!",
                 description: `You've earned Kshs ${survey.surveyAmount}.`,
