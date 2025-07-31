@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock } from 'lucide-react';
+import { Crown, Video, Lock, Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -21,11 +21,19 @@ import { Survey } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
 
 export default function DashboardPage() {
-    const { balance, points, plan } = useUser();
+    const { balance, points, plan, withdraw } = useUser();
     const router = useRouter();
+    const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
+    const [withdrawalAmount, setWithdrawalAmount] = useState('');
+    const [withdrawalError, setWithdrawalError] = useState('');
+    const [isWithdrawing, setIsWithdrawing] = useState(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
 
     useEffect(() => {
         fetch('/data/surveys.json')
@@ -33,21 +41,21 @@ export default function DashboardPage() {
             .then(data => setSurveys(data.surveys));
     }, []);
 
-    const getSurveyLimit = (currentPlan: string) => {
+    const getPlanLimits = (currentPlan: string) => {
         switch (currentPlan) {
             case 'Free Account':
-                return 1;
+                return { surveyLimit: 1, minWithdrawal: 4500 };
             case 'Business Basic':
-                return 4;
+                return { surveyLimit: 4, minWithdrawal: 3500 };
             case 'Business Premium':
-                return 6;
+                return { surveyLimit: 6, minWithdrawal: 2500 };
             case 'Business Expert':
-                return 10;
+                return { surveyLimit: 10, minWithdrawal: 1500 };
             default:
-                return 1;
+                return { surveyLimit: 1, minWithdrawal: 4500 };
         }
     };
-    const surveyLimit = getSurveyLimit(plan);
+    const { surveyLimit, minWithdrawal } = getPlanLimits(plan);
 
     const handleSurveyClick = (e: React.MouseEvent, isLocked: boolean, surveyId: string) => {
         if (isLocked) {
@@ -57,6 +65,44 @@ export default function DashboardPage() {
             router.push(`/dashboard/survey/${surveyId}`);
         }
     };
+
+    const handleWithdrawalRequest = () => {
+        setIsWithdrawing(true);
+        setWithdrawalError('');
+        const amount = parseFloat(withdrawalAmount);
+
+        if (isNaN(amount) || amount <= 0) {
+            setWithdrawalError("Please enter a valid amount.");
+            setIsWithdrawing(false);
+            return;
+        }
+
+        if (amount > balance) {
+            setWithdrawalError("Withdrawal amount cannot exceed your balance.");
+            setIsWithdrawing(false);
+            return;
+        }
+        
+        if(amount < minWithdrawal) {
+             setWithdrawalError(`The minimum withdrawal for the ${plan} plan is Ksh ${minWithdrawal}.`);
+             setIsWithdrawing(false);
+             return;
+        }
+        
+        // Simulate API call
+        setTimeout(() => {
+            withdraw(amount);
+            toast({
+                title: "Withdrawal Request Successful",
+                description: "Your request is being processed and will be completed within 3 working days. Your plan has been reset. Continue earning!",
+                duration: 5000,
+            });
+            setIsWithdrawing(false);
+            setWithdrawalAmount('');
+            setDialogOpen(false);
+        }, 1500)
+
+    }
 
     return (
         <div className="space-y-8">
@@ -94,7 +140,7 @@ export default function DashboardPage() {
             
             <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-headline font-bold">Surveys For You Today</h2>
-                <Dialog>
+                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                     <DialogTrigger asChild>
                         <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Withdraw</Button>
                     </DialogTrigger>
@@ -106,19 +152,31 @@ export default function DashboardPage() {
                             </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 py-4">
-                            <p>Current Balance: <span className="font-bold">Kshs {balance.toFixed(2)}</span></p>
+                            <div className="flex justify-between">
+                                <span>Current Balance:</span><span className="font-bold">Kshs {balance.toFixed(2)}</span>
+                            </div>
+                             <div className="flex justify-between">
+                                <span>Minimum Withdrawal:</span><span className="font-bold">Kshs {minWithdrawal}</span>
+                            </div>
                             <div className="space-y-2">
                                 <Label htmlFor="amount">Amount to withdraw</Label>
-                                <Input id="amount" type="number" placeholder="e.g. 3000" />
+                                <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
                             </div>
+                            {withdrawalError && (
+                                <Alert variant="destructive">
+                                    <AlertDescription>{withdrawalError}</AlertDescription>
+                                </Alert>
+                            )}
                         </div>
                         <DialogFooter>
                             <DialogClose asChild>
-                                <Button type="button" variant="secondary">
+                                <Button type="button" variant="secondary" disabled={isWithdrawing}>
                                 Cancel
                                 </Button>
                             </DialogClose>
-                            <Button type="submit">Request Withdrawal</Button>
+                            <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount}>
+                                {isWithdrawing ? <Loader2 className="animate-spin" /> : "Request Withdrawal" }
+                            </Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>

@@ -10,6 +10,7 @@ interface UserContextType {
   addBalance: (amount: number) => void;
   addPoints: (amount: number) => void;
   setPlan: (plan: string) => void;
+  withdraw: (amount: number) => void;
   isAuthenticated: boolean;
   login: () => void;
   logout: () => void;
@@ -38,9 +39,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     setIsFirstLogin(true);
   };
   const completeFirstLogin = () => setIsFirstLogin(false);
+  const withdraw = (amount: number) => {
+    setBalance((prev) => prev - amount);
+    setPlan('Free Account');
+  }
 
   return (
-    <UserContext.Provider value={{ balance, points, plan, addBalance, addPoints, setPlan, isAuthenticated, login, logout, isFirstLogin, completeFirstLogin }}>
+    <UserContext.Provider value={{ balance, points, plan, addBalance, addPoints, setPlan, withdraw, isAuthenticated, login, logout, isFirstLogin, completeFirstLogin }}>
       {children}
     </UserContext.Provider>
   );
