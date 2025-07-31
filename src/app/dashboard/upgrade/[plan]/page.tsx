@@ -12,6 +12,16 @@ import { useToast } from '@/hooks/use-toast';
 import { validatePayment } from '@/ai/flows/validate-payment-flow';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose
+} from "@/components/ui/dialog";
 
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
@@ -82,59 +92,72 @@ export default function UpgradePlanDetailsPage() {
     if (!plan) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
 
     return (
-        <div>
+        <div className="max-w-xl mx-auto">
             <Button variant="ghost" onClick={() => router.back()} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Plans
             </Button>
-            <div className="grid md:grid-cols-2 gap-8">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="font-headline">How To Pay</CardTitle>
-                        <CardDescription>Follow these steps to complete your upgrade.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3 text-sm">
-                        <p>1. Go to your M-PESA menu.</p>
-                        <p>2. Select: <span className="font-semibold">Lipa na M-PESA</span></p>
-                        <p>3. Select: <span className="font-semibold">Buy Goods and Services</span></p>
-                        <div>
-                            <p>4. Enter Till No:</p>
-                            <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                                <span className="font-mono font-bold text-lg">{tillNumber}</span>
-                                <Button size="icon" variant="ghost" onClick={() => copyToClipboard(tillNumber)}>
-                                    <Copy className="h-4 w-4" />
-                                </Button>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">How To Pay</CardTitle>
+                    <CardDescription>Follow these steps to complete your upgrade to the <span className="font-bold text-primary">{plan.planName}</span> plan.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm">
+                    <p>1. Go to your M-PESA menu.</p>
+                    <p>2. Select: <span className="font-semibold">Lipa na M-PESA</span></p>
+                    <p>3. Select: <span className="font-semibold">Buy Goods and Services</span></p>
+                    <div>
+                        <p>4. Enter Till No:</p>
+                        <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
+                            <span className="font-mono font-bold text-lg">{tillNumber}</span>
+                            <Button size="icon" variant="ghost" onClick={() => copyToClipboard(tillNumber)}>
+                                <Copy className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </div>
+                    <p>5. Enter Amount: <span className="font-bold">Ksh {plan.price}</span></p>
+                    <p>6. Enter your M-PESA PIN and confirm.</p>
+                    <p>7. Once you receive the confirmation SMS, click the button below.</p>
+                </CardContent>
+                <CardFooter>
+                     <Dialog>
+                        <DialogTrigger asChild>
+                            <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">I have paid, Confirm Payment</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Confirm Your Payment</DialogTitle>
+                                <DialogDescription>
+                                    Paste the M-PESA confirmation message you received below to finalize your upgrade.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4 py-4">
+                               <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {plan.price}</span></div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="mpesa-message">M-PESA Message</Label>
+                                    <Textarea 
+                                        id="mpesa-message"
+                                        placeholder="Paste the M-PESA confirmation SMS here..."
+                                        value={mpesaMessage}
+                                        onChange={(e) => setMpesaMessage(e.target.value)}
+                                        rows={6}
+                                    />
+                                </div>
                             </div>
-                        </div>
-                        <p>5. Enter Amount: <span className="font-bold">Ksh {plan.price}</span></p>
-                        <p>6. Enter your M-PESA PIN and confirm.</p>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="font-headline">Confirm Your Payment</CardTitle>
-                        <CardDescription>Paste the M-PESA confirmation message you received below.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {plan.price}</span></div>
-                        <div className="space-y-2">
-                             <Label htmlFor="mpesa-message">M-PESA Message</Label>
-                             <Textarea 
-                                id="mpesa-message"
-                                placeholder="Paste the M-PESA confirmation SMS here..."
-                                value={mpesaMessage}
-                                onChange={(e) => setMpesaMessage(e.target.value)}
-                                rows={6}
-                             />
-                        </div>
-                    </CardContent>
-                    <CardFooter>
-                        <Button onClick={handleConfirmPayment} disabled={isLoading || !mpesaMessage} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                           {isLoading ? <Loader2 className="animate-spin" /> : "I have paid, Confirm Payment"}
-                        </Button>
-                    </CardFooter>
-                </Card>
-            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="secondary">
+                                    Cancel
+                                    </Button>
+                                </DialogClose>
+                                <Button onClick={handleConfirmPayment} disabled={isLoading || !mpesaMessage}>
+                                    {isLoading ? <Loader2 className="animate-spin" /> : "Confirm Payment"}
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </CardFooter>
+            </Card>
         </div>
     );
 }
