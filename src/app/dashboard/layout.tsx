@@ -8,29 +8,33 @@ import { Button } from '@/components/ui/button';
 import { Menu, Wallet } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import Link from 'next/link';
+import { Loader2 } from 'lucide-react';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { isAuthenticated } = useUser();
+  const { isAuthenticated, isLoaded } = useUser();
   const router = useRouter();
 
   useEffect(() => {
     // A timeout to prevent flash of redirecting message on fast loads
-    const timer = setTimeout(() => {
-        if (!isAuthenticated) {
-            router.push('/login');
-        }
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [isAuthenticated, router]);
+    if (isLoaded) {
+      const timer = setTimeout(() => {
+          if (!isAuthenticated) {
+              router.push('/login');
+          }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [isAuthenticated, router, isLoaded]);
 
-  if (!isAuthenticated) {
+  if (!isLoaded || !isAuthenticated) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
-            <p>Redirecting to login...</p>
+            <Loader2 className="h-8 w-8 animate-spin" />
+            <p className="ml-2">Loading dashboard...</p>
         </div>
     );
   }

@@ -3,11 +3,13 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { User, defaultUsers, Referral } from '@/lib/types';
+import { Loader2 } from 'lucide-react';
 
 
 interface UserContextType {
   user: User | null;
   isAuthenticated: boolean;
+  isLoaded: boolean;
   login: (email: string, password?: string) => Promise<boolean>;
   logout: () => void;
   signup: (name: string, email: string, referralCode?: string) => Promise<boolean>;
@@ -223,6 +225,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const value = {
         user,
         isAuthenticated,
+        isLoaded,
         login,
         logout,
         signup,
@@ -238,7 +241,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     if (!isLoaded) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-background">
-                <p>Loading...</p>
+                <Loader2 className="h-8 w-8 animate-spin" />
             </div>
         );
     }
