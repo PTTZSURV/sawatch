@@ -15,6 +15,7 @@ const ValidatePaymentInputSchema = z.object({
   message: z.string().describe('The M-PESA confirmation message.'),
   planName: z.string().describe('The name of the plan the user is trying to purchase.'),
   planPrice: z.string().describe('The price of the plan the user is trying to purchase.'),
+  tillName: z.string().describe('The M-PESA Till Name the payment should be made to.'),
 });
 export type ValidatePaymentInput = z.infer<typeof ValidatePaymentInputSchema>;
 
@@ -37,7 +38,7 @@ Your task is to validate an M-PESA payment confirmation message.
 
 A valid message must meet the following criteria:
 1. It must be a legitimate-looking M-PESA confirmation message.
-2. The merchant name must be 'FORFIXED HQ'.
+2. The merchant name must be '{{{tillName}}}'.
 3. The amount paid must be exactly Ksh {{{planPrice}}}.
 4. The message content should ideally mention the plan '{{{planName}}}', but verifying the merchant and exact amount is most important.
 

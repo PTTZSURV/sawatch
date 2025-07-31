@@ -23,18 +23,23 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 
+type PaymentDetails = {
+    tillName: string;
+    tillNumber: string;
+}
+
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
     const router = useRouter();
     const { setPlan } = useUser();
     const { toast } = useToast();
-    const [plan, setPlanDetails] = useState<Plan | null>(null);
+    const [planDetails, setPlanDetails] = useState<Plan | null>(null);
+    const [paymentDetails, setPaymentDetails] = useState<PaymentDetails | null>(null);
     const [mpesaMessage, setMpesaMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
 
     const planName = decodeURIComponent(params.plan as string);
-    const tillNumber = "5372725"; // From prompt
 
     useEffect(() => {
         if (planName) {
@@ -43,6 +48,7 @@ export default function UpgradePlanDetailsPage() {
                 .then(data => {
                     const foundPlan = data.surveyPlans.find((p: Plan) => p.planName === planName);
                     setPlanDetails(foundPlan);
+                    setPaymentDetails(data.mpesaPaymentDetails);
                 });
         }
     }, [planName]);
@@ -53,21 +59,22 @@ export default function UpgradePlanDetailsPage() {
     };
 
     const handleConfirmPayment = async () => {
-        if(!plan) return;
+        if(!planDetails || !paymentDetails) return;
 
         setIsLoading(true);
         try {
             const validationResult = await validatePayment({
                 message: mpesaMessage,
-                planName: plan.planName,
-                planPrice: plan.price,
+                planName: planDetails.planName,
+                planPrice: planDetails.price,
+                tillName: paymentDetails.tillName,
             });
 
             if (validationResult.isValid) {
-                setPlan(plan.planName);
+                setPlan(planDetails.planName);
                 toast({
                     title: "Upgrade Successful!",
-                    description: `You are now on the ${plan.planName} plan.`,
+                    description: `You are now on the ${planDetails.planName} plan.`,
                     variant: 'default',
                 });
                 router.push('/dashboard');
@@ -90,7 +97,7 @@ export default function UpgradePlanDetailsPage() {
         }
     }
 
-    if (!plan) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
+    if (!planDetails || !paymentDetails) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
 
     return (
         <div className="max-w-xl mx-auto">
@@ -101,7 +108,7 @@ export default function UpgradePlanDetailsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">How To Pay</CardTitle>
-                    <CardDescription>Follow these steps to complete your upgrade to the <span className="font-bold text-primary">{plan.planName}</span> plan.</CardDescription>
+                    <CardDescription>Follow these steps to complete your upgrade to the <span className="font-bold text-primary">{planDetails.planName}</span> plan.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm">
                     <p>1. Go to your M-PESA menu.</p>
@@ -110,13 +117,14 @@ export default function UpgradePlanDetailsPage() {
                     <div>
                         <p>4. Enter Till No:</p>
                         <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                            <span className="font-mono font-bold text-lg">{tillNumber}</span>
-                            <Button size="icon" variant="ghost" onClick={() => copyToClipboard(tillNumber)}>
+                            <span className="font-mono font-bold text-lg">{paymentDetails.tillNumber}</span>
+                            <Button size="icon" variant="ghost" onClick={() => copyToClipboard(paymentDetails.tillNumber)}>
                                 <Copy className="h-4 w-4" />
                             </Button>
                         </div>
+                         <p className="text-xs text-muted-foreground mt-1">Pay to: {paymentDetails.tillName}</p>
                     </div>
-                    <p>5. Enter Amount: <span className="font-bold">Ksh {plan.price}</span></p>
+                    <p>5. Enter Amount: <span className="font-bold">Ksh {planDetails.price}</span></p>
                     <p>6. Enter your M-PESA PIN and confirm.</p>
                     <p>7. Once you receive the confirmation SMS, click the button below.</p>
                 </CardContent>
@@ -133,7 +141,7 @@ export default function UpgradePlanDetailsPage() {
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
-                               <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {plan.price}</span></div>
+                               <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {planDetails.price}</span></div>
                                 <div className="space-y-2">
                                     <Label htmlFor="mpesa-message">M-PESA Message</Label>
                                     <Textarea 

@@ -1,41 +1,44 @@
-
 {
-  "surveyPlans": [
-    {
-      "planName": "Free Account",
-      "dailySurvey": 5,
-      "monthlyIncome": 0,
-      "dailyIncome": 0,
-      "minimumWithdrawal": 4500,
-      "earningPerSurvey": "40 - 50",
-      "price": "0"
+    "mpesaPaymentDetails": {
+        "tillName": "PESAWATCH ENTERPRISES",
+        "tillNumber": "5372725"
     },
-    {
-      "planName": "Business Basic",
-      "dailySurvey": 10,
-      "monthlyIncome": 8000,
-      "dailyIncome": 250,
-      "minimumWithdrawal": 3000,
-      "earningPerSurvey": "50 - 100",
-      "price": "200"
-    },
-    {
-      "planName": "Business Premium",
-      "dailySurvey": 15,
-      "monthlyIncome": 15000,
-      "dailyIncome": 500,
-      "minimumWithdrawal": 2500,
-      "earningPerSurvey": "50 - 100",
-      "price": "400"
-    },
-    {
-      "planName": "Business Expert",
-      "dailySurvey": 20,
-      "monthlyIncome": 30000,
-      "dailyIncome": 1500,
-      "minimumWithdrawal": 2000,
-      "earningPerSurvey": "50 - 100",
-      "price": "800"
-    }
-  ]
+    "surveyPlans": [
+        {
+            "planName": "Free Account",
+            "dailySurvey": 1,
+            "monthlyIncome": 900,
+            "dailyIncome": 30,
+            "minimumWithdrawal": 4500,
+            "earningPerSurvey": "30",
+            "price": "0"
+        },
+        {
+            "planName": "Business Basic",
+            "dailySurvey": 4,
+            "monthlyIncome": 3600,
+            "dailyIncome": 120,
+            "minimumWithdrawal": 3500,
+            "earningPerSurvey": "30-50",
+            "price": "950"
+        },
+        {
+            "planName": "Business Premium",
+            "dailySurvey": 6,
+            "monthlyIncome": 9000,
+            "dailyIncome": 300,
+            "minimumWithdrawal": 2500,
+            "earningPerSurvey": "50-70",
+            "price": "2350"
+        },
+        {
+            "planName": "Business Expert",
+            "dailySurvey": 10,
+            "monthlyIncome": 21000,
+            "dailyIncome": 700,
+            "minimumWithdrawal": 1500,
+            "earningPerSurvey": "70-100",
+            "price": "4850"
+        }
+    ]
 }
