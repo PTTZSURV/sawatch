@@ -1,44 +1,44 @@
 {
     "mpesaPaymentDetails": {
-        "tillName": "PESAWATCH ENTERPRISES",
-        "tillNumber": "5372725"
+        "tillName": "FORFIXED",
+        "tillNumber": "707045"
     },
     "surveyPlans": [
         {
             "planName": "Free Account",
             "dailySurvey": 1,
-            "monthlyIncome": 900,
-            "dailyIncome": 30,
+            "monthlyIncome": 0,
+            "dailyIncome": 0,
             "minimumWithdrawal": 4500,
-            "earningPerSurvey": "30",
+            "earningPerSurvey": "30-50",
             "price": "0"
         },
         {
             "planName": "Business Basic",
             "dailySurvey": 4,
-            "monthlyIncome": 3600,
-            "dailyIncome": 120,
+            "monthlyIncome": 6000,
+            "dailyIncome": 200,
             "minimumWithdrawal": 3500,
-            "earningPerSurvey": "30-50",
-            "price": "950"
+            "earningPerSurvey": "50",
+            "price": "1300"
         },
         {
             "planName": "Business Premium",
             "dailySurvey": 6,
-            "monthlyIncome": 9000,
-            "dailyIncome": 300,
+            "monthlyIncome": 13500,
+            "dailyIncome": 450,
             "minimumWithdrawal": 2500,
-            "earningPerSurvey": "50-70",
-            "price": "2350"
+            "earningPerSurvey": "75",
+            "price": "2700"
         },
         {
             "planName": "Business Expert",
             "dailySurvey": 10,
-            "monthlyIncome": 21000,
-            "dailyIncome": 700,
+            "monthlyIncome": 30000,
+            "dailyIncome": 1000,
             "minimumWithdrawal": 1500,
-            "earningPerSurvey": "70-100",
-            "price": "4850"
+            "earningPerSurvey": "100",
+            "price": "5500"
         }
     ]
 }
