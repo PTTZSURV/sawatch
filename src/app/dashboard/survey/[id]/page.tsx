@@ -8,7 +8,8 @@ import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, PlayCircle } from 'lucide-react';
+import Image from 'next/image';
 
 export default function SurveyPage() {
     const { id } = useParams();
@@ -19,6 +20,7 @@ export default function SurveyPage() {
     const [survey, setSurvey] = useState<Survey | null>(null);
     const [timeLeft, setTimeLeft] = useState(15);
     const [earned, setEarned] = useState(false);
+    const [isPlaying, setIsPlaying] = useState(false);
 
     useEffect(() => {
         fetch('/data/surveys.json')
@@ -30,11 +32,11 @@ export default function SurveyPage() {
     }, [id]);
 
     useEffect(() => {
-        if (timeLeft > 0 && survey) {
+        if (timeLeft > 0 && survey && isPlaying) {
             const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
             return () => clearTimeout(timer);
         }
-    }, [timeLeft, survey]);
+    }, [timeLeft, survey, isPlaying]);
 
     const handleClaim = () => {
         if (survey && !earned) {
@@ -55,6 +57,11 @@ export default function SurveyPage() {
     
     const progress = survey ? ((15 - timeLeft) / 15) * 100 : 0;
 
+    const getYouTubeThumbnail = (url: string) => {
+        const videoId = url.split('embed/')[1];
+        return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+    }
+
     if (!survey) return (
         <div className="flex items-center justify-center h-full">
             <p>Loading survey...</p>
@@ -73,23 +80,38 @@ export default function SurveyPage() {
                     <CardDescription>Watch the video to earn Kshs {survey.surveyAmount}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                     <div className="aspect-video bg-black rounded-lg mb-4">
-                        <iframe 
-                            width="100%" 
-                            height="100%" 
-                            src={survey.surveyVideoUrl} 
-                            title="YouTube video player" 
-                            frameBorder="0" 
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                            allowFullScreen
-                            className="rounded-lg"
-                        ></iframe>
+                     <div className="aspect-video bg-black rounded-lg mb-4 relative">
+                        {!isPlaying ? (
+                            <div className="w-full h-full cursor-pointer relative" onClick={() => setIsPlaying(true)}>
+                                <Image 
+                                    src={getYouTubeThumbnail(survey.surveyVideoUrl)} 
+                                    alt="Video thumbnail"
+                                    layout="fill"
+                                    objectFit="cover"
+                                    className="rounded-lg"
+                                />
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg">
+                                    <PlayCircle className="h-20 w-20 text-white/80" />
+                                </div>
+                            </div>
+                        ) : (
+                            <iframe 
+                                width="100%" 
+                                height="100%" 
+                                src={`${survey.surveyVideoUrl}?autoplay=1`} 
+                                title="YouTube video player" 
+                                frameBorder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowFullScreen
+                                className="rounded-lg"
+                            ></iframe>
+                        )}
                     </div>
 
                     <div className="space-y-4">
                         <Progress value={progress} />
                         <p className="text-center text-muted-foreground">
-                            {timeLeft > 0 ? `You can skip in ${timeLeft} seconds...` : "You can now claim your earnings or skip."}
+                            {!isPlaying ? "Click play to start the video and timer." : timeLeft > 0 ? `You can skip in ${timeLeft} seconds...` : "You can now claim your earnings or skip."}
                         </p>
                         <div className="flex justify-center gap-4">
                             <Button onClick={handleClaim} disabled={timeLeft > 0 || earned} className="bg-primary hover:bg-primary/90">
