@@ -31,7 +31,7 @@ export default function UpgradePage() {
             <h1 className="text-3xl font-headline font-bold">Upgrade Your Plan</h1>
             <p className="text-muted-foreground">Choose a plan to boost your earnings and unlock more features.</p>
             
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
                 {plans.map(plan => (
                     <Card key={plan.planName} className={`flex flex-col ${currentPlan === plan.planName ? 'border-2 border-primary' : ''}`}>
                         <CardHeader>

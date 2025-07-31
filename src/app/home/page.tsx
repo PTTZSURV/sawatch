@@ -14,7 +14,7 @@ export default function HomePage() {
       <main>
         {/* Hero Section */}
         <section className="text-center py-20 px-4 bg-primary/5">
-          <h1 className="text-4xl md:text-6xl font-headline font-bold text-primary mb-4">
+          <h1 className="text-4xl md:text-5xl font-headline font-bold text-primary mb-4">
             Watch Videos, Take Surveys, Earn Money.
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
@@ -58,7 +58,7 @@ export default function HomePage() {
         {/* Testimonials Section */}
         <section className="py-20 px-4 bg-primary/5">
           <h2 className="text-3xl md:text-4xl font-headline font-bold text-center mb-12">What Our Users Say</h2>
-          <div className="container mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="container mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <ReviewCard 
               name="Jane Doe"
               review="I couldn't believe it at first, but PesaWatch is legit! I've made enough to cover my monthly subscriptions."
