@@ -6,8 +6,43 @@ import { cn } from '@/lib/utils';
 import { UserProvider } from '@/contexts/UserContext';
 
 export const metadata: Metadata = {
-  title: 'PesaWatch',
-  description: 'Earn by watching videos and taking surveys.',
+  title: 'PesaWatch - Earn Money Watching Videos in Kenya',
+  description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
+  keywords: ['PesaWatch', 'earn money online', 'Kenya', 'M-PESA', 'watch videos for money', 'paid surveys', 'online jobs Kenya'],
+  authors: [{ name: 'PesaWatch' }],
+  openGraph: {
+    title: 'PesaWatch - Earn Money Watching Videos in Kenya',
+    description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
+    url: 'https://pesawatch.com', // Replace with your actual domain
+    siteName: 'PesaWatch',
+    images: [
+      {
+        url: 'https://placehold.co/1200x630.png', // Replace with your actual OG image URL
+        width: 1200,
+        height: 630,
+        alt: 'PesaWatch - Earn Money Online in Kenya',
+      },
+    ],
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'PesaWatch - Earn Money Watching Videos in Kenya',
+    description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
+    // images: ['https://placehold.co/1200x630.png'], // Replace with your actual Twitter image URL
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function RootLayout({
