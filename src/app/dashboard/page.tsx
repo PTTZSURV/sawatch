@@ -36,9 +36,24 @@ export default function DashboardPage() {
     const [dialogOpen, setDialogOpen] = useState(false);
 
     useEffect(() => {
-        fetch('/data/surveys.json')
-            .then(res => res.json())
-            .then(data => setSurveys(data.surveys));
+        const fetchAndSetSurveys = async () => {
+            const today = new Date().toISOString().split('T')[0];
+            const lastFetchedDate = localStorage.getItem('surveysFetchedDate');
+            const storedSurveys = localStorage.getItem('shuffledSurveys');
+
+            if (lastFetchedDate === today && storedSurveys) {
+                setSurveys(JSON.parse(storedSurveys));
+            } else {
+                const res = await fetch('/data/surveys.json');
+                const data = await res.json();
+                const shuffled = data.surveys.sort(() => 0.5 - Math.random());
+                localStorage.setItem('shuffledSurveys', JSON.stringify(shuffled));
+                localStorage.setItem('surveysFetchedDate', today);
+                setSurveys(shuffled);
+            }
+        };
+
+        fetchAndSetSurveys();
     }, []);
 
     const getPlanLimits = (currentPlan: string) => {
