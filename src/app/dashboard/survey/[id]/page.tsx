@@ -8,8 +8,9 @@ import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
-import { ArrowLeft, PlayCircle } from 'lucide-react';
+import { ArrowLeft, PlayCircle, Star } from 'lucide-react';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 export default function SurveyPage() {
     const { id } = useParams();
@@ -24,7 +25,6 @@ export default function SurveyPage() {
 
     useEffect(() => {
         const getSurvey = async () => {
-            // First, try to get the survey from localStorage
             const storedSurveys = localStorage.getItem('shuffledSurveys');
             if (storedSurveys) {
                 const surveys: Survey[] = JSON.parse(storedSurveys);
@@ -35,7 +35,6 @@ export default function SurveyPage() {
                 }
             }
 
-            // Fallback to fetching if not in localStorage
             try {
                 const res = await fetch('/data/surveys.json');
                 const data = await res.json();
@@ -46,15 +45,15 @@ export default function SurveyPage() {
             }
         };
 
-        getSurvey();
+        if (id) {
+          getSurvey();
+        }
     }, [id]);
 
     useEffect(() => {
         if (timeLeft > 0 && survey && isPlaying) {
             const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
             return () => clearTimeout(timer);
-        } else if (timeLeft === 0 && isPlaying) {
-            // Optional: Auto-enable claim button or give a visual cue
         }
     }, [timeLeft, survey, isPlaying]);
 
@@ -67,7 +66,7 @@ export default function SurveyPage() {
                 description: `You've earned Kshs ${survey.surveyAmount}.`,
             });
             setEarned(true);
-            setTimeout(() => router.push('/dashboard'), 1500);
+            setTimeout(() => router.push('/dashboard'), 2500); // Wait for animation
         }
     };
     
@@ -78,19 +77,19 @@ export default function SurveyPage() {
     const handlePlay = () => {
         if (!isPlaying) {
             setIsPlaying(true);
-            setTimeLeft(15); // Reset timer on play
+            setTimeLeft(15);
         }
     }
     
     const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
 
-    const getYouTubeThumbnail = (url: string) => {
-        if (!url) return 'https://placehold.co/1280x720.png'; // Fallback thumbnail
+    const getYouTubeThumbnail = (url: string | undefined) => {
+        if (!url) return 'https://placehold.co/1280x720.png';
         const videoIdMatch = url.match(/embed\/([^?]+)/);
         if (videoIdMatch && videoIdMatch[1]) {
             return `https://img.youtube.com/vi/${videoIdMatch[1]}/hqdefault.jpg`;
         }
-        return 'https://placehold.co/1280x720.png'; // Fallback thumbnail
+        return 'https://placehold.co/1280x720.png';
     }
 
     if (!survey) return (
@@ -105,12 +104,12 @@ export default function SurveyPage() {
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
             </Button>
-            <Card>
+            <Card className="overflow-hidden">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">{survey.surveyCategory}</CardTitle>
                     <CardDescription>Watch the video to earn Kshs {survey.surveyAmount}</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="relative">
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
                         {!isPlaying ? (
                             <div className="w-full h-full cursor-pointer relative" onClick={handlePlay}>
@@ -138,6 +137,34 @@ export default function SurveyPage() {
                             ></iframe>
                         )}
                     </div>
+                    
+                    {earned && (
+                         <div className="absolute inset-0 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg z-10 animate-in fade-in-50">
+                            <div className="relative w-64 h-64">
+                                {[...Array(12)].map((_, i) => (
+                                    <Star 
+                                        key={i} 
+                                        className="absolute text-yellow-400 fill-yellow-400 animate-out fade-out-0 zoom-out-50"
+                                        style={{ 
+                                            top: '50%', left: '50%',
+                                            transform: `translate(-50%, -50%) rotate(${i * 30}deg) translateY(-80px) scale(0)`,
+                                            animationName: 'flare',
+                                            animationDuration: '1.5s',
+                                            animationIterationCount: '1',
+                                            animationDelay: `${i * 0.05}s`,
+                                            animationFillMode: 'forwards',
+                                            width: '24px', height: '24px'
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                            <div className="text-center -mt-48 animate-in fade-in-0 zoom-in-75 delay-300 duration-500">
+                               <p className="text-lg text-muted-foreground">You&apos;ve earned</p>
+                               <p className="text-5xl font-bold text-primary">Kshs {survey.surveyAmount}</p>
+                            </div>
+                         </div>
+                    )}
+
 
                     <div className="space-y-4">
                         <Progress value={progress} />
@@ -155,6 +182,13 @@ export default function SurveyPage() {
                     </div>
                 </CardContent>
             </Card>
+            <style jsx>{`
+                @keyframes flare {
+                    0% { transform: translate(-50%, -50%) rotate(0deg) translateY(0) scale(0); opacity: 1; }
+                    50% { transform: translate(-50%, -50%) rotate(180deg) translateY(-100px) scale(1.2); opacity: 1; }
+                    100% { transform: translate(-50%, -50%) rotate(360deg) translateY(-120px) scale(0); opacity: 0; }
+                }
+            `}</style>
         </div>
     );
 }
