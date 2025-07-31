@@ -118,12 +118,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     setIsFirstLogin(true);
     setWatchedSurveyIds([]);
     // Clear all user data from storage on logout
-    localStorage.removeItem('userBalance');
-    localStorage.removeItem('userPoints');
-    localStorage.removeItem('userPlan');
-    localStorage.removeItem('isAuthenticated');
-    localStorage.removeItem('isFirstLogin');
-    localStorage.removeItem('watchedSurveyIds');
+    if (typeof window !== 'undefined') {
+        localStorage.removeItem('userBalance');
+        localStorage.removeItem('userPoints');
+        localStorage.removeItem('userPlan');
+        localStorage.removeItem('isAuthenticated');
+        localStorage.removeItem('isFirstLogin');
+        localStorage.removeItem('watchedSurveyIds');
+    }
   };
   const completeFirstLogin = () => setIsFirstLogin(false);
   const withdraw = (amount: number) => {
