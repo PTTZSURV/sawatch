@@ -1,0 +1,25 @@
+
+{
+    "users": [
+        {
+            "id": "user_1672531200000",
+            "name": "Jane Doe",
+            "email": "jane.doe@example.com",
+            "balance": 5200.00,
+            "points": 1200,
+            "plan": "Business Premium",
+            "watchedSurveyIds": ["1", "3", "5"],
+            "isFirstLogin": false
+        },
+        {
+            "id": "user_1672531200001",
+            "name": "John Kamau",
+            "email": "john.kamau@example.com",
+            "balance": 850.75,
+            "points": 300,
+            "plan": "Free Account",
+            "watchedSurveyIds": ["2"],
+            "isFirstLogin": false
+        }
+    ]
+}

@@ -56,7 +56,7 @@ export default function DashboardPage() {
         fetchAndSetSurveys();
     }, []);
 
-    const getPlanLimits = (currentPlan: string) => {
+    const getPlanLimits = (currentPlan: string | undefined) => {
         switch (currentPlan) {
             case 'Free Account':
                 return { surveyLimit: 1, minWithdrawal: 4500 };
@@ -84,6 +84,7 @@ export default function DashboardPage() {
     };
 
     const handleWithdrawalRequest = () => {
+        if (!balance) return;
         setIsWithdrawing(true);
         setWithdrawalError('');
         const amount = parseFloat(withdrawalAmount);
@@ -133,7 +134,7 @@ export default function DashboardPage() {
                         <span className="text-muted-foreground">Kshs</span>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">{balance.toFixed(2)}</p>
+                        <p className="text-2xl font-bold">{balance?.toFixed(2)}</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -170,7 +171,7 @@ export default function DashboardPage() {
                         </DialogHeader>
                         <div className="space-y-4 py-4">
                             <div className="flex justify-between">
-                                <span>Current Balance:</span><span className="font-bold">Kshs {balance.toFixed(2)}</span>
+                                <span>Current Balance:</span><span className="font-bold">Kshs {balance?.toFixed(2)}</span>
                             </div>
                              <div className="flex justify-between">
                                 <span>Minimum Withdrawal:</span><span className="font-bold">Kshs {minWithdrawal}</span>
@@ -202,7 +203,7 @@ export default function DashboardPage() {
             {/* Surveys Section */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                 {surveys.map((survey, index) => {
-                    const isWatched = watchedSurveyIds.includes(survey.surveyId);
+                    const isWatched = watchedSurveyIds?.includes(survey.surveyId);
                     const isLocked = index >= surveyLimit && !isWatched;
                     const isDisabled = isWatched || isLocked;
 

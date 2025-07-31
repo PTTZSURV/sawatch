@@ -9,19 +9,25 @@ import { Label } from "@/components/ui/label";
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { Gift } from 'lucide-react';
+import { useState } from 'react';
 
 export default function ReferralPage() {
   const router = useRouter();
   const { addPoints } = useUser();
   const { toast } = useToast();
+  const [referralCode, setReferralCode] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    addPoints(200);
-    toast({
-        title: "Referral Success!",
-        description: "Your referrer has been awarded 200 points. Thank you!",
-    });
+    if (referralCode.trim()) {
+        // In a real app, you would validate the referral code.
+        // Here we just simulate giving points.
+        addPoints(200);
+        toast({
+            title: "Referral Success!",
+            description: "Your referrer has been awarded 200 points. Thank you!",
+        });
+    }
     router.push('/spin');
   };
 
@@ -43,7 +49,12 @@ export default function ReferralPage() {
             <CardContent>
                 <div className="space-y-2">
                     <Label htmlFor="referral-code">Referral Code</Label>
-                    <Input id="referral-code" placeholder="Enter code here" />
+                    <Input 
+                        id="referral-code" 
+                        placeholder="Enter code here" 
+                        value={referralCode}
+                        onChange={(e) => setReferralCode(e.target.value)}
+                    />
                 </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">

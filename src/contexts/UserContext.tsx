@@ -2,145 +2,241 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { User, defaultUsers } from '@/lib/types';
+
 
 interface UserContextType {
-  balance: number;
-  points: number;
-  plan: string;
-  watchedSurveyIds: string[];
+  user: User | null;
+  isAuthenticated: boolean;
+  login: (email: string) => Promise<boolean>;
+  logout: () => void;
+  signup: (name: string, email: string) => Promise<boolean>;
+  isFirstLogin: boolean;
+  completeFirstLogin: () => void;
   addBalance: (amount: number) => void;
   addPoints: (amount: number) => void;
   addWatchedSurvey: (surveyId: string) => void;
   setPlan: (plan: string) => void;
   withdraw: (amount: number) => void;
-  isAuthenticated: boolean;
-  login: () => void;
-  logout: () => void;
-  isFirstLogin: boolean;
-  completeFirstLogin: () => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-export const UserProvider = ({ children }: { children: ReactNode }) => {
-  const [balance, setBalance] = useState(0);
-  const [points, setPoints] = useState(0);
-  const [plan, setPlan] = useState('Free Account');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isFirstLogin, setIsFirstLogin] = useState(false);
-  const [watchedSurveyIds, setWatchedSurveyIds] = useState<string[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
+// In a real app, this would be an API call to a proper database.
+const fetchUsers = async (): Promise<User[]> => {
     try {
-      const storedBalance = localStorage.getItem('userBalance');
-      const storedPoints = localStorage.getItem('userPoints');
-      const storedPlan = localStorage.getItem('userPlan');
-      const storedAuth = localStorage.getItem('isAuthenticated');
-      const storedFirstLogin = localStorage.getItem('isFirstLogin');
-      const storedWatchedSurveys = localStorage.getItem('watchedSurveyIds');
-
-      if (storedAuth === 'true') {
-        setIsAuthenticated(true);
-        setBalance(storedBalance ? JSON.parse(storedBalance) : 0);
-        setPoints(storedPoints ? JSON.parse(storedPoints) : 0);
-        setPlan(storedPlan || 'Free Account');
-        // A user is only on their "first login" flow if the flag is explicitly true.
-        // If it's null (never set) or false, they are not on their first login.
-        setIsFirstLogin(storedFirstLogin === 'true');
-        setWatchedSurveyIds(storedWatchedSurveys ? JSON.parse(storedWatchedSurveys) : []);
-      }
+        const res = await fetch('/data/users.json');
+        if (!res.ok) {
+            console.error("Could not fetch users, using default.");
+            return defaultUsers;
+        }
+        const data = await res.json();
+        return data.users;
     } catch (error) {
-      console.error("Failed to parse user data from localStorage", error);
-      // Reset to default if data is corrupted
-      logout();
+        console.error("Error fetching or parsing users.json:", error);
+        return defaultUsers;
     }
-    setIsLoaded(true);
-  }, []);
+};
 
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('userBalance', JSON.stringify(balance));
-    }
-  }, [balance, isLoaded]);
-
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('userPoints', JSON.stringify(points));
-    }
-  }, [points, isLoaded]);
-
-  useEffect(() => {
-     if (isLoaded) {
-      localStorage.setItem('userPlan', plan);
-    }
-  }, [plan, isLoaded]);
-
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('isAuthenticated', JSON.stringify(isAuthenticated));
-    }
-  }, [isAuthenticated, isLoaded]);
-  
-  useEffect(() => {
-    if (isLoaded) {
-        localStorage.setItem('isFirstLogin', JSON.stringify(isFirstLogin));
-    }
-  }, [isFirstLogin, isLoaded]);
-
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('watchedSurveyIds', JSON.stringify(watchedSurveyIds));
-    }
-  }, [watchedSurveyIds, isLoaded]);
+// In a real app, you would have an API endpoint to save users.
+// We simulate it here by reminding that this is a prototype limitation.
+const saveUsers = (users: User[]) => {
+    console.log("Simulating user save. In a real app, this would be an API call.");
+    console.log("Updated Users:", users);
+    // In a real production environment, you would POST this to a backend.
+    // For this prototype, we can't write to the filesystem, so this is a mock.
+};
 
 
-  const addBalance = (amount: number) => setBalance((prev) => prev + amount);
-  const addPoints = (amount: number) => setPoints((prev) => prev + amount);
-  const addWatchedSurvey = (surveyId: string) => setWatchedSurveyIds((prev) => [...new Set([...prev, surveyId])]);
-  
-  const login = () => {
-    // Check if the user has ever logged in before by looking for any stored data.
-    const hasBeenAuthenticatedBefore = localStorage.getItem('isAuthenticated') === 'true';
+export const UserProvider = ({ children }: { children: ReactNode }) => {
+    const [user, setUser] = useState<User | null>(null);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [isFirstLogin, setIsFirstLogin] = useState(false);
+    const [isLoaded, setIsLoaded] = useState(false);
 
-    if (!hasBeenAuthenticatedBefore) {
-      // This is a brand new user, so it's their first login.
-      setIsFirstLogin(true);
-    } else {
-      // This user has logged in before.
+    useEffect(() => {
+        const loadUser = async () => {
+            try {
+                const storedUserId = localStorage.getItem('loggedInUserId');
+                if (storedUserId) {
+                    const users = await fetchUsers();
+                    const loggedInUser = users.find(u => u.id === storedUserId);
+                    if (loggedInUser) {
+                        setUser(loggedInUser);
+                        setIsAuthenticated(true);
+                        // A user is only on their "first login" flow if the flag is explicitly true.
+                        setIsFirstLogin(loggedInUser.isFirstLogin || false);
+                    } else {
+                        // Clean up if user ID is invalid
+                        logout();
+                    }
+                }
+            } catch (error) {
+                console.error("Failed to load user data:", error);
+                logout();
+            } finally {
+                setIsLoaded(true);
+            }
+        };
+
+        loadUser();
+    }, []);
+
+    useEffect(() => {
+        if(isLoaded && user) {
+            const updateUserInStorage = async () => {
+                const users = await fetchUsers();
+                const userIndex = users.findIndex(u => u.id === user.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = user;
+                    saveUsers(users); // This is a simulated save
+                }
+            }
+            updateUserInStorage();
+        }
+    }, [user, isLoaded]);
+
+
+    const login = async (email: string) => {
+        const users = await fetchUsers();
+        const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+        if (existingUser) {
+            setUser(existingUser);
+            setIsAuthenticated(true);
+            setIsFirstLogin(existingUser.isFirstLogin);
+            localStorage.setItem('loggedInUserId', existingUser.id);
+            return true;
+        }
+        return false;
+    };
+
+    const signup = async (name: string, email: string) => {
+        const users = await fetchUsers();
+        const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+        if (existingUser) {
+            // User already exists, so log them in instead
+            return login(email);
+        }
+
+        const newUser: User = {
+            id: `user_${Date.now()}`,
+            name,
+            email,
+            balance: 0,
+            points: 0,
+            plan: 'Free Account',
+            watchedSurveyIds: [],
+            isFirstLogin: true,
+        };
+
+        const updatedUsers = [...users, newUser];
+        saveUsers(updatedUsers); // This is a simulated save
+
+        setUser(newUser);
+        setIsAuthenticated(true);
+        setIsFirstLogin(true);
+        localStorage.setItem('loggedInUserId', newUser.id);
+        
+        // This is a workaround for the prototype since we can't actually save the new user
+        // We add them to a temporary local storage item so they can be "found" on reload during this session.
+        const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]');
+        tempUsers.push(newUser);
+        localStorage.setItem('temp_users', JSON.stringify(tempUsers));
+
+
+        return true;
+    };
+
+
+    const logout = () => {
+        setUser(null);
+        setIsAuthenticated(false);
+        setIsFirstLogin(false);
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem('loggedInUserId');
+        }
+    };
+
+    const completeFirstLogin = () => {
+      if(!user) return;
+      
+      const updatedUser = { ...user, isFirstLogin: false };
+      setUser(updatedUser);
       setIsFirstLogin(false);
+    };
+
+    const updateUser = (updatedFields: Partial<User>) => {
+      if(!user) return;
+      setUser(prev => prev ? { ...prev, ...updatedFields } : null);
     }
-    setIsAuthenticated(true);
-  };
 
-  const logout = () => {
-    setIsAuthenticated(false);
-    // Don't clear data on logout, just authentication status.
-    if (typeof window !== 'undefined') {
-        localStorage.setItem('isAuthenticated', 'false');
+    const addBalance = (amount: number) => updateUser({ balance: (user?.balance || 0) + amount });
+    const addPoints = (amount: number) => updateUser({ points: (user?.points || 0) + amount });
+    
+    const addWatchedSurvey = (surveyId: string) => {
+        if (user) {
+            const newWatchedIds = [...new Set([...user.watchedSurveyIds, surveyId])];
+            updateUser({ watchedSurveyIds: newWatchedIds });
+        }
+    };
+
+    const setPlan = (plan: string) => updateUser({ plan });
+
+    const withdraw = (amount: number) => {
+        if (user) {
+            updateUser({
+                balance: user.balance - amount,
+                plan: 'Free Account',
+                watchedSurveyIds: [], // Reset watched videos on withdrawal
+            });
+        }
+    };
+
+    const value = {
+        user,
+        isAuthenticated,
+        login,
+        logout,
+        signup,
+        isFirstLogin,
+        completeFirstLogin,
+        addBalance,
+        addPoints,
+        addWatchedSurvey,
+        setPlan,
+        withdraw,
+    };
+
+    if (!isLoaded) {
+        return (
+            <div className="flex items-center justify-center min-h-screen bg-background">
+                <p>Loading...</p>
+            </div>
+        );
     }
-  };
 
-  const completeFirstLogin = () => setIsFirstLogin(false);
-  const withdraw = (amount: number) => {
-    setBalance((prev) => prev - amount);
-    setPlan('Free Account');
-    setWatchedSurveyIds([]); // Reset watched videos on withdrawal
-  }
 
-  const value = { balance, points, plan, watchedSurveyIds, addBalance, addPoints, addWatchedSurvey, setPlan, withdraw, isAuthenticated, login, logout, isFirstLogin, completeFirstLogin };
-
-  return (
-    <UserContext.Provider value={value}>
-      {children}
-    </UserContext.Provider>
-  );
+    return (
+        <UserContext.Provider value={value}>
+            {children}
+        </UserContext.Provider>
+    );
 };
 
 export const useUser = () => {
-  const context = useContext(UserContext);
-  if (context === undefined) {
-    throw new Error('useUser must be used within a UserProvider');
-  }
-  return context;
+    const context = useContext(UserContext);
+    if (context === undefined) {
+        throw new Error('useUser must be used within a UserProvider');
+    }
+    // We create a proxy to add balance, points etc. directly for convenience
+    return new Proxy(context, {
+      get(target, prop) {
+        if (target.user && prop in target.user) {
+          return target.user[prop as keyof User];
+        }
+        return target[prop as keyof UserContextType];
+      }
+    }) as UserContextType & Omit<User, 'id'>;
 };

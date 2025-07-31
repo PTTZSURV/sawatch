@@ -37,7 +37,7 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen w-full bg-muted/40">
-      <aside className="hidden md:block w-64 flex-shrink-0">
+      <aside className="hidden md:block w-64 flex-shrink-0 border-r">
         <DashboardSidebar />
       </aside>
       <div className="flex-1 flex flex-col">
