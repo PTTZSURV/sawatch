@@ -7,8 +7,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Plan } from '@/lib/types';
 import { useUser } from '@/contexts/UserContext';
-import { ArrowLeft, Copy } from 'lucide-react';
+import { ArrowLeft, Copy, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { validatePayment } from '@/ai/flows/validate-payment-flow';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
@@ -16,6 +19,9 @@ export default function UpgradePlanDetailsPage() {
     const { setPlan } = useUser();
     const { toast } = useToast();
     const [plan, setPlanDetails] = useState<Plan | null>(null);
+    const [mpesaMessage, setMpesaMessage] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+
 
     const planName = decodeURIComponent(params.plan as string);
     const tillNumber = "5372725"; // From prompt
@@ -36,15 +42,40 @@ export default function UpgradePlanDetailsPage() {
         toast({ title: "Copied!", description: `${text} copied to clipboard.` });
     };
 
-    const handleConfirmPayment = () => {
-        if(plan) {
-            setPlan(plan.planName);
-            toast({
-                title: "Upgrade Successful!",
-                description: `You are now on the ${plan.planName} plan.`,
-                variant: 'default',
+    const handleConfirmPayment = async () => {
+        if(!plan) return;
+
+        setIsLoading(true);
+        try {
+            const validationResult = await validatePayment({
+                message: mpesaMessage,
+                planName: plan.planName,
             });
-            router.push('/dashboard');
+
+            if (validationResult.isValid) {
+                setPlan(plan.planName);
+                toast({
+                    title: "Upgrade Successful!",
+                    description: `You are now on the ${plan.planName} plan.`,
+                    variant: 'default',
+                });
+                router.push('/dashboard');
+            } else {
+                 toast({
+                    title: "Payment Validation Failed",
+                    description: validationResult.reason || "Please check the message and try again.",
+                    variant: 'destructive',
+                });
+            }
+        } catch (error) {
+            console.error(error);
+            toast({
+                title: "An Error Occurred",
+                description: "Something went wrong during validation. Please try again.",
+                variant: 'destructive',
+            });
+        } finally {
+            setIsLoading(false);
         }
     }
 
@@ -57,19 +88,6 @@ export default function UpgradePlanDetailsPage() {
                 Back to Plans
             </Button>
             <div className="grid md:grid-cols-2 gap-8">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="font-headline">Selected Plan</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex justify-between"><span>Plan Name:</span> <span className="font-bold">{plan.planName}</span></div>
-                        <div className="flex justify-between"><span>Surveys:</span> <span className="font-bold">{plan.dailySurvey} Surveys per day</span></div>
-                        <div className="flex justify-between"><span>Withdraw Limit:</span> <span className="font-bold">Ksh {plan.minimumWithdrawal}</span></div>
-                        <div className="flex justify-between"><span>Monthly Income:</span> <span className="font-bold">Ksh {plan.monthlyIncome}</span></div>
-                        <hr />
-                        <div className="flex justify-between text-lg"><span>Due Today:</span> <span className="font-bold text-primary">Ksh {plan.price}</span></div>
-                    </CardContent>
-                </Card>
                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline">How To Pay</CardTitle>
@@ -91,9 +109,28 @@ export default function UpgradePlanDetailsPage() {
                         <p>5. Enter Amount: <span className="font-bold">Ksh {plan.price}</span></p>
                         <p>6. Enter your M-PESA PIN and confirm.</p>
                     </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline">Confirm Your Payment</CardTitle>
+                        <CardDescription>Paste the M-PESA confirmation message you received below.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {plan.price}</span></div>
+                        <div className="space-y-2">
+                             <Label htmlFor="mpesa-message">M-PESA Message</Label>
+                             <Textarea 
+                                id="mpesa-message"
+                                placeholder="Paste the M-PESA confirmation SMS here..."
+                                value={mpesaMessage}
+                                onChange={(e) => setMpesaMessage(e.target.value)}
+                                rows={6}
+                             />
+                        </div>
+                    </CardContent>
                     <CardFooter>
-                        <Button onClick={handleConfirmPayment} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                           I have paid, Confirm Payment
+                        <Button onClick={handleConfirmPayment} disabled={isLoading || !mpesaMessage} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
+                           {isLoading ? <Loader2 className="animate-spin" /> : "I have paid, Confirm Payment"}
                         </Button>
                     </CardFooter>
                 </Card>
