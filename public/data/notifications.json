@@ -1,0 +1,40 @@
+
+{
+  "notifications": [
+    {
+      "name": "Amina Mohamed",
+      "phone": "+254723***744",
+      "amount": 50000,
+      "imageUrl": "https://placehold.co/100x100.png",
+      "aiHint": "kenyan woman"
+    },
+    {
+      "name": "Peter Kariuki",
+      "phone": "+254711***239",
+      "amount": 35500,
+      "imageUrl": "https://placehold.co/100x100.png",
+      "aiHint": "kenyan man"
+    },
+    {
+      "name": "Fatuma Ibrahim",
+      "phone": "+254798***102",
+      "amount": 62000,
+      "imageUrl": "https://placehold.co/100x100.png",
+      "aiHint": "somali woman"
+    },
+    {
+      "name": "David Ochieng",
+      "phone": "+254705***455",
+      "amount": 41800,
+      "imageUrl": "https://placehold.co/100x100.png",
+      "aiHint": "kenyan man"
+    },
+    {
+      "name": "Grace Wanjiru",
+      "phone": "+254742***881",
+      "amount": 75000,
+      "imageUrl": "https://placehold.co/100x100.png",
+      "aiHint": "kenyan woman smiling"
+    }
+  ]
+}

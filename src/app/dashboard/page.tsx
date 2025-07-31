@@ -23,7 +23,15 @@ import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { NotificationCard } from '@/components/NotificationCard';
 
+interface Notification {
+    name: string;
+    phone: string;
+    amount: number;
+    imageUrl: string;
+    aiHint?: string;
+}
 
 export default function DashboardPage() {
     const { balance, points, plan, withdraw, watchedSurveyIds } = useUser();
@@ -34,6 +42,8 @@ export default function DashboardPage() {
     const [withdrawalError, setWithdrawalError] = useState('');
     const [isWithdrawing, setIsWithdrawing] = useState(false);
     const [dialogOpen, setDialogOpen] = useState(false);
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [currentNotification, setCurrentNotification] = useState<Notification | null>(null);
 
     useEffect(() => {
         const fetchAndSetSurveys = async () => {
@@ -54,7 +64,27 @@ export default function DashboardPage() {
         };
 
         fetchAndSetSurveys();
+
+        const fetchNotifications = async () => {
+            const res = await fetch('/data/notifications.json');
+            const data = await res.json();
+            setNotifications(data.notifications);
+        };
+        fetchNotifications();
     }, []);
+
+    useEffect(() => {
+        if (notifications.length > 0) {
+            setCurrentNotification(notifications[0]);
+            let index = 0;
+            const interval = setInterval(() => {
+                index = (index + 1) % notifications.length;
+                setCurrentNotification(notifications[index]);
+            }, 5000); // Change notification every 5 seconds
+
+            return () => clearInterval(interval);
+        }
+    }, [notifications]);
 
     const getPlanLimits = (currentPlan: string | undefined) => {
         switch (currentPlan) {
@@ -125,6 +155,20 @@ export default function DashboardPage() {
     return (
         <div className="space-y-8">
             <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
+
+            {/* Notification Section */}
+            {currentNotification && (
+                <div className="fixed bottom-4 right-4 z-50 transition-transform duration-500 animate-in fade-in slide-in-from-bottom-5">
+                    <NotificationCard
+                        imageUrl={currentNotification.imageUrl}
+                        phone={currentNotification.phone}
+                        amount={currentNotification.amount}
+                        name={currentNotification.name}
+                        data-ai-hint={currentNotification.aiHint}
+                    />
+                </div>
+            )}
+
 
             {/* Stats Cards */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
