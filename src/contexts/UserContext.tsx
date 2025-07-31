@@ -31,8 +31,14 @@ const fetchUsers = async (): Promise<User[]> => {
             return defaultUsers;
         }
         const data = await res.json();
-        const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]');
-        return [...data.users, ...tempUsers];
+        const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]') as User[];
+
+        // Combine and remove duplicates, giving precedence to tempUsers
+        const combined = [...tempUsers, ...data.users];
+        const uniqueUsers = combined.filter((user, index, self) =>
+            index === self.findIndex((u) => u.id === user.id)
+        );
+        return uniqueUsers;
     } catch (error) {
         console.error("Error fetching or parsing users.json:", error);
         return defaultUsers;
@@ -40,23 +46,17 @@ const fetchUsers = async (): Promise<User[]> => {
 };
 
 // In a real app, you would have an API endpoint to save users.
-// We simulate it here by reminding that this is a prototype limitation.
-const saveUser = async (userToSave: User) => {
-    console.log("Simulating user save. In a real app, this would be an API call.");
-    
-    // In a real production environment, you would POST this to a backend.
-    // For this prototype, we can't write to the filesystem, but we can update our mock "database" in localStorage.
+const saveUser = (userToSave: User) => {
+    console.log("Simulating user save for:", userToSave.id);
     const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]') as User[];
     const userIndex = tempUsers.findIndex(u => u.id === userToSave.id);
 
     if (userIndex !== -1) {
         tempUsers[userIndex] = userToSave;
     } else {
-        // This case is unlikely if the user exists but good to have
         tempUsers.push(userToSave);
     }
     localStorage.setItem('temp_users', JSON.stringify(tempUsers));
-    console.log("Updated Temp Users in localStorage:", tempUsers);
 };
 
 
@@ -78,6 +78,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                         setIsAuthenticated(true);
                         setIsFirstLogin(loggedInUser.isFirstLogin);
                     } else {
+                        // User ID was stored but user not found, clear session
                         logout();
                     }
                 }
@@ -93,7 +94,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         loadUser();
     }, []);
 
-    const updateUserStateAndStorage = (updatedUser: User) => {
+    const updateUserAndState = (updatedUser: User) => {
         setUser(updatedUser);
         saveUser(updatedUser);
     }
@@ -140,12 +141,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             referrals: [],
         };
         
-        let allUsers = [...users];
+        let allUsers = await fetchUsers(); // Fetch again to include temp users
 
         if (referralCode) {
-            const referrerIndex = allUsers.findIndex(u => u.referralCode.toLowerCase() === referralCode.toLowerCase());
-            if (referrerIndex > -1) {
-                const referrer = allUsers[referrerIndex];
+            const referrer = allUsers.find(u => u.referralCode.toLowerCase() === referralCode.toLowerCase());
+            if (referrer) {
                 newUser.referredByCode = referrer.referralCode;
                 
                 const referralBonus = 30;
@@ -165,15 +165,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             }
         }
         
-        setUser(newUser);
+        updateUserAndState(newUser);
         setIsAuthenticated(true);
         setIsFirstLogin(true);
         localStorage.setItem('loggedInUserId', newUser.id);
-        
-        const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]');
-        tempUsers.push(newUser);
-        localStorage.setItem('temp_users', JSON.stringify(tempUsers));
-
 
         return true;
     };
@@ -190,16 +185,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
     const completeFirstLogin = () => {
       if(!user) return;
-      
       const updatedUser = { ...user, isFirstLogin: false };
-      updateUserStateAndStorage(updatedUser);
+      updateUserAndState(updatedUser);
       setIsFirstLogin(false);
     };
 
     const updateUser = (updatedFields: Partial<User>) => {
         if (!user) return;
         const updatedUser = { ...user, ...updatedFields };
-        updateUserStateAndStorage(updatedUser);
+        updateUserAndState(updatedUser);
     }
 
     const addBalance = (amount: number) => updateUser({ balance: (user?.balance || 0) + amount });
@@ -217,7 +211,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const setPlan = (plan: string) => updateUser({ plan });
 
     const withdraw = (amount: number) => {
-        if (user) {
+        if (user && user.balance >= amount) {
             updateUser({
                 balance: user.balance - amount,
                 plan: 'Free Account',
