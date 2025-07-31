@@ -202,40 +202,56 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addBalance = (amount: number) => {
-        if (!user) return;
-        const updatedUser = { ...user, balance: user.balance + amount };
-        updateUserAndState(updatedUser);
+        setUser(currentUser => {
+            if (!currentUser) return null;
+            const updatedUser = { ...currentUser, balance: currentUser.balance + amount };
+            saveUser(updatedUser);
+            return updatedUser;
+        });
     }
     
     const addPoints = (amount: number) => {
-        if (!user) return;
-        const updatedUser = { ...user, points: user.points + amount };
-        updateUserAndState(updatedUser);
+        setUser(currentUser => {
+            if (!currentUser) return null;
+            const updatedUser = { ...currentUser, points: currentUser.points + amount };
+            saveUser(updatedUser);
+            return updatedUser;
+        });
     }
     
     const addWatchedSurvey = (surveyId: string) => {
-        if (!user) return;
-        const newWatchedIds = [...new Set([...(user.watchedSurveyIds || []), surveyId])];
-        const updatedUser = { ...user, watchedSurveyIds: newWatchedIds };
-        updateUserAndState(updatedUser);
+        setUser(currentUser => {
+            if (!currentUser) return null;
+            const newWatchedIds = [...new Set([...(currentUser.watchedSurveyIds || []), surveyId])];
+            const updatedUser = { ...currentUser, watchedSurveyIds: newWatchedIds };
+            saveUser(updatedUser);
+            return updatedUser;
+        });
     };
 
     const setPlan = (plan: string) => {
-        if (!user) return;
-        const updatedUser = { ...user, plan };
-        updateUserAndState(updatedUser);
+        setUser(currentUser => {
+            if (!currentUser) return null;
+            const updatedUser = { ...currentUser, plan };
+            saveUser(updatedUser);
+            return updatedUser;
+        });
     }
 
     const withdraw = (amount: number) => {
-        if (user && user.balance >= amount) {
-            const updatedUser = {
-                ...user,
-                balance: user.balance - amount,
-                plan: 'Free Account',
-                watchedSurveyIds: [], // Reset watched videos on withdrawal
-            };
-            updateUserAndState(updatedUser);
-        }
+        setUser(currentUser => {
+            if (currentUser && currentUser.balance >= amount) {
+                const updatedUser = {
+                    ...currentUser,
+                    balance: currentUser.balance - amount,
+                    plan: 'Free Account',
+                    watchedSurveyIds: [], // Reset watched videos on withdrawal
+                };
+                saveUser(updatedUser);
+                return updatedUser;
+            }
+            return currentUser;
+        });
     };
 
     const value: UserContextType = {
