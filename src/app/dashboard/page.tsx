@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -73,12 +73,12 @@ export default function DashboardPage() {
     const { surveyLimit, minWithdrawal } = getPlanLimits(plan);
 
     const handleSurveyClick = (e: React.MouseEvent, isDisabled: boolean, isLocked: boolean, surveyId: string) => {
-        if(isDisabled) return;
+        if(isDisabled && !isLocked) return;
 
         if (isLocked) {
             e.preventDefault();
             router.push('/dashboard/upgrade');
-        } else {
+        } else if (!isDisabled) {
             router.push(`/dashboard/survey/${surveyId}`);
         }
     };
@@ -204,10 +204,10 @@ export default function DashboardPage() {
                 {surveys.map((survey, index) => {
                     const isWatched = watchedSurveyIds.includes(survey.surveyId);
                     const isLocked = index >= surveyLimit && !isWatched;
-                    const isDisabled = isWatched || (index >= surveyLimit);
+                    const isDisabled = isWatched || isLocked;
 
                     return (
-                        <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isDisabled, 'opacity-60': isWatched })}>
+                        <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isDisabled && !isLocked, 'opacity-60': isWatched })}>
                             <Card className={cn('transition-colors flex flex-col h-full', isLocked ? 'bg-muted/50 border-dashed' : 'hover:border-primary', { 'border-green-500': isWatched })}>
                                 <CardHeader>
                                     <div className="flex justify-between items-start">
@@ -231,8 +231,8 @@ export default function DashboardPage() {
                                     </div>
                                 </CardHeader>
                                 <CardContent className="mt-auto">
-                                    <Button className={cn("w-full", (isLocked || isWatched) && 'bg-gray-400')} disabled={isDisabled}>
-                                        {isLocked ? <><Lock className="mr-2 h-4 w-4" /> Locked</> : isWatched ? <><CheckCircle className="mr-2 h-4 w-4" /> Watched</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
+                                    <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched}>
+                                        {isLocked ? <><Shield className="mr-2 h-4 w-4" /> Upgrade</> : isWatched ? <><CheckCircle className="mr-2 h-4 w-4" /> Watched</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
                                     </Button>
                                 </CardContent>
                             </Card>
