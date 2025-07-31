@@ -27,7 +27,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [points, setPoints] = useState(0);
   const [plan, setPlan] = useState('Free Account');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isFirstLogin, setIsFirstLogin] = useState(true);
+  const [isFirstLogin, setIsFirstLogin] = useState(false);
   const [watchedSurveyIds, setWatchedSurveyIds] = useState<string[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -45,7 +45,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setBalance(storedBalance ? JSON.parse(storedBalance) : 0);
         setPoints(storedPoints ? JSON.parse(storedPoints) : 0);
         setPlan(storedPlan || 'Free Account');
-        setIsFirstLogin(storedFirstLogin ? JSON.parse(storedFirstLogin) : false);
+        // A user is only on their "first login" flow if the flag is explicitly true.
+        // If it's null (never set) or false, they are not on their first login.
+        setIsFirstLogin(storedFirstLogin === 'true');
         setWatchedSurveyIds(storedWatchedSurveys ? JSON.parse(storedWatchedSurveys) : []);
       }
     } catch (error) {
@@ -98,35 +100,27 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const addWatchedSurvey = (surveyId: string) => setWatchedSurveyIds((prev) => [...new Set([...prev, surveyId])]);
   
   const login = () => {
-    const storedAuth = localStorage.getItem('isAuthenticated');
-    if (storedAuth === 'true') {
-        // User is already logged in from a previous session
-        const storedFirstLogin = localStorage.getItem('isFirstLogin');
-        setIsFirstLogin(storedFirstLogin ? JSON.parse(storedFirstLogin) : false);
+    // Check if the user has ever logged in before by looking for any stored data.
+    const hasBeenAuthenticatedBefore = localStorage.getItem('isAuthenticated') === 'true';
+
+    if (!hasBeenAuthenticatedBefore) {
+      // This is a brand new user, so it's their first login.
+      setIsFirstLogin(true);
     } else {
-        // This is a fresh login
-        setIsFirstLogin(true);
+      // This user has logged in before.
+      setIsFirstLogin(false);
     }
     setIsAuthenticated(true);
   };
 
   const logout = () => {
     setIsAuthenticated(false);
-    setBalance(0);
-    setPoints(0);
-    setPlan('Free Account');
-    setIsFirstLogin(true);
-    setWatchedSurveyIds([]);
-    // Clear all user data from storage on logout
+    // Don't clear data on logout, just authentication status.
     if (typeof window !== 'undefined') {
-        localStorage.removeItem('userBalance');
-        localStorage.removeItem('userPoints');
-        localStorage.removeItem('userPlan');
-        localStorage.removeItem('isAuthenticated');
-        localStorage.removeItem('isFirstLogin');
-        localStorage.removeItem('watchedSurveyIds');
+        localStorage.setItem('isAuthenticated', 'false');
     }
   };
+
   const completeFirstLogin = () => setIsFirstLogin(false);
   const withdraw = (amount: number) => {
     setBalance((prev) => prev - amount);

@@ -16,17 +16,9 @@ export default function AuthPage() {
   const router = useRouter();
   const { login, isAuthenticated, isFirstLogin } = useUser();
 
-  useEffect(() => {
-    if (isAuthenticated) {
-        router.push('/dashboard');
-    }
-  }, [isAuthenticated, router])
-
   const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
     login();
-    // The redirection logic will now be handled by the useEffect
-    // to ensure it happens after the state is correctly updated.
   };
   
     useEffect(() => {
