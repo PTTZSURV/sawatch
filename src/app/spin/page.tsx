@@ -1,19 +1,29 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
-import { PartyPopper, CheckCircle } from 'lucide-react';
+import { PartyPopper, CheckCircle, Loader2 } from 'lucide-react';
 
 export default function SpinPage() {
   const router = useRouter();
-  const { addBalance, completeFirstLogin } = useUser();
+  const { user, isAuthenticated, isLoaded, addBalance, completeFirstLogin } = useUser();
   const { toast } = useToast();
   const [spun, setSpun] = useState(false);
   const [prize, setPrize] = useState(0);
+
+  useEffect(() => {
+    if (isLoaded && !isAuthenticated) {
+      router.replace('/login');
+    }
+    // If user is loaded, authenticated, but it's not their first login, redirect them.
+    if (isLoaded && isAuthenticated && user && !user.isFirstLogin) {
+      router.replace('/dashboard');
+    }
+  }, [isLoaded, isAuthenticated, user, router]);
 
   const handleSpin = () => {
     const randomPrize = Math.floor(Math.random() * (800 - 500 + 1)) + 500;
@@ -30,6 +40,14 @@ export default function SpinPage() {
     completeFirstLogin();
     router.replace('/dashboard');
   };
+
+  if (!isLoaded || !isAuthenticated || !user || user.isFirstLogin === false) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
