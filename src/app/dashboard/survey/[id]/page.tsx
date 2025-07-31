@@ -73,8 +73,17 @@ export default function SurveyPage() {
                     <CardDescription>Watch the video to earn Kshs {survey.surveyAmount}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="aspect-video bg-black rounded-lg mb-4 flex items-center justify-center text-white">
-                        <p>Video Placeholder</p>
+                     <div className="aspect-video bg-black rounded-lg mb-4">
+                        <iframe 
+                            width="100%" 
+                            height="100%" 
+                            src={survey.surveyVideoUrl} 
+                            title="YouTube video player" 
+                            frameBorder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowFullScreen
+                            className="rounded-lg"
+                        ></iframe>
                     </div>
 
                     <div className="space-y-4">

@@ -1,16 +1,10 @@
 
-export interface SurveyQuestion {
-  surveyQuestion: string;
-  surveyType: number;
-  surveyAnswers: string[];
-}
-
 export interface Survey {
   surveyId: string;
   surveyCategory: string;
   surveyPaid: boolean;
   surveyAmount: number;
-  surveyQuestions: SurveyQuestion[];
+  surveyVideoUrl: string;
 }
 
 export interface Plan {
