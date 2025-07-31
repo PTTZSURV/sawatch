@@ -60,6 +60,7 @@ export default function UpgradePlanDetailsPage() {
             const validationResult = await validatePayment({
                 message: mpesaMessage,
                 planName: plan.planName,
+                planPrice: plan.price,
             });
 
             if (validationResult.isValid) {

@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A payment validation AI agent.
@@ -13,6 +14,7 @@ import {z} from 'genkit';
 const ValidatePaymentInputSchema = z.object({
   message: z.string().describe('The M-PESA confirmation message.'),
   planName: z.string().describe('The name of the plan the user is trying to purchase.'),
+  planPrice: z.string().describe('The price of the plan the user is trying to purchase.'),
 });
 export type ValidatePaymentInput = z.infer<typeof ValidatePaymentInputSchema>;
 
@@ -36,16 +38,17 @@ Your task is to validate an M-PESA payment confirmation message.
 A valid message must meet the following criteria:
 1. It must be a legitimate-looking M-PESA confirmation message.
 2. The merchant name must be 'FORFIXED HQ'.
-3. The message content should indicate a payment for the plan: '{{{planName}}}'.
+3. The amount paid must be exactly Ksh {{{planPrice}}}.
+4. The message content should ideally mention the plan '{{{planName}}}', but verifying the merchant and exact amount is most important.
 
-Analyze the following message and determine if it is valid.
+Analyze the following message and determine if it is valid based on these criteria.
 
 M-PESA Message:
 """
 {{{message}}}
 """
 
-If the message is not valid, provide a brief, user-friendly reason. For example, "The merchant name is incorrect." or "The message does not seem to be a valid M-PESA confirmation." or "Payment was not for the selected plan."
+If the message is not valid, provide a brief, user-friendly reason. For example, "The merchant name is incorrect.", "The amount paid is incorrect for the selected plan.", or "The message does not seem to be a valid M-PESA confirmation."
 `,
 });
 
