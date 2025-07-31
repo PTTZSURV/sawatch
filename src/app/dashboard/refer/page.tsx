@@ -10,14 +10,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { format } from 'date-fns';
 
 export default function ReferPage() {
-    const { user } = useUser();
+    const { user, referralCode, referralEarnings, referrals } = useUser();
     const { toast } = useToast();
 
     if (!user) {
         return <div>Loading...</div>;
     }
     
-    const { referralCode, referralEarnings, referrals } = user;
     const referralLink = `https://pesawatch.com/login?ref=${referralCode}`;
 
 

@@ -20,6 +20,13 @@ interface UserContextType {
   addWatchedSurvey: (surveyId: string) => void;
   setPlan: (plan: string) => void;
   withdraw: (amount: number) => void;
+  balance: number | undefined;
+  points: number | undefined;
+  plan: string | undefined;
+  watchedSurveyIds: string[] | undefined;
+  referralCode: string | undefined;
+  referralEarnings: number | undefined;
+  referrals: Referral[] | undefined;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -214,15 +221,17 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
     const withdraw = (amount: number) => {
         if (user && user.balance >= amount) {
-            updateUser({
+            const updatedUser = {
+                ...user,
                 balance: user.balance - amount,
                 plan: 'Free Account',
                 watchedSurveyIds: [], // Reset watched videos on withdrawal
-            });
+            };
+            updateUserAndState(updatedUser);
         }
     };
 
-    const value = {
+    const value: UserContextType = {
         user,
         isAuthenticated,
         isLoaded,
@@ -236,6 +245,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         addWatchedSurvey,
         setPlan,
         withdraw,
+        balance: user?.balance,
+        points: user?.points,
+        plan: user?.plan,
+        watchedSurveyIds: user?.watchedSurveyIds,
+        referralCode: user?.referralCode,
+        referralEarnings: user?.referralEarnings,
+        referrals: user?.referrals,
     };
 
     if (!isLoaded) {
@@ -259,13 +275,5 @@ export const useUser = () => {
     if (context === undefined) {
         throw new Error('useUser must be used within a UserProvider');
     }
-    // We create a proxy to add balance, points etc. directly for convenience
-    return new Proxy(context, {
-      get(target, prop) {
-        if (target.user && prop in target.user) {
-          return target.user[prop as keyof User];
-        }
-        return target[prop as keyof UserContextType];
-      }
-    }) as UserContextType & Omit<User, 'id'>;
+    return context;
 };

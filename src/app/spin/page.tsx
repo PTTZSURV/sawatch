@@ -10,7 +10,7 @@ import { PartyPopper, CheckCircle, Loader2 } from 'lucide-react';
 
 export default function SpinPage() {
   const router = useRouter();
-  const { user, isAuthenticated, isLoaded, addBalance, completeFirstLogin } = useUser();
+  const { user, isAuthenticated, isLoaded, addBalance, completeFirstLogin, isFirstLogin } = useUser();
   const { toast } = useToast();
   const [spun, setSpun] = useState(false);
   const [prize, setPrize] = useState(0);
@@ -20,10 +20,10 @@ export default function SpinPage() {
       router.replace('/login');
     }
     // If user is loaded, authenticated, but it's not their first login, redirect them.
-    if (isLoaded && isAuthenticated && user && !user.isFirstLogin) {
+    if (isLoaded && isAuthenticated && user && !isFirstLogin) {
       router.replace('/dashboard');
     }
-  }, [isLoaded, isAuthenticated, user, router]);
+  }, [isLoaded, isAuthenticated, user, router, isFirstLogin]);
 
   const handleSpin = () => {
     const randomPrize = Math.floor(Math.random() * (800 - 500 + 1)) + 500;
@@ -41,7 +41,7 @@ export default function SpinPage() {
     router.replace('/dashboard');
   };
 
-  if (!isLoaded || !isAuthenticated || !user || user.isFirstLogin === false) {
+  if (!isLoaded || !isAuthenticated || !user || isFirstLogin === false) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
         <Loader2 className="h-8 w-8 animate-spin" />

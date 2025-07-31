@@ -34,7 +34,7 @@ interface Notification {
 }
 
 export default function DashboardPage() {
-    const { balance, points, plan, withdraw, watchedSurveyIds } = useUser();
+    const { user, balance, points, plan, withdraw, watchedSurveyIds } = useUser();
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
