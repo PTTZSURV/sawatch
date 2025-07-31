@@ -154,7 +154,49 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-8">
-            <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
+            <div className="flex flex-wrap gap-4 justify-between items-center">
+                <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
+                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                    <DialogTrigger asChild>
+                        <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Withdraw Earnings</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Withdraw Earnings</DialogTitle>
+                            <DialogDescription>
+                                Enter the amount you wish to withdraw. Funds will be sent to your M-PESA.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                            <div className="flex justify-between">
+                                <span>Current Balance:</span><span className="font-bold">Kshs {balance?.toFixed(2)}</span>
+                            </div>
+                             <div className="flex justify-between">
+                                <span>Minimum Withdrawal:</span><span className="font-bold">Kshs {minWithdrawal}</span>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="amount">Amount to withdraw</Label>
+                                <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
+                            </div>
+                            {withdrawalError && (
+                                <Alert variant="destructive">
+                                    <AlertDescription>{withdrawalError}</AlertDescription>
+                                </Alert>
+                            )}
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="button" variant="secondary" disabled={isWithdrawing}>
+                                Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount}>
+                                {isWithdrawing ? <Loader2 className="animate-spin" /> : "Request Withdrawal" }
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </div>
 
             {/* Notification Section */}
             {currentNotification && (
@@ -202,46 +244,6 @@ export default function DashboardPage() {
             
             <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-headline font-bold">Surveys For You Today</h2>
-                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                    <DialogTrigger asChild>
-                        <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Withdraw</Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Withdraw Earnings</DialogTitle>
-                            <DialogDescription>
-                                Enter the amount you wish to withdraw. Funds will be sent to your M-PESA.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4 py-4">
-                            <div className="flex justify-between">
-                                <span>Current Balance:</span><span className="font-bold">Kshs {balance?.toFixed(2)}</span>
-                            </div>
-                             <div className="flex justify-between">
-                                <span>Minimum Withdrawal:</span><span className="font-bold">Kshs {minWithdrawal}</span>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="amount">Amount to withdraw</Label>
-                                <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
-                            </div>
-                            {withdrawalError && (
-                                <Alert variant="destructive">
-                                    <AlertDescription>{withdrawalError}</AlertDescription>
-                                </Alert>
-                            )}
-                        </div>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button type="button" variant="secondary" disabled={isWithdrawing}>
-                                Cancel
-                                </Button>
-                            </DialogClose>
-                            <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount}>
-                                {isWithdrawing ? <Loader2 className="animate-spin" /> : "Request Withdrawal" }
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
             </div>
 
             {/* Surveys Section */}
@@ -287,4 +289,5 @@ export default function DashboardPage() {
             </div>
         </div>
     );
-}
+
+    
