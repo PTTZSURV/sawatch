@@ -28,7 +28,7 @@ export default function SpinPage() {
 
   const handleClaim = () => {
     completeFirstLogin();
-    router.push('/dashboard');
+    router.replace('/dashboard');
   };
 
   return (
