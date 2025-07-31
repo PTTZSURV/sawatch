@@ -2,7 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { User, defaultUsers } from '@/lib/types';
+import { User, defaultUsers, Referral } from '@/lib/types';
 
 
 interface UserContextType {
@@ -10,7 +10,7 @@ interface UserContextType {
   isAuthenticated: boolean;
   login: (email: string) => Promise<boolean>;
   logout: () => void;
-  signup: (name: string, email: string) => Promise<boolean>;
+  signup: (name: string, email: string, referralCode?: string) => Promise<boolean>;
   isFirstLogin: boolean;
   completeFirstLogin: () => void;
   addBalance: (amount: number) => void;
@@ -111,13 +111,19 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         return false;
     };
 
-    const signup = async (name: string, email: string) => {
+    const signup = async (name: string, email: string, referralCode?: string) => {
         const users = await fetchUsers();
         const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
 
         if (existingUser) {
             // User already exists, so log them in instead
             return login(email);
+        }
+        
+        const generateReferralCode = (name: string) => {
+            const namePart = name.split(' ')[0].toUpperCase().substring(0, 4);
+            const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `${namePart}${randomPart}`;
         }
 
         const newUser: User = {
@@ -129,9 +135,32 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             plan: 'Free Account',
             watchedSurveyIds: [],
             isFirstLogin: true,
+            referralCode: generateReferralCode(name),
+            referralEarnings: 0,
+            referrals: [],
         };
-
+        
         const updatedUsers = [...users, newUser];
+
+        if (referralCode) {
+            const referrer = updatedUsers.find(u => u.referralCode.toLowerCase() === referralCode.toLowerCase());
+            if (referrer) {
+                newUser.referredByCode = referrer.referralCode;
+                
+                const referralBonus = 30;
+                referrer.balance += referralBonus;
+                referrer.referralEarnings += referralBonus;
+                const newReferral: Referral = {
+                    referredUserId: newUser.id,
+                    referredUserName: newUser.name,
+                    date: new Date().toISOString(),
+                    amount: referralBonus,
+                };
+                referrer.referrals.push(newReferral);
+            }
+        }
+
+
         saveUsers(updatedUsers); // This is a simulated save
 
         setUser(newUser);

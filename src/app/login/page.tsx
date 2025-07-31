@@ -44,7 +44,6 @@ export default function AuthPage() {
     useEffect(() => {
         if(isAuthenticated) {
              if (isFirstLogin) {
-                 // The referral code is now handled on the spin page after signup
                 router.push('/spin');
             } else {
                 router.push('/dashboard');
@@ -61,8 +60,8 @@ export default function AuthPage() {
         
         if (!success) {
             setError("Invalid email or password. Please try again.");
+            setIsLoading(false);
         }
-        setIsLoading(false);
     };
 
      const handleSignup = async (e: React.FormEvent) => {
@@ -70,23 +69,19 @@ export default function AuthPage() {
         setIsLoading(true);
         setError(null);
         
-        const success = await signup(signupName, signupEmail);
+        const success = await signup(signupName, signupEmail, signupReferral);
         
         if (!success) {
             setError("Could not create an account. The email might already be in use.");
             setIsLoading(false);
         } else {
-             // On successful signup, if there was a referral code, credit the referrer
             if (signupReferral) {
-                // In a real app, you would have an API call to credit the referrer.
-                // We'll simulate it with a toast message.
                 toast({
                     title: "Referral Applied!",
-                    description: "Your referrer has been awarded points. Thank you!"
+                    description: "Your referrer has been awarded Ksh 30. Thank you!"
                 });
             }
         }
-        // isLoading will be set to false implicitly by the redirect effect
     };
 
 

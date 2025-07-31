@@ -18,6 +18,13 @@ export interface Plan {
   price: string;
 }
 
+export interface Referral {
+    referredUserId: string;
+    referredUserName: string;
+    date: string;
+    amount: number;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -27,6 +34,10 @@ export interface User {
   plan: string;
   watchedSurveyIds: string[];
   isFirstLogin: boolean;
+  referralCode: string;
+  referredByCode?: string;
+  referralEarnings: number;
+  referrals: Referral[];
 }
 
 // Default user data in case the fetch fails.
@@ -40,5 +51,8 @@ export const defaultUsers: User[] = [
         plan: 'Business Basic',
         watchedSurveyIds: ['1'],
         isFirstLogin: false,
+        referralCode: 'JOHN123',
+        referralEarnings: 0,
+        referrals: [],
     }
 ];
