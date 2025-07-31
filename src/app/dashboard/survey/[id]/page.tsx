@@ -85,6 +85,7 @@ export default function SurveyPage() {
     const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
 
     const getYouTubeThumbnail = (url: string) => {
+        if (!url) return 'https://placehold.co/1280x720.png'; // Fallback thumbnail
         const videoIdMatch = url.match(/embed\/([^?]+)/);
         if (videoIdMatch && videoIdMatch[1]) {
             return `https://img.youtube.com/vi/${videoIdMatch[1]}/hqdefault.jpg`;
