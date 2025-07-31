@@ -23,12 +23,33 @@ import Link from 'next/link';
 export default function DashboardPage() {
     const { balance, points, plan } = useUser();
     const [surveys, setSurveys] = useState<Survey[]>([]);
+    const [visibleSurveys, setVisibleSurveys] = useState<Survey[]>([]);
 
     useEffect(() => {
         fetch('/data/surveys.json')
             .then(res => res.json())
             .then(data => setSurveys(data.surveys));
     }, []);
+
+    useEffect(() => {
+        const getSurveyLimit = (currentPlan: string) => {
+            switch (currentPlan) {
+                case 'Free Account':
+                    return 1;
+                case 'Business Basic':
+                    return 4;
+                case 'Business Premium':
+                    return 6;
+                case 'Business Expert':
+                    return 10;
+                default:
+                    return 1;
+            }
+        };
+
+        const limit = getSurveyLimit(plan);
+        setVisibleSurveys(surveys.slice(0, limit));
+    }, [plan, surveys]);
 
     return (
         <div className="space-y-8">
@@ -98,7 +119,7 @@ export default function DashboardPage() {
 
             {/* Surveys Section */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {surveys.map((survey, index) => (
+                {visibleSurveys.map((survey, index) => (
                     <Link href={`/dashboard/survey/${survey.surveyId}`} key={survey.surveyId}>
                         <Card className="hover:border-primary transition-colors flex flex-col h-full">
                             <CardHeader>
