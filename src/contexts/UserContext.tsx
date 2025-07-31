@@ -8,7 +8,7 @@ import { User, defaultUsers, Referral } from '@/lib/types';
 interface UserContextType {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string) => Promise<boolean>;
+  login: (email: string, password?: string) => Promise<boolean>;
   logout: () => void;
   signup: (name: string, email: string, referralCode?: string) => Promise<boolean>;
   isFirstLogin: boolean;
@@ -31,7 +31,8 @@ const fetchUsers = async (): Promise<User[]> => {
             return defaultUsers;
         }
         const data = await res.json();
-        return data.users;
+        const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]');
+        return [...data.users, ...tempUsers];
     } catch (error) {
         console.error("Error fetching or parsing users.json:", error);
         return defaultUsers;
@@ -140,11 +141,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             referrals: [],
         };
         
-        const updatedUsers = [...users, newUser];
+        let allUsers = [...users];
 
         if (referralCode) {
-            const referrer = updatedUsers.find(u => u.referralCode.toLowerCase() === referralCode.toLowerCase());
-            if (referrer) {
+            const referrerIndex = allUsers.findIndex(u => u.referralCode.toLowerCase() === referralCode.toLowerCase());
+            if (referrerIndex > -1) {
+                const referrer = allUsers[referrerIndex];
                 newUser.referredByCode = referrer.referralCode;
                 
                 const referralBonus = 30;
@@ -156,12 +158,18 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                     date: new Date().toISOString(),
                     amount: referralBonus,
                 };
+                if (!referrer.referrals) {
+                    referrer.referrals = [];
+                }
                 referrer.referrals.push(newReferral);
+                allUsers[referrerIndex] = referrer;
             }
         }
+        
+        allUsers.push(newUser);
 
 
-        saveUsers(updatedUsers); // This is a simulated save
+        saveUsers(allUsers); // This is a simulated save
 
         setUser(newUser);
         setIsAuthenticated(true);
@@ -205,9 +213,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const addPoints = (amount: number) => updateUser({ points: (user?.points || 0) + amount });
     
     const addWatchedSurvey = (surveyId: string) => {
-        if (user) {
+        if (user && user.watchedSurveyIds) {
             const newWatchedIds = [...new Set([...user.watchedSurveyIds, surveyId])];
             updateUser({ watchedSurveyIds: newWatchedIds });
+        } else if (user) {
+            updateUser({ watchedSurveyIds: [surveyId] });
         }
     };
 
