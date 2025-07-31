@@ -41,11 +41,22 @@ const fetchUsers = async (): Promise<User[]> => {
 
 // In a real app, you would have an API endpoint to save users.
 // We simulate it here by reminding that this is a prototype limitation.
-const saveUsers = (users: User[]) => {
+const saveUser = async (userToSave: User) => {
     console.log("Simulating user save. In a real app, this would be an API call.");
-    console.log("Updated Users:", users);
+    
     // In a real production environment, you would POST this to a backend.
-    // For this prototype, we can't write to the filesystem, so this is a mock.
+    // For this prototype, we can't write to the filesystem, but we can update our mock "database" in localStorage.
+    const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]') as User[];
+    const userIndex = tempUsers.findIndex(u => u.id === userToSave.id);
+
+    if (userIndex !== -1) {
+        tempUsers[userIndex] = userToSave;
+    } else {
+        // This case is unlikely if the user exists but good to have
+        tempUsers.push(userToSave);
+    }
+    localStorage.setItem('temp_users', JSON.stringify(tempUsers));
+    console.log("Updated Temp Users in localStorage:", tempUsers);
 };
 
 
@@ -65,14 +76,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                     if (loggedInUser) {
                         setUser(loggedInUser);
                         setIsAuthenticated(true);
-                        // A user is only on their "first login" flow if the flag is explicitly true.
-                        setIsFirstLogin(loggedInUser.isFirstLogin || false);
+                        setIsFirstLogin(loggedInUser.isFirstLogin);
                     } else {
-                        // Clean up if user ID is invalid
                         logout();
                     }
                 }
-            } catch (error) {
+            } catch (error)
+                {
                 console.error("Failed to load user data:", error);
                 logout();
             } finally {
@@ -83,20 +93,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         loadUser();
     }, []);
 
-    useEffect(() => {
-        if(isLoaded && user) {
-            const updateUserInStorage = async () => {
-                const users = await fetchUsers();
-                const userIndex = users.findIndex(u => u.id === user.id);
-                if (userIndex !== -1) {
-                    users[userIndex] = user;
-                    saveUsers(users); // This is a simulated save
-                }
-            }
-            updateUserInStorage();
-        }
-    }, [user, isLoaded]);
-
+    const updateUserStateAndStorage = (updatedUser: User) => {
+        setUser(updatedUser);
+        saveUser(updatedUser);
+    }
 
     const login = async (email: string) => {
         const users = await fetchUsers();
@@ -117,7 +117,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
 
         if (existingUser) {
-            // User already exists, so log them in instead
             return login(email);
         }
         
@@ -162,22 +161,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                     referrer.referrals = [];
                 }
                 referrer.referrals.push(newReferral);
-                allUsers[referrerIndex] = referrer;
+                saveUser(referrer);
             }
         }
         
-        allUsers.push(newUser);
-
-
-        saveUsers(allUsers); // This is a simulated save
-
         setUser(newUser);
         setIsAuthenticated(true);
         setIsFirstLogin(true);
         localStorage.setItem('loggedInUserId', newUser.id);
         
-        // This is a workaround for the prototype since we can't actually save the new user
-        // We add them to a temporary local storage item so they can be "found" on reload during this session.
         const tempUsers = JSON.parse(localStorage.getItem('temp_users') || '[]');
         tempUsers.push(newUser);
         localStorage.setItem('temp_users', JSON.stringify(tempUsers));
@@ -200,13 +192,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       if(!user) return;
       
       const updatedUser = { ...user, isFirstLogin: false };
-      setUser(updatedUser);
+      updateUserStateAndStorage(updatedUser);
       setIsFirstLogin(false);
     };
 
     const updateUser = (updatedFields: Partial<User>) => {
-      if(!user) return;
-      setUser(prev => prev ? { ...prev, ...updatedFields } : null);
+        if (!user) return;
+        const updatedUser = { ...user, ...updatedFields };
+        updateUserStateAndStorage(updatedUser);
     }
 
     const addBalance = (amount: number) => updateUser({ balance: (user?.balance || 0) + amount });
