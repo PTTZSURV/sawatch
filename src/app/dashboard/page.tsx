@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video } from 'lucide-react';
+import { Crown, Video, Lock } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -19,11 +19,13 @@ import {
 import { useEffect, useState } from 'react';
 import { Survey } from '@/lib/types';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 
 export default function DashboardPage() {
     const { balance, points, plan } = useUser();
+    const router = useRouter();
     const [surveys, setSurveys] = useState<Survey[]>([]);
-    const [visibleSurveys, setVisibleSurveys] = useState<Survey[]>([]);
 
     useEffect(() => {
         fetch('/data/surveys.json')
@@ -31,25 +33,30 @@ export default function DashboardPage() {
             .then(data => setSurveys(data.surveys));
     }, []);
 
-    useEffect(() => {
-        const getSurveyLimit = (currentPlan: string) => {
-            switch (currentPlan) {
-                case 'Free Account':
-                    return 1;
-                case 'Business Basic':
-                    return 4;
-                case 'Business Premium':
-                    return 6;
-                case 'Business Expert':
-                    return 10;
-                default:
-                    return 1;
-            }
-        };
+    const getSurveyLimit = (currentPlan: string) => {
+        switch (currentPlan) {
+            case 'Free Account':
+                return 1;
+            case 'Business Basic':
+                return 4;
+            case 'Business Premium':
+                return 6;
+            case 'Business Expert':
+                return 10;
+            default:
+                return 1;
+        }
+    };
+    const surveyLimit = getSurveyLimit(plan);
 
-        const limit = getSurveyLimit(plan);
-        setVisibleSurveys(surveys.slice(0, limit));
-    }, [plan, surveys]);
+    const handleSurveyClick = (e: React.MouseEvent, isLocked: boolean, surveyId: string) => {
+        if (isLocked) {
+            e.preventDefault();
+            router.push('/dashboard/upgrade');
+        } else {
+            router.push(`/dashboard/survey/${surveyId}`);
+        }
+    };
 
     return (
         <div className="space-y-8">
@@ -119,31 +126,39 @@ export default function DashboardPage() {
 
             {/* Surveys Section */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {visibleSurveys.map((survey, index) => (
-                    <Link href={`/dashboard/survey/${survey.surveyId}`} key={survey.surveyId}>
-                        <Card className="hover:border-primary transition-colors flex flex-col h-full">
-                            <CardHeader>
-                                <div className="flex justify-between items-start">
-                                    <div>
-                                        <CardDescription>{survey.surveyCategory}</CardDescription>
-                                        <CardTitle className="text-lg">Earn Kshs {survey.surveyAmount}</CardTitle>
+                {surveys.map((survey, index) => {
+                    const isLocked = index >= surveyLimit;
+                    return (
+                        <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isLocked })}>
+                            <Card className={cn('transition-colors flex flex-col h-full', isLocked ? 'bg-muted/50 border-dashed' : 'hover:border-primary')}>
+                                <CardHeader>
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <CardDescription>{survey.surveyCategory}</CardDescription>
+                                            <CardTitle className="text-lg">Earn Kshs {survey.surveyAmount}</CardTitle>
+                                        </div>
+                                        {isLocked ? (
+                                            <Lock className="h-6 w-6 text-muted-foreground" />
+                                        ) : (
+                                            <>
+                                                {index === 0 && !survey.surveyPaid ? (
+                                                    <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
+                                                ) : (
+                                                    <Crown className="h-6 w-6 text-yellow-500" />
+                                                )}
+                                            </>
+                                        )}
                                     </div>
-                                    {index === 0 && !survey.surveyPaid ? (
-                                        <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
-                                    ) : (
-                                        <Crown className="h-6 w-6 text-yellow-500" />
-                                    )}
-                                </div>
-                            </CardHeader>
-                            <CardContent className="mt-auto">
-                                <Button className="w-full">
-                                    <Video className="mr-2 h-4 w-4" />
-                                    Watch Video
-                                </Button>
-                            </CardContent>
-                        </Card>
-                    </Link>
-                ))}
+                                </CardHeader>
+                                <CardContent className="mt-auto">
+                                    <Button className={cn("w-full", isLocked && 'bg-gray-400')} disabled={isLocked}>
+                                        {isLocked ? <><Lock className="mr-2 h-4 w-4" /> Locked</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
+                                    </Button>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    )
+                })}
             </div>
         </div>
     );
