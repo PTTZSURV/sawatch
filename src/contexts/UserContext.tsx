@@ -1,0 +1,55 @@
+
+'use client';
+
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+
+interface UserContextType {
+  balance: number;
+  points: number;
+  plan: string;
+  addBalance: (amount: number) => void;
+  addPoints: (amount: number) => void;
+  setPlan: (plan: string) => void;
+  isAuthenticated: boolean;
+  login: () => void;
+  logout: () => void;
+  isFirstLogin: boolean;
+  completeFirstLogin: () => void;
+}
+
+const UserContext = createContext<UserContextType | undefined>(undefined);
+
+export const UserProvider = ({ children }: { children: ReactNode }) => {
+  const [balance, setBalance] = useState(0);
+  const [points, setPoints] = useState(0);
+  const [plan, setPlan] = useState('Free Account');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isFirstLogin, setIsFirstLogin] = useState(true);
+
+  const addBalance = (amount: number) => setBalance((prev) => prev + amount);
+  const addPoints = (amount: number) => setPoints((prev) => prev + amount);
+  const login = () => setIsAuthenticated(true);
+  const logout = () => {
+    setIsAuthenticated(false);
+    // Potentially reset state on logout
+    setBalance(0);
+    setPoints(0);
+    setPlan('Free Account');
+    setIsFirstLogin(true);
+  };
+  const completeFirstLogin = () => setIsFirstLogin(false);
+
+  return (
+    <UserContext.Provider value={{ balance, points, plan, addBalance, addPoints, setPlan, isAuthenticated, login, logout, isFirstLogin, completeFirstLogin }}>
+      {children}
+    </UserContext.Provider>
+  );
+};
+
+export const useUser = () => {
+  const context = useContext(UserContext);
+  if (context === undefined) {
+    throw new Error('useUser must be used within a UserProvider');
+  }
+  return context;
+};

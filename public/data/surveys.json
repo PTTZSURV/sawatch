@@ -1,0 +1,146 @@
+
+{
+  "surveyTag": "Surveys for you today",
+  "surveys": [
+    {
+      "surveyId": "1",
+      "surveyCategory": "Surveyiss",
+      "surveyPaid": false,
+      "surveyAmount": 93,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "DU6UZI9PDQ",
+      "surveyCategory": "AIRTEL",
+      "surveyPaid": true,
+      "surveyAmount": 49,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "HUSUAJ3GDK",
+      "surveyCategory": "INFOTRACK",
+      "surveyPaid": true,
+      "surveyAmount": 59,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "DA6UAI6GDR",
+      "surveyCategory": "Nation Media",
+      "surveyPaid": true,
+      "surveyAmount": 38,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "AB12CD34EF",
+      "surveyCategory": "TECH GADGETS",
+      "surveyPaid": true,
+      "surveyAmount": 70,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "GH56IJ78KL",
+      "surveyCategory": "HOME APPLIANCES",
+      "surveyPaid": true,
+      "surveyAmount": 75,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "MN90OP12QR",
+      "surveyCategory": "ONLINE EDUCATION",
+      "surveyPaid": true,
+      "surveyAmount": 80,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "ST34UV56WX",
+      "surveyCategory": "FOOD DELIVERY",
+      "surveyPaid": true,
+      "surveyAmount": 55,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "YZ78AB90CD",
+      "surveyCategory": "FITNESS TRACKERS",
+      "surveyPaid": true,
+      "surveyAmount": 85,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "EF34GH56IJ",
+      "surveyCategory": "ONLINE SHOPPING",
+      "surveyPaid": true,
+      "surveyAmount": 68,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "KL12MN34OP",
+      "surveyCategory": "TRAVEL EXPERIENCE",
+      "surveyPaid": true,
+      "surveyAmount": 72,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "QR56ST78UV",
+      "surveyCategory": "PERSONAL FINANCE",
+      "surveyPaid": true,
+      "surveyAmount": 50,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "WX34YZ56AB",
+      "surveyCategory": "FITNESS AND WELLNESS",
+      "surveyPaid": false,
+      "surveyAmount": 81,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "DU6UAI7GDK",
+      "surveyCategory": "KFC",
+      "surveyPaid": true,
+      "surveyAmount": 80,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "XU6LAI3GJT",
+      "surveyCategory": "Naivas",
+      "surveyPaid": false,
+      "surveyAmount": 54,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "DU6LAI3GJK",
+      "surveyCategory": "Diet & Food",
+      "surveyPaid": true,
+      "surveyAmount": 49,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "YU6LCI7GJR",
+      "surveyCategory": "Nakuru County",
+      "surveyPaid": true,
+      "surveyAmount": 61,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "RTCU8QFH2U",
+      "surveyCategory": "Smart TVs",
+      "surveyPaid": true,
+      "surveyAmount": 53,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "CD23EF45GH",
+      "surveyCategory": "MOBILE APPS",
+      "surveyPaid": true,
+      "surveyAmount": 55,
+      "surveyQuestions": []
+    },
+    {
+      "surveyId": "IJ78KL90MN",
+      "surveyCategory": "STREAMING SERVICES",
+      "surveyPaid": true,
+      "surveyAmount": 70,
+      "surveyQuestions": []
+    }
+  ]
+}
