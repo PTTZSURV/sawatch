@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { User, defaultUsers, Referral } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
 
@@ -75,6 +75,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const [isFirstLogin, setIsFirstLogin] = useState(false);
     const [isLoaded, setIsLoaded] = useState(false);
 
+    const logout = useCallback(() => {
+        setUser(null);
+        setIsAuthenticated(false);
+        setIsFirstLogin(false);
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem('loggedInUserId');
+        }
+    }, []);
+
     useEffect(() => {
         const loadUser = async () => {
             try {
@@ -101,11 +110,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         };
 
         loadUser();
-    }, []);
+    }, [logout]);
 
-    const updateUserAndState = (updatedUser: User) => {
+
+    const updateUserAndState = (updatedUser: User | null) => {
         setUser(updatedUser);
-        saveUser(updatedUser);
+        if (updatedUser) {
+            saveUser(updatedUser);
+        }
     }
 
     const login = async (email: string) => {
@@ -182,16 +194,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         return true;
     };
 
-
-    const logout = () => {
-        setUser(null);
-        setIsAuthenticated(false);
-        setIsFirstLogin(false);
-        if (typeof window !== 'undefined') {
-            localStorage.removeItem('loggedInUserId');
-        }
-    };
-
     const completeFirstLogin = () => {
       if(!user) return;
       const updatedUser = { ...user, isFirstLogin: false };
@@ -199,25 +201,30 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       setIsFirstLogin(false);
     };
 
-    const updateUser = (updatedFields: Partial<User>) => {
+    const addBalance = (amount: number) => {
         if (!user) return;
-        const updatedUser = { ...user, ...updatedFields };
+        const updatedUser = { ...user, balance: user.balance + amount };
         updateUserAndState(updatedUser);
     }
-
-    const addBalance = (amount: number) => updateUser({ balance: (user?.balance || 0) + amount });
-    const addPoints = (amount: number) => updateUser({ points: (user?.points || 0) + amount });
+    
+    const addPoints = (amount: number) => {
+        if (!user) return;
+        const updatedUser = { ...user, points: user.points + amount };
+        updateUserAndState(updatedUser);
+    }
     
     const addWatchedSurvey = (surveyId: string) => {
-        if (user && user.watchedSurveyIds) {
-            const newWatchedIds = [...new Set([...user.watchedSurveyIds, surveyId])];
-            updateUser({ watchedSurveyIds: newWatchedIds });
-        } else if (user) {
-            updateUser({ watchedSurveyIds: [surveyId] });
-        }
+        if (!user) return;
+        const newWatchedIds = [...new Set([...(user.watchedSurveyIds || []), surveyId])];
+        const updatedUser = { ...user, watchedSurveyIds: newWatchedIds };
+        updateUserAndState(updatedUser);
     };
 
-    const setPlan = (plan: string) => updateUser({ plan });
+    const setPlan = (plan: string) => {
+        if (!user) return;
+        const updatedUser = { ...user, plan };
+        updateUserAndState(updatedUser);
+    }
 
     const withdraw = (amount: number) => {
         if (user && user.balance >= amount) {
