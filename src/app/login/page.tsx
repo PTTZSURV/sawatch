@@ -10,20 +10,34 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser } from '@/contexts/UserContext';
 import { Wallet } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect } from 'react';
 
 export default function AuthPage() {
   const router = useRouter();
-  const { login, isFirstLogin } = useUser();
+  const { login, isAuthenticated, isFirstLogin } = useUser();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+        router.push('/dashboard');
+    }
+  }, [isAuthenticated, router])
 
   const handleAuth = (e: React.FormEvent) => {
     e.preventDefault();
     login();
-    if (isFirstLogin) {
-      router.push('/referral');
-    } else {
-      router.push('/dashboard');
-    }
+    // The redirection logic will now be handled by the useEffect
+    // to ensure it happens after the state is correctly updated.
   };
+  
+    useEffect(() => {
+        if(isAuthenticated) {
+             if (isFirstLogin) {
+                router.push('/referral');
+            } else {
+                router.push('/dashboard');
+            }
+        }
+    }, [isAuthenticated, isFirstLogin, router])
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">

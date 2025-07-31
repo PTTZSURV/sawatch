@@ -29,20 +29,101 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isFirstLogin, setIsFirstLogin] = useState(true);
   const [watchedSurveyIds, setWatchedSurveyIds] = useState<string[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const storedBalance = localStorage.getItem('userBalance');
+      const storedPoints = localStorage.getItem('userPoints');
+      const storedPlan = localStorage.getItem('userPlan');
+      const storedAuth = localStorage.getItem('isAuthenticated');
+      const storedFirstLogin = localStorage.getItem('isFirstLogin');
+      const storedWatchedSurveys = localStorage.getItem('watchedSurveyIds');
+
+      if (storedAuth === 'true') {
+        setIsAuthenticated(true);
+        setBalance(storedBalance ? JSON.parse(storedBalance) : 0);
+        setPoints(storedPoints ? JSON.parse(storedPoints) : 0);
+        setPlan(storedPlan || 'Free Account');
+        setIsFirstLogin(storedFirstLogin ? JSON.parse(storedFirstLogin) : false);
+        setWatchedSurveyIds(storedWatchedSurveys ? JSON.parse(storedWatchedSurveys) : []);
+      }
+    } catch (error) {
+      console.error("Failed to parse user data from localStorage", error);
+      // Reset to default if data is corrupted
+      logout();
+    }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('userBalance', JSON.stringify(balance));
+    }
+  }, [balance, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('userPoints', JSON.stringify(points));
+    }
+  }, [points, isLoaded]);
+
+  useEffect(() => {
+     if (isLoaded) {
+      localStorage.setItem('userPlan', plan);
+    }
+  }, [plan, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('isAuthenticated', JSON.stringify(isAuthenticated));
+    }
+  }, [isAuthenticated, isLoaded]);
+  
+  useEffect(() => {
+    if (isLoaded) {
+        localStorage.setItem('isFirstLogin', JSON.stringify(isFirstLogin));
+    }
+  }, [isFirstLogin, isLoaded]);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem('watchedSurveyIds', JSON.stringify(watchedSurveyIds));
+    }
+  }, [watchedSurveyIds, isLoaded]);
+
 
   const addBalance = (amount: number) => setBalance((prev) => prev + amount);
   const addPoints = (amount: number) => setPoints((prev) => prev + amount);
-  const addWatchedSurvey = (surveyId: string) => setWatchedSurveyIds((prev) => [...prev, surveyId]);
+  const addWatchedSurvey = (surveyId: string) => setWatchedSurveyIds((prev) => [...new Set([...prev, surveyId])]);
   
-  const login = () => setIsAuthenticated(true);
+  const login = () => {
+    const storedAuth = localStorage.getItem('isAuthenticated');
+    if (storedAuth === 'true') {
+        // User is already logged in from a previous session
+        const storedFirstLogin = localStorage.getItem('isFirstLogin');
+        setIsFirstLogin(storedFirstLogin ? JSON.parse(storedFirstLogin) : false);
+    } else {
+        // This is a fresh login
+        setIsFirstLogin(true);
+    }
+    setIsAuthenticated(true);
+  };
+
   const logout = () => {
     setIsAuthenticated(false);
-    // Potentially reset state on logout
     setBalance(0);
     setPoints(0);
     setPlan('Free Account');
     setIsFirstLogin(true);
     setWatchedSurveyIds([]);
+    // Clear all user data from storage on logout
+    localStorage.removeItem('userBalance');
+    localStorage.removeItem('userPoints');
+    localStorage.removeItem('userPlan');
+    localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('isFirstLogin');
+    localStorage.removeItem('watchedSurveyIds');
   };
   const completeFirstLogin = () => setIsFirstLogin(false);
   const withdraw = (amount: number) => {
@@ -51,8 +132,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     setWatchedSurveyIds([]); // Reset watched videos on withdrawal
   }
 
+  const value = { balance, points, plan, watchedSurveyIds, addBalance, addPoints, addWatchedSurvey, setPlan, withdraw, isAuthenticated, login, logout, isFirstLogin, completeFirstLogin };
+
   return (
-    <UserContext.Provider value={{ balance, points, plan, watchedSurveyIds, addBalance, addPoints, addWatchedSurvey, setPlan, withdraw, isAuthenticated, login, logout, isFirstLogin, completeFirstLogin }}>
+    <UserContext.Provider value={value}>
       {children}
     </UserContext.Provider>
   );
