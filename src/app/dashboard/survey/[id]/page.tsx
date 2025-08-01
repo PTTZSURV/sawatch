@@ -46,8 +46,7 @@ export default function SurveyPage() {
                 const foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
                 if (foundSurvey) {
                     setSurvey(foundSurvey);
-                    const isAlreadyWatched = watchedSurveyIds?.includes(foundSurvey.surveyId);
-                    if (isAlreadyWatched) {
+                    if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
                         setClaimed(true);
                         hasClaimedRef.current = true;
                     }
@@ -66,22 +65,6 @@ export default function SurveyPage() {
             getSurvey();
         }
     }, [id, watchedSurveyIds]);
-    
-    const handleClaim = useCallback(() => {
-        if (hasClaimedRef.current) return;
-        hasClaimedRef.current = true;
-        
-        setClaimed(true);
-        
-        if (survey) {
-            addBalance(survey.surveyAmount);
-            addWatchedSurvey(survey.surveyId);
-            toast({
-                title: "Earnings Claimed!",
-                description: `You've earned Kshs ${survey.surveyAmount}.`,
-            });
-        }
-    }, [survey, addBalance, addWatchedSurvey, toast]);
 
     const stopTimer = useCallback(() => {
         if (timerRef.current) {
@@ -90,39 +73,66 @@ export default function SurveyPage() {
         }
     }, []);
 
+    const handleClaim = useCallback(() => {
+        if (hasClaimedRef.current || !survey) return;
+        hasClaimedRef.current = true;
+        setClaimed(true);
+        
+        addBalance(survey.surveyAmount);
+        addWatchedSurvey(survey.surveyId);
+        toast({
+            title: "Earnings Claimed!",
+            description: `You've earned Kshs ${survey.surveyAmount}.`,
+        });
+    }, [survey, addBalance, addWatchedSurvey, toast]);
+
+    // This effect runs when the timer reaches 0 to claim the reward
+    useEffect(() => {
+        if (timeLeft === 0) {
+            stopTimer();
+            handleClaim();
+        }
+    }, [timeLeft, stopTimer, handleClaim]);
+
+
     const startTimer = useCallback(() => {
         if (timerRef.current || hasClaimedRef.current) return;
         timerRef.current = setInterval(() => {
             setTimeLeft(prevTime => {
                 if (prevTime <= 1) {
-                    stopTimer();
-                    handleClaim();
                     return 0;
                 }
                 return prevTime - 1;
             });
         }, 1000);
-    }, [handleClaim, stopTimer]);
+    }, []);
 
     const onPlayerStateChange = useCallback((event: any) => {
         const playerState = event.data;
         if (playerState === (window as any).YT.PlayerState.PLAYING) {
             startTimer();
+        } else if (playerState === (window as any).YT.PlayerState.PAUSED) {
+            // We don't stop the timer on pause anymore
         } else if (playerState === (window as any).YT.PlayerState.ENDED) {
             stopTimer();
             if (!hasClaimedRef.current) {
-                handleClaim();
+                 handleClaim();
             }
             router.push('/dashboard');
         }
     }, [startTimer, stopTimer, handleClaim, router]);
 
+
     useEffect(() => {
-        const videoId = survey ? getYouTubeID(survey.surveyVideoUrl) : null;
-        if (!videoId || isLoading) return;
+        if (!survey || isLoading) return;
+
+        const videoId = getYouTubeID(survey.surveyVideoUrl);
+        if (!videoId) return;
 
         const setupPlayer = () => {
+             // Ensure we don't create player more than once
             if (playerRef.current) return;
+
             playerRef.current = new (window as any).YT.Player('youtube-player', {
                 height: '100%',
                 width: '100%',
@@ -148,20 +158,18 @@ export default function SurveyPage() {
             tag.src = "https://www.youtube.com/iframe_api";
             
             const firstScriptTag = document.getElementsByTagName('script')[0];
-            if (firstScriptTag && firstScriptTag.parentNode && !document.getElementById(tag.id)) {
+            if (firstScriptTag?.parentNode && !document.getElementById(tag.id)) {
+                (window as any).onYouTubeIframeAPIReady = setupPlayer;
                 firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
             }
-            
-            (window as any).onYouTubeIframeAPIReady = () => {
-                setupPlayer();
-            };
         } else {
             setupPlayer();
         }
-
+        
         return () => {
             stopTimer();
         };
+
     }, [survey, isLoading, onPlayerStateChange, stopTimer]);
 
 
