@@ -80,13 +80,7 @@ export default function DashboardPage() {
                     
                     const shuffled = data.surveys.sort(() => 0.5 - Math.random());
                     
-                    // Assign random amount to each survey
-                    const surveysWithAmounts = shuffled.map((survey: Omit<Survey, 'surveyAmount'>) => ({
-                        ...survey,
-                        surveyAmount: Math.floor(Math.random() * (300 - 150 + 1)) + 150
-                    }));
-
-                    dailySurveys = surveysWithAmounts;
+                    dailySurveys = shuffled;
                     localStorage.setItem('dailySurveys', JSON.stringify({ date: today, surveys: dailySurveys }));
                 }
                 
