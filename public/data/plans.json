@@ -12,21 +12,21 @@
             "dailySurvey": 4,
             "minimumWithdrawal": 3500,
             "earningPerSurvey": "50 - 600",
-            "price": "300"
+            "price": "150"
         },
         {
             "planName": "Business Premium",
             "dailySurvey": 6,
             "minimumWithdrawal": 2500,
             "earningPerSurvey": "50 - 700",
-            "price": "600"
+            "price": "300"
         },
         {
             "planName": "Business Expert",
             "dailySurvey": 10,
             "minimumWithdrawal": 1500,
             "earningPerSurvey": "50 - 1000",
-            "price": "1000"
+            "price": "450"
         }
     ],
     "mpesaPaymentDetails": {

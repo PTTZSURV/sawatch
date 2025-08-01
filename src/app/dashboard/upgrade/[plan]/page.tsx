@@ -28,6 +28,8 @@ type PaymentDetails = {
     tillNumber: string;
 }
 
+const USED_CODES_STORAGE_KEY = 'usedMpesaCodes';
+
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
     const router = useRouter();
@@ -70,7 +72,22 @@ export default function UpgradePlanDetailsPage() {
                 tillName: paymentDetails.tillName,
             });
 
-            if (validationResult.isValid) {
+            if (validationResult.isValid && validationResult.transactionCode) {
+                 const usedCodes: string[] = JSON.parse(localStorage.getItem(USED_CODES_STORAGE_KEY) || '[]');
+
+                if (usedCodes.includes(validationResult.transactionCode)) {
+                    toast({
+                        title: "Payment Validation Failed",
+                        description: "This M-PESA message has already been used for an upgrade.",
+                        variant: 'destructive',
+                    });
+                    return;
+                }
+
+                // Add code to used list and save
+                usedCodes.push(validationResult.transactionCode);
+                localStorage.setItem(USED_CODES_STORAGE_KEY, JSON.stringify(usedCodes));
+                
                 setPlan(planDetails.planName);
                 toast({
                     title: "Upgrade Successful!",
