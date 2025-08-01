@@ -201,25 +201,25 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       setIsFirstLogin(false);
     };
 
-    const addBalance = (amount: number) => {
+    const addBalance = useCallback((amount: number) => {
         setUser(currentUser => {
             if (!currentUser) return null;
             const updatedUser = { ...currentUser, balance: currentUser.balance + amount };
             saveUser(updatedUser);
             return updatedUser;
         });
-    }
+    }, []);
     
-    const addPoints = (amount: number) => {
+    const addPoints = useCallback((amount: number) => {
         setUser(currentUser => {
             if (!currentUser) return null;
             const updatedUser = { ...currentUser, points: currentUser.points + amount };
             saveUser(updatedUser);
             return updatedUser;
         });
-    }
+    }, []);
     
-    const addWatchedSurvey = (surveyId: string) => {
+    const addWatchedSurvey = useCallback((surveyId: string) => {
         setUser(currentUser => {
             if (!currentUser) return null;
             const newWatchedIds = [...new Set([...(currentUser.watchedSurveyIds || []), surveyId])];
@@ -227,18 +227,18 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             saveUser(updatedUser);
             return updatedUser;
         });
-    };
+    }, []);
 
-    const setPlan = (plan: string) => {
+    const setPlan = useCallback((plan: string) => {
         setUser(currentUser => {
             if (!currentUser) return null;
             const updatedUser = { ...currentUser, plan };
             saveUser(updatedUser);
             return updatedUser;
         });
-    }
+    }, []);
 
-    const withdraw = (amount: number) => {
+    const withdraw = useCallback((amount: number) => {
         setUser(currentUser => {
             if (currentUser && currentUser.balance >= amount) {
                 const updatedUser = {
@@ -252,7 +252,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             }
             return currentUser;
         });
-    };
+    }, []);
 
     const value: UserContextType = {
         user,
