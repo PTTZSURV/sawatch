@@ -9,7 +9,7 @@ import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast.tsx';
 import { Survey } from '@/lib/types';
-import { ArrowLeft, Loader2, Star, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, Star, AlertCircle, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 function getYouTubeID(url: string): string | null {
@@ -66,10 +66,8 @@ export default function SurveyPage() {
     }, [id, getSurvey]);
     
     const handleClaim = useCallback(() => {
-        // Add a guard to ensure it can only be claimed once
         setClaimed(prev => {
-            if (prev) return true; 
-
+            if (prev) return true;
             if (timerRef.current) {
                 clearInterval(timerRef.current);
                 timerRef.current = null;
@@ -79,33 +77,30 @@ export default function SurveyPage() {
     }, []);
     
     useEffect(() => {
-        if(claimed && survey) {
+        if (claimed && survey) {
             addBalance(survey.surveyAmount);
             addWatchedSurvey(survey.surveyId);
             toast({
                 title: "Earnings Claimed!",
                 description: `You've earned Kshs ${survey.surveyAmount}.`,
             });
-            
-            // Redirect after a delay
-            const redirectTimer = setTimeout(() => router.push('/dashboard'), 2500);
-            return () => clearTimeout(redirectTimer);
         }
-    }, [claimed, survey, addBalance, addWatchedSurvey, toast, router]);
+    }, [claimed, survey, addBalance, addWatchedSurvey, toast]);
+
 
     const startTimer = useCallback(() => {
-        if (timerRef.current) clearInterval(timerRef.current); // Clear existing timers
+        if (timerRef.current || claimed) return; 
         timerRef.current = setInterval(() => {
             setTimeLeft(prevTime => {
                 if (prevTime <= 1) {
                     if(timerRef.current) clearInterval(timerRef.current);
-                    handleClaim(); // Claim only when timer hits 0
+                    handleClaim();
                     return 0;
                 }
                 return prevTime - 1;
             });
         }, 1000);
-    }, [handleClaim]);
+    }, [handleClaim, claimed]);
 
     const stopTimer = useCallback(() => {
         if (timerRef.current) {
@@ -115,11 +110,9 @@ export default function SurveyPage() {
     },[]);
     
     const onPlayerStateChange = useCallback((event: any) => {
-        // YT.PlayerState.PLAYING === 1
-        if (event.data === 1) { 
+        if (event.data === (window as any).YT.PlayerState.PLAYING) {
             startTimer();
         } else {
-            // e.g. PAUSED, ENDED, BUFFERING
             stopTimer();
         }
     }, [startTimer, stopTimer]);
@@ -134,11 +127,12 @@ export default function SurveyPage() {
             videoId: videoId,
             playerVars: {
                 autoplay: 1,
-                controls: 0,
+                controls: 1, // Allow controls so user can interact after claiming
                 modestbranding: 1,
                 rel: 0,
             },
             events: {
+                'onReady': (event: any) => setIsLoading(false),
                 'onStateChange': onPlayerStateChange
             }
         });
@@ -148,22 +142,27 @@ export default function SurveyPage() {
         if (!survey) return;
 
         const setupPlayer = () => {
-            if (!(window as any).YT || !(window as any).YT.Player) return;
-            if (!playerRef.current) {
+             if (!(window as any).YT || !(window as any).YT.Player) {
+                 console.log("YT API not ready yet");
+                 return;
+             }
+             if (!playerRef.current) {
                 createPlayer();
-            }
+             }
         };
 
         if (!(window as any).YT || !(window as any).YT.Player) {
             const tag = document.createElement('script');
             tag.src = "https://www.youtube.com/iframe_api";
             const firstScriptTag = document.getElementsByTagName('script')[0];
-            firstScriptTag.parentNode!.insertBefore(tag, firstScriptTag);
-             (window as any).onYouTubeIframeAPIReady = () => {
+            if (firstScriptTag && firstScriptTag.parentNode) {
+                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+            }
+            (window as any).onYouTubeIframeAPIReady = () => {
                 setupPlayer();
             };
         } else {
-            setupPlayer();
+             setupPlayer();
         }
 
         return () => {
@@ -176,6 +175,7 @@ export default function SurveyPage() {
                 }
                 playerRef.current = null;
             }
+             (window as any).onYouTubeIframeAPIReady = undefined;
         };
     }, [survey, createPlayer, stopTimer]);
 
@@ -184,7 +184,7 @@ export default function SurveyPage() {
         router.push('/dashboard');
     };
     
-    if (isLoading) {
+    if (isLoading && !playerRef.current) {
          return (
              <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2"/>
@@ -217,7 +217,7 @@ export default function SurveyPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
-            <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4" disabled={claimed}>
+            <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
             </Button>
@@ -237,61 +237,38 @@ export default function SurveyPage() {
                                 <p className="text-sm">Could not find a valid YouTube video.</p>
                             </div>
                         )}
-                         {isLoading && !claimed && (
+                         {isLoading && (
                             <div className="absolute inset-0 flex items-center justify-center bg-background/80">
                                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                             </div>
                         )}
                     </div>
                     
-                    {claimed && (
-                        <div className="absolute inset-0 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg z-20 animate-in fade-in-50">
-                            <div className="relative w-64 h-64">
-                                {[...Array(12)].map((_, i) => (
-                                    <Star 
-                                        key={i} 
-                                        className="absolute text-yellow-400 fill-yellow-400 animate-out fade-out-0 zoom-out-50"
-                                        style={{ 
-                                            top: '50%', left: '50%',
-                                            transform: `translate(-50%, -50%) rotate(${i * 30}deg) translateY(-80px) scale(0)`,
-                                            animationName: 'flare',
-                                            animationDuration: '1.5s',
-                                            animationIterationCount: '1',
-                                            animationDelay: `${i * 0.05}s`,
-                                            animationFillMode: 'forwards',
-                                            width: '24px', height: '24px'
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                            <div className="text-center -mt-48 animate-in fade-in-0 zoom-in-75 delay-300 duration-500">
-                            <p className="text-lg text-muted-foreground">You&apos;ve earned</p>
-                            <p className="text-5xl font-bold text-primary">Kshs {survey.surveyAmount}</p>
-                            </div>
-                        </div>
-                    )}
-
                     <div className="space-y-4">
-                        <Progress value={progress} />
-                        <p className="text-center text-muted-foreground">
-                            {timeLeft > 0 ? `Claiming your reward in ${timeLeft} seconds...` : 
-                            claimed ? "Reward claimed! Redirecting..." : "Claiming your reward..."}
-                        </p>
+                        {!claimed ? (
+                            <>
+                                <Progress value={progress} />
+                                <p className="text-center text-muted-foreground">
+                                    {timeLeft > 0 ? `Claiming your reward in ${timeLeft} seconds...` : "Claiming your reward..."}
+                                </p>
+                            </>
+                        ) : (
+                            <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
+                                <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
+                                <AlertDescription className="text-green-800 dark:text-green-300">
+                                    Reward claimed! You've earned <span className="font-bold">Kshs {survey.surveyAmount}</span>. The video will continue playing.
+                                </AlertDescription>
+                            </Alert>
+                        )}
+
                         <div className="flex justify-center gap-4">
-                            <Button onClick={handleSkip} variant="secondary" disabled={timeLeft > 0 && !claimed}>
+                            <Button onClick={handleSkip} variant="secondary">
                                 Skip Video
                             </Button>
                         </div>
                     </div>
                 </CardContent>
             </Card>
-            <style jsx>{`
-                @keyframes flare {
-                    0% { transform: translate(-50%, -50%) rotate(0deg) translateY(0) scale(0); opacity: 1; }
-                    50% { transform: translate(-50%, -50%) rotate(180deg) translateY(-100px) scale(1.2); opacity: 1; }
-                    100% { transform: translate(-50%, -50%) rotate(360deg) translateY(-120px) scale(0); opacity: 0; }
-                }
-            `}</style>
         </div>
     );
 }
