@@ -5,11 +5,10 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
-import { useToast } from '@/hooks/use-toast.tsx';
+import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
-import { ArrowLeft, Loader2, Star, AlertCircle, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, AlertCircle, CheckCircle, PartyPopper } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 function getYouTubeID(url: string): string | null {
@@ -26,21 +25,17 @@ export default function SurveyPage() {
     const { toast } = useToast();
 
     const [survey, setSurvey] = useState<Survey | null>(null);
-    const [claimed, setClaimed] = useState(false);
-    const [isClaimable, setIsClaimable] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [progress, setProgress] = useState(0);
+    const [showRewardPopup, setShowRewardPopup] = useState(false);
     
     const playerRef = useRef<any>(null);
-    const timerRef = useRef<NodeJS.Timeout | null>(null);
     const hasClaimedRef = useRef(false);
 
     useEffect(() => {
         const getSurvey = async () => {
             setIsLoading(true);
             try {
-                // Instead of fetching all surveys, get them from local storage
                 const storedSurveysData = localStorage.getItem('dailySurveys');
                 if (!storedSurveysData) throw new Error("Daily surveys not found in local storage.");
                 
@@ -49,8 +44,12 @@ export default function SurveyPage() {
 
                 if (foundSurvey) {
                      if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
-                        setClaimed(true);
+                        // This survey has already been watched and claimed.
                         hasClaimedRef.current = true;
+                        // Redirect to prevent re-watching, or show a message.
+                        toast({ title: "Already Watched", description: "You have already earned a reward for this video.", variant: "default" });
+                        router.replace('/dashboard');
+                        return;
                     }
                     setSurvey(foundSurvey);
                 } else {
@@ -67,64 +66,35 @@ export default function SurveyPage() {
         if (id) {
             getSurvey();
         }
-    }, [id, watchedSurveyIds]);
+    }, [id, watchedSurveyIds, router, toast]);
 
-
-    const stopTimer = useCallback(() => {
-        if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-        }
-    }, []);
-
-    const handleClaim = useCallback(() => {
+    const handleReward = useCallback(() => {
         if (hasClaimedRef.current || !survey) return;
 
-        hasClaimedRef.current = true;
-        setClaimed(true);
-        
+        hasClaimedRef.current = true; // Prevent multiple claims
         addBalance(survey.surveyAmount);
         addWatchedSurvey(survey.surveyId);
-        toast({
-            title: "Earnings Claimed!",
-            description: `You've earned Kshs ${survey.surveyAmount}.`,
-        });
-        router.push('/dashboard');
-    }, [survey, addBalance, addWatchedSurvey, toast, router]);
-
-
-    const startTimer = useCallback(() => {
-        if (timerRef.current || hasClaimedRef.current || isClaimable) return;
         
-        timerRef.current = setInterval(() => {
-            if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function') {
-                const currentTime = playerRef.current.getCurrentTime();
-                const newProgress = Math.min((currentTime / 15) * 100, 100);
-                setProgress(newProgress);
+        setShowRewardPopup(true);
 
-                if (currentTime >= 15) {
-                    setIsClaimable(true);
-                    stopTimer();
-                }
-            }
-        }, 500); // Check every half a second
-    }, [stopTimer, isClaimable]);
+        // Redirect to dashboard after a delay
+        setTimeout(() => {
+            router.replace('/dashboard');
+        }, 3000); // 3-second delay to show the pop-up
+
+    }, [survey, addBalance, addWatchedSurvey, router]);
+
 
     const onPlayerStateChange = useCallback((event: any) => {
-        const playerState = event.data;
-        if (playerState === (window as any).YT.PlayerState.PLAYING) {
-            startTimer();
-        } else if (playerState === (window as any).YT.PlayerState.PAUSED) {
-            stopTimer();
-        } else if (playerState === (window as any).YT.PlayerState.ENDED) {
-            stopTimer();
-            router.push('/dashboard');
+        // When the video ends
+        if (event.data === (window as any).YT.PlayerState.ENDED) {
+           handleReward();
         }
-    }, [startTimer, stopTimer, router]);
+    }, [handleReward]);
 
 
     useEffect(() => {
-        if (!survey || isLoading) return;
+        if (!survey || isLoading || hasClaimedRef.current) return;
 
         const videoId = getYouTubeID(survey.surveyVideoUrl);
         if (!videoId) {
@@ -140,14 +110,15 @@ export default function SurveyPage() {
                 width: '100%',
                 videoId: videoId,
                 playerVars: {
-                    autoplay: 0,
+                    autoplay: 1, // Autoplay when ready
                     controls: 1,
                     modestbranding: 1,
                     rel: 0,
+                    disablekb: 1, // Disable keyboard controls to prevent skipping
                 },
                 events: {
                     'onReady': (event: any) => {
-                         event.target.pauseVideo();
+                         event.target.playVideo();
                     },
                     'onStateChange': onPlayerStateChange
                 }
@@ -168,22 +139,14 @@ export default function SurveyPage() {
             setupPlayer();
         }
         
-        return () => {
-            stopTimer();
-        };
-
-    }, [survey, isLoading, onPlayerStateChange, stopTimer]);
+    }, [survey, isLoading, onPlayerStateChange]);
 
 
-    const handleSkip = () => {
-        router.push('/dashboard');
-    };
-    
     if (isLoading) {
          return (
              <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2"/>
-                <p>Loading survey...</p>
+                <p>Loading Video...</p>
             </div>
          );
     }
@@ -199,7 +162,7 @@ export default function SurveyPage() {
                     <CardContent className="p-6">
                         <Alert variant="destructive">
                             <AlertCircle className="h-4 w-4" />
-                            <AlertDescription>{error || 'Could not load survey details.'}</AlertDescription>
+                            <AlertDescription>{error || 'Could not load video details.'}</AlertDescription>
                         </Alert>
                     </CardContent>
                 </Card>
@@ -218,7 +181,7 @@ export default function SurveyPage() {
             <Card className="overflow-hidden">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">{survey.surveyCategory}</CardTitle>
-                    <CardDescription>Watch the video for 15 seconds to earn Kshs {survey.surveyAmount}</CardDescription>
+                    <CardDescription>Watch the full video to earn Kshs {survey.surveyAmount}</CardDescription>
                 </CardHeader>
                 <CardContent className="relative">
                     <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
@@ -231,47 +194,18 @@ export default function SurveyPage() {
                         ) : (
                             <div id="youtube-player" className="absolute top-0 left-0 w-full h-full"></div>
                         )}
-                    </div>
-                    
-                    <div className="space-y-4">
-                        <Progress value={progress} />
-                        
-                        {claimed ? (
-                            <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
-                                <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
-                                <AlertDescription className="text-green-800 dark:text-green-300">
-                                    Reward claimed! You've earned <span className="font-bold">Kshs {survey.surveyAmount}</span>.
-                                </AlertDescription>
-                            </Alert>
-                        ) : isClaimable ? (
-                           <p className="text-center text-green-600 font-semibold">
-                                You can now claim your reward!
-                            </p>
-                        ) : (
-                           <p className="text-center text-muted-foreground">
-                                Watch for 15 seconds to be able to claim your reward.
-                            </p>
+                         {showRewardPopup && (
+                            <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center text-white z-10 animate-in fade-in-50 zoom-in-90">
+                                <PartyPopper className="h-16 w-16 text-yellow-400 mb-4 animate-bounce" />
+                                <h2 className="text-3xl font-bold font-headline">Congratulations!</h2>
+                                <p className="text-xl mt-2">You've earned</p>
+                                <p className="text-5xl font-bold text-primary my-2">Kshs {survey.surveyAmount}</p>
+                                <p className="text-sm text-muted-foreground">Redirecting to dashboard...</p>
+                            </div>
                         )}
-
-
-                        <div className="flex justify-center gap-4">
-                            <Button onClick={handleSkip} variant="secondary">
-                                Skip Video
-                            </Button>
-                             <Button onClick={handleClaim} disabled={!isClaimable || claimed}>
-                                {claimed ? (
-                                    <>
-                                        <CheckCircle className="mr-2 h-4 w-4" />
-                                        Reward Claimed
-                                    </>
-                                ) : "Claim Reward"}
-                            </Button>
-                        </div>
                     </div>
                 </CardContent>
             </Card>
         </div>
     );
 }
-
-    
