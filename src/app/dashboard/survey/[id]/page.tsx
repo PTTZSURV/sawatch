@@ -103,6 +103,9 @@ export default function SurveyPage() {
                  setVideoError("Your browser does not support this video format.");
             }
         };
+        
+        setIsLoading(true);
+        setVideoError(null);
 
         if (survey.surveyVideoUrl.includes('.m3u8')) {
            setupHls();
@@ -146,16 +149,7 @@ export default function SurveyPage() {
 
     const progress = (isPlaying && survey) ? ((15 - timeLeft) / 15) * 100 : 0;
     
-    if (!survey && !videoError) {
-        return (
-            <div className="flex items-center justify-center h-full">
-                <Loader2 className="animate-spin mr-2"/>
-                <p>Loading survey...</p>
-            </div>
-        );
-    }
-    
-    if(!survey && videoError) {
+    if (!survey && !isLoading) {
         return (
              <div className="max-w-4xl mx-auto">
                  <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
@@ -166,7 +160,7 @@ export default function SurveyPage() {
                     <CardContent className="p-6">
                         <Alert variant="destructive">
                             <AlertCircle className="h-4 w-4" />
-                            <AlertDescription>{videoError}</AlertDescription>
+                            <AlertDescription>{videoError || 'Could not load survey details.'}</AlertDescription>
                         </Alert>
                     </CardContent>
                 </Card>
@@ -177,81 +171,90 @@ export default function SurveyPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
-            <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
+            <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4" disabled={claimed}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
             </Button>
             <Card className="overflow-hidden">
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">{survey!.surveyCategory}</CardTitle>
-                    <CardDescription>Watch the video for 15 seconds to earn Kshs {survey!.surveyAmount}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                     <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
-                        {(isLoading || videoError) && (
-                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-70 z-10">
-                                {isLoading && !videoError && <Loader2 className="h-10 w-10 animate-spin text-white" />}
-                                {videoError ? (
-                                     <div className="text-center text-white p-4">
-                                        <AlertCircle className="h-10 w-10 mx-auto mb-2 text-destructive" />
-                                        <p className="font-semibold">Video Error</p>
-                                        <p className="text-sm">{videoError}</p>
+                 {survey ? (
+                    <>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-2xl">{survey.surveyCategory}</CardTitle>
+                            <CardDescription>Watch the video for 15 seconds to earn Kshs {survey.surveyAmount}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="relative">
+                            <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
+                                {(isLoading || videoError) && (
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-70 z-10">
+                                        {isLoading && !videoError && <Loader2 className="h-10 w-10 animate-spin text-white" />}
+                                        {videoError ? (
+                                            <div className="text-center text-white p-4">
+                                                <AlertCircle className="h-10 w-10 mx-auto mb-2 text-destructive" />
+                                                <p className="font-semibold">Video Error</p>
+                                                <p className="text-sm">{videoError}</p>
+                                            </div>
+                                        ) : (
+                                        <p className="text-white mt-2">Loading Video...</p>
+                                        )}
                                     </div>
-                                ) : (
-                                   <p className="text-white mt-2">Loading Video...</p>
                                 )}
+                                <video 
+                                    ref={videoRef}
+                                    controls
+                                    playsInline
+                                    className="w-full h-full rounded-lg"
+                                />
                             </div>
-                        )}
-                        <video 
-                            ref={videoRef}
-                            controls
-                            playsInline
-                            className="w-full h-full rounded-lg"
-                        />
-                    </div>
-                    
-                    {claimed && (
-                         <div className="absolute inset-0 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg z-10 animate-in fade-in-50">
-                            <div className="relative w-64 h-64">
-                                {[...Array(12)].map((_, i) => (
-                                    <Star 
-                                        key={i} 
-                                        className="absolute text-yellow-400 fill-yellow-400 animate-out fade-out-0 zoom-out-50"
-                                        style={{ 
-                                            top: '50%', left: '50%',
-                                            transform: `translate(-50%, -50%) rotate(${i * 30}deg) translateY(-80px) scale(0)`,
-                                            animationName: 'flare',
-                                            animationDuration: '1.5s',
-                                            animationIterationCount: '1',
-                                            animationDelay: `${i * 0.05}s`,
-                                            animationFillMode: 'forwards',
-                                            width: '24px', height: '24px'
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                            <div className="text-center -mt-48 animate-in fade-in-0 zoom-in-75 delay-300 duration-500">
-                               <p className="text-lg text-muted-foreground">You&apos;ve earned</p>
-                               <p className="text-5xl font-bold text-primary">Kshs {survey!.surveyAmount}</p>
-                            </div>
-                         </div>
-                    )}
+                            
+                            {claimed && (
+                                <div className="absolute inset-0 bg-background/90 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg z-20 animate-in fade-in-50">
+                                    <div className="relative w-64 h-64">
+                                        {[...Array(12)].map((_, i) => (
+                                            <Star 
+                                                key={i} 
+                                                className="absolute text-yellow-400 fill-yellow-400 animate-out fade-out-0 zoom-out-50"
+                                                style={{ 
+                                                    top: '50%', left: '50%',
+                                                    transform: `translate(-50%, -50%) rotate(${i * 30}deg) translateY(-80px) scale(0)`,
+                                                    animationName: 'flare',
+                                                    animationDuration: '1.5s',
+                                                    animationIterationCount: '1',
+                                                    animationDelay: `${i * 0.05}s`,
+                                                    animationFillMode: 'forwards',
+                                                    width: '24px', height: '24px'
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+                                    <div className="text-center -mt-48 animate-in fade-in-0 zoom-in-75 delay-300 duration-500">
+                                    <p className="text-lg text-muted-foreground">You&apos;ve earned</p>
+                                    <p className="text-5xl font-bold text-primary">Kshs {survey.surveyAmount}</p>
+                                    </div>
+                                </div>
+                            )}
 
 
-                    <div className="space-y-4">
-                        <Progress value={progress} />
-                        <p className="text-center text-muted-foreground">
-                            {!isPlaying && !claimed ? "Press play on the video to start the timer." : 
-                             timeLeft > 0 ? `Claiming your reward in ${timeLeft} seconds...` : 
-                             claimed ? "Reward claimed! Redirecting..." : "Claiming your reward..."}
-                        </p>
-                        <div className="flex justify-center gap-4">
-                            <Button onClick={handleSkip} variant="secondary" disabled={isPlaying && !claimed}>
-                                Skip Video
-                            </Button>
-                        </div>
+                            <div className="space-y-4">
+                                <Progress value={progress} />
+                                <p className="text-center text-muted-foreground">
+                                    {!isPlaying && !claimed ? "Press play on the video to start the timer." : 
+                                    timeLeft > 0 ? `Claiming your reward in ${timeLeft} seconds...` : 
+                                    claimed ? "Reward claimed! Redirecting..." : "Claiming your reward..."}
+                                </p>
+                                <div className="flex justify-center gap-4">
+                                    <Button onClick={handleSkip} variant="secondary" disabled={isPlaying && !claimed}>
+                                        Skip Video
+                                    </Button>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </>
+                ) : (
+                     <div className="flex items-center justify-center p-12">
+                        <Loader2 className="animate-spin mr-2"/>
+                        <p>Loading survey...</p>
                     </div>
-                </CardContent>
+                )}
             </Card>
             <style jsx>{`
                 @keyframes flare {
@@ -262,5 +265,6 @@ export default function SurveyPage() {
             `}</style>
         </div>
     );
-
 }
+
+    
