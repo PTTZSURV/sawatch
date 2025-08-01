@@ -281,13 +281,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         });
     }, []);
 
-     const withdrawReferrals = useCallback(() => {
+    const withdrawReferrals = useCallback(() => {
         setUser(currentUser => {
             if (currentUser && currentUser.referralEarnings && currentUser.referralEarnings > 0) {
                 const referralAmount = currentUser.referralEarnings;
                 const updatedUser = {
                     ...currentUser,
                     balance: currentUser.balance + referralAmount,
+                    todaysEarnings: (currentUser.todaysEarnings || 0) + referralAmount,
                     referralEarnings: 0,
                 };
                 saveUser(updatedUser);

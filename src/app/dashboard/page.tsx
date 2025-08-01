@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   Dialog,
@@ -44,7 +44,7 @@ function getYouTubeID(url: string): string | null {
 }
 
 export default function DashboardPage() {
-    const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings } = useUser();
+    const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings } = useUser();
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -267,7 +267,7 @@ export default function DashboardPage() {
 
 
             {/* Stats Cards */}
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
@@ -284,6 +284,15 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-2xl font-bold">Kshs {todaysEarnings?.toFixed(2) || '0.00'}</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Referral Earnings</CardTitle>
+                        <Gift className="text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-2xl font-bold">Kshs {referralEarnings?.toFixed(2) || '0.00'}</p>
                     </CardContent>
                 </Card>
                  <Card>

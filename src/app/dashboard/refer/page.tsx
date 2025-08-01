@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { format } from 'date-fns';
 
 export default function ReferPage() {
-    const { user, referralCode, referralEarnings, referrals, withdrawReferrals } = useUser();
+    const { user, referralCode, referralEarnings, referrals, withdrawReferrals, balance } = useUser();
     const { toast } = useToast();
 
     if (!user) {
@@ -30,7 +30,7 @@ export default function ReferPage() {
             withdrawReferrals();
             toast({
                 title: "Withdrawal Successful!",
-                description: `Kshs ${referralEarnings.toFixed(2)} has been moved to your main balance.`,
+                description: `Kshs ${referralEarnings.toFixed(2)} has been moved to your main balance. Your new balance is Kshs ${((balance || 0) + referralEarnings).toFixed(2)}.`,
             });
         }
     };
