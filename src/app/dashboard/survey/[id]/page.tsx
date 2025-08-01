@@ -77,69 +77,51 @@ export default function SurveyPage() {
     }, [id]);
 
     const onPlayerReady = (event: any) => {
-        // The player is ready, but we don't autoplay here.
-        // The user will click the play button.
+        // Player is ready.
     };
     
     const onPlayerStateChange = (event: any) => {
         // YT.PlayerState.PLAYING is 1
-        if (event.data === 1 && !isPlaying) {
+        if (event.data === window.YT.PlayerState.PLAYING && !isPlaying) {
              setIsPlaying(true);
         }
     };
-
+    
     useEffect(() => {
-        const createPlayer = () => {
-             if (videoReady && videoId && !playerRef.current) {
-                playerRef.current = new (window as any).YT.Player('youtube-player', {
-                    height: '100%',
-                    width: '100%',
-                    videoId: videoId,
-                    playerVars: {
-                        'autoplay': 0, 
-                        'controls': 1,
-                        'rel': 0,
-                    },
-                    events: {
-                        'onReady': onPlayerReady,
-                        'onStateChange': onPlayerStateChange
-                    }
-                });
+      const createPlayer = () => {
+        if (videoReady && videoId && !playerRef.current) {
+          playerRef.current = new (window as any).YT.Player('youtube-player', {
+            height: '100%',
+            width: '100%',
+            videoId: videoId,
+            playerVars: {
+              'autoplay': 0,
+              'controls': 1,
+              'rel': 0,
+            },
+            events: {
+              'onReady': onPlayerReady,
+              'onStateChange': onPlayerStateChange
             }
-        };
-
-        if (typeof window !== 'undefined' && 'YT' in window && window.YT.Player) {
-            createPlayer();
-        } else if (typeof window !== 'undefined') {
-            (window as any).onYouTubeIframeAPIReady = () => {
-                setVideoReady(true);
-            };
+          });
         }
+      };
 
-    }, [videoReady, videoId]);
-
-    useEffect(() => {
-      if(videoReady){
-        const createPlayer = () => {
-            if (videoId && !playerRef.current) {
-              playerRef.current = new (window as any).YT.Player('youtube-player', {
-                  height: '100%',
-                  width: '100%',
-                  videoId: videoId,
-                  playerVars: {
-                      'autoplay': 0, 
-                      'controls': 1,
-                      'rel': 0,
-                  },
-                  events: {
-                      'onReady': onPlayerReady,
-                      'onStateChange': onPlayerStateChange
-                  }
-              });
-            }
-        };
+      if (!window.YT) {
+        // If the YT object is not yet available, do nothing. 
+        // The onReady of the Script tag will set videoReady and trigger a re-render.
+      } else {
         createPlayer();
       }
+
+      return () => {
+        // Cleanup player on component unmount
+        if (playerRef.current) {
+            playerRef.current.destroy();
+            playerRef.current = null;
+        }
+      };
+
     }, [videoReady, videoId]);
     
     const handlePlayClick = () => {
