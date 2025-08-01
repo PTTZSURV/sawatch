@@ -122,7 +122,7 @@ export default function DashboardPage() {
             case 'Business Premium':
                 return { surveyLimit: 6, minWithdrawal: 2500 };
             case 'Business Expert':
-                return { surveyLimit: Infinity, minWithdrawal: 1500 }; // All surveys are available
+                return { surveyLimit: 10, minWithdrawal: 1500 };
             default:
                 return { surveyLimit: 1, minWithdrawal: 4500 };
         }
