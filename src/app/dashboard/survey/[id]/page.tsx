@@ -33,44 +33,44 @@ export default function SurveyPage() {
     
     const playerRef = useRef<any>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
-
-    const getSurvey = useCallback(async () => {
-        setIsLoading(true);
-        try {
-            const res = await fetch('/data/surveys.json');
-            if (!res.ok) {
-                throw new Error("Failed to fetch survey data.");
-            }
-            const data = await res.json();
-            const surveys: Survey[] = data.surveys;
-            
-            const foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
-
-            if (foundSurvey) {
-                setSurvey(foundSurvey);
-                if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
-                    setClaimed(true);
-                }
-            } else {
-                setError("Survey not found.");
-            }
-        } catch (err) {
-            console.error("Failed to fetch survey:", err);
-            setError("Failed to load survey details.");
-        } finally {
-            setIsLoading(false);
-        }
-    }, [id, watchedSurveyIds]);
+    const hasClaimedRef = useRef(false);
 
     useEffect(() => {
+        const getSurvey = async () => {
+            setIsLoading(true);
+            try {
+                const res = await fetch('/data/surveys.json');
+                if (!res.ok) throw new Error("Failed to fetch survey data.");
+                const data = await res.json();
+                const surveys: Survey[] = data.surveys;
+                const foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
+                if (foundSurvey) {
+                    setSurvey(foundSurvey);
+                    const isAlreadyWatched = watchedSurveyIds?.includes(foundSurvey.surveyId);
+                    if (isAlreadyWatched) {
+                        setClaimed(true);
+                        hasClaimedRef.current = true;
+                    }
+                } else {
+                    setError("Survey not found.");
+                }
+            } catch (err) {
+                console.error("Failed to fetch survey:", err);
+                setError("Failed to load survey details.");
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
         if (id) {
             getSurvey();
         }
-    }, [id, getSurvey]);
+    }, [id, watchedSurveyIds]);
     
     const handleClaim = useCallback(() => {
-        if (claimed) return; // Guard against multiple claims
-
+        if (hasClaimedRef.current) return;
+        hasClaimedRef.current = true;
+        
         setClaimed(true);
         
         if (survey) {
@@ -81,17 +81,17 @@ export default function SurveyPage() {
                 description: `You've earned Kshs ${survey.surveyAmount}.`,
             });
         }
-    }, [claimed, survey, addBalance, addWatchedSurvey, toast]);
-    
+    }, [survey, addBalance, addWatchedSurvey, toast]);
+
     const stopTimer = useCallback(() => {
         if (timerRef.current) {
             clearInterval(timerRef.current);
             timerRef.current = null;
         }
-    },[]);
-    
+    }, []);
+
     const startTimer = useCallback(() => {
-        if (timerRef.current || claimed) return; 
+        if (timerRef.current || hasClaimedRef.current) return;
         timerRef.current = setInterval(() => {
             setTimeLeft(prevTime => {
                 if (prevTime <= 1) {
@@ -102,59 +102,44 @@ export default function SurveyPage() {
                 return prevTime - 1;
             });
         }, 1000);
-    }, [claimed, handleClaim, stopTimer]);
-    
+    }, [handleClaim, stopTimer]);
+
     const onPlayerStateChange = useCallback((event: any) => {
         const playerState = event.data;
-
         if (playerState === (window as any).YT.PlayerState.PLAYING) {
             startTimer();
         } else if (playerState === (window as any).YT.PlayerState.ENDED) {
-            // Stop timer if it's running and claim if not already claimed
-            if (!claimed) {
-                 handleClaim();
+            stopTimer();
+            if (!hasClaimedRef.current) {
+                handleClaim();
             }
-            // Redirect to dashboard when video ends
             router.push('/dashboard');
-        } else if (playerState === (window as any).YT.PlayerState.PAUSED) {
-            // The timer now continues even when paused.
         }
-    }, [startTimer, claimed, handleClaim, router]);
-
-    const createPlayer = useCallback(() => {
-        const videoId = survey ? getYouTubeID(survey.surveyVideoUrl) : null;
-        if (!videoId || playerRef.current) return;
-
-        playerRef.current = new (window as any).YT.Player('youtube-player', {
-            height: '100%',
-            width: '100%',
-            videoId: videoId,
-            playerVars: {
-                autoplay: 0,
-                controls: 1, 
-                modestbranding: 1,
-                rel: 0,
-            },
-            events: {
-                'onReady': (event: any) => {
-                    setIsLoading(false);
-                    event.target.pauseVideo();
-                },
-                'onStateChange': onPlayerStateChange
-            }
-        });
-    }, [survey, onPlayerStateChange]);
+    }, [startTimer, stopTimer, handleClaim, router]);
 
     useEffect(() => {
-        if (!survey || isLoading) return;
+        const videoId = survey ? getYouTubeID(survey.surveyVideoUrl) : null;
+        if (!videoId || isLoading) return;
 
         const setupPlayer = () => {
-             if (!(window as any).YT || !(window as any).YT.Player) {
-                 return;
-             }
-             if (!playerRef.current) {
-                createPlayer();
-             }
+            if (playerRef.current) return;
+            playerRef.current = new (window as any).YT.Player('youtube-player', {
+                height: '100%',
+                width: '100%',
+                videoId: videoId,
+                playerVars: {
+                    autoplay: 0,
+                    controls: 1,
+                    modestbranding: 1,
+                    rel: 0,
+                },
+                events: {
+                    'onReady': (event: any) => {
+                        event.target.pauseVideo();
+                    },
+                    'onStateChange': onPlayerStateChange
+                }
+            });
         };
 
         if (!(window as any).YT || !(window as any).YT.Player) {
@@ -162,41 +147,29 @@ export default function SurveyPage() {
             tag.id = 'youtube-iframe-api';
             tag.src = "https://www.youtube.com/iframe_api";
             
-            // Prevent duplicate script injection
-            if (!document.getElementById(tag.id)) {
-                 const firstScriptTag = document.getElementsByTagName('script')[0];
-                if (firstScriptTag && firstScriptTag.parentNode) {
-                    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-                }
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            if (firstScriptTag && firstScriptTag.parentNode && !document.getElementById(tag.id)) {
+                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
             }
-           
+            
             (window as any).onYouTubeIframeAPIReady = () => {
                 setupPlayer();
             };
         } else {
-             setupPlayer();
+            setupPlayer();
         }
 
         return () => {
             stopTimer();
-            if (playerRef.current && typeof playerRef.current.destroy === 'function') {
-                try {
-                   playerRef.current.destroy();
-                } catch(e) {
-                    console.error("Error destroying youtube player on unmount", e);
-                }
-                playerRef.current = null;
-            }
-             (window as any).onYouTubeIframeAPIReady = undefined;
         };
-    }, [survey, isLoading, createPlayer, stopTimer]);
+    }, [survey, isLoading, onPlayerStateChange, stopTimer]);
 
 
     const handleSkip = () => {
         router.push('/dashboard');
     };
     
-    if (isLoading && !playerRef.current) {
+    if (isLoading) {
          return (
              <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2"/>
@@ -284,5 +257,3 @@ export default function SurveyPage() {
         </div>
     );
 }
-
-    
