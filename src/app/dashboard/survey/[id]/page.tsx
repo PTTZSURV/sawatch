@@ -35,21 +35,18 @@ export default function SurveyPage() {
     const playerRef = useRef<any>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-    const getSurvey = async () => {
+    const getSurvey = useCallback(async () => {
         setIsLoading(true);
         try {
-            const storedSurveys = localStorage.getItem('shuffledSurveys');
-            let foundSurvey: Survey | undefined;
-            if (storedSurveys) {
-                const surveys: Survey[] = JSON.parse(storedSurveys);
-                foundSurvey = surveys.find((s) => s.surveyId === id);
+            // Always fetch the canonical list of surveys to avoid stale data
+            const res = await fetch('/data/surveys.json');
+            if (!res.ok) {
+                throw new Error("Failed to fetch survey data.");
             }
+            const data = await res.json();
+            const surveys: Survey[] = data.surveys;
             
-            if (!foundSurvey) {
-                const res = await fetch('/data/surveys.json');
-                const data = await res.json();
-                foundSurvey = data.surveys.find((s: Survey) => s.surveyId === id);
-            }
+            const foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
 
             if (foundSurvey) {
                 setSurvey(foundSurvey);
@@ -62,13 +59,13 @@ export default function SurveyPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [id]);
 
     useEffect(() => {
         if (id) {
             getSurvey();
         }
-    }, [id]);
+    }, [id, getSurvey]);
     
     const handleClaim = useCallback(() => {
         if (survey && !claimed) {
@@ -150,22 +147,22 @@ export default function SurveyPage() {
     }, [survey, claimed, onPlayerStateChange]);
 
     useEffect(() => {
-        if (survey && typeof window !== 'undefined' && (window as any).YT) {
-            createPlayer();
-        }
-    }, [survey, createPlayer]);
+        const setupPlayer = () => {
+            if (survey) {
+                createPlayer();
+            }
+        };
 
-    useEffect(() => {
-        if (!(window as any).YT) {
+        if (!(window as any).YT || !(window as any).YT.Player) {
             const tag = document.createElement('script');
             tag.src = "https://www.youtube.com/iframe_api";
-            window.onYouTubeIframeAPIReady = () => {
-                if (survey) {
-                    createPlayer();
-                }
-            }
+            (window as any).onYouTubeIframeAPIReady = () => {
+                setupPlayer();
+            };
             const firstScriptTag = document.getElementsByTagName('script')[0];
             firstScriptTag.parentNode!.insertBefore(tag, firstScriptTag);
+        } else {
+            setupPlayer();
         }
 
         // Cleanup on component unmount
