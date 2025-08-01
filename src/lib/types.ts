@@ -38,6 +38,8 @@ export interface User {
   referredByCode?: string;
   referralEarnings: number;
   referrals: Referral[];
+  todaysEarnings?: number;
+  lastLoginDate?: string;
 }
 
 // Default user data in case the fetch fails.
@@ -52,7 +54,16 @@ export const defaultUsers: User[] = [
         watchedSurveyIds: ['1'],
         isFirstLogin: false,
         referralCode: 'JOHN123',
-        referralEarnings: 0,
-        referrals: [],
+        referralEarnings: 30,
+        referrals: [
+          {
+            "referredUserId": "user_12345",
+            "referredUserName": "Test User",
+            "date": "2024-07-29T10:00:00.000Z",
+            "amount": 30
+          }
+        ],
+        todaysEarnings: 50,
+        lastLoginDate: new Date().toISOString().split('T')[0],
     }
 ];

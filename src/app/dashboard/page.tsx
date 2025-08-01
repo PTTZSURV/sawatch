@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   Dialog,
   DialogContent,
@@ -16,7 +17,7 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Survey } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NotificationCard } from '@/components/NotificationCard';
 import Image from 'next/image';
+import { subDays, format } from 'date-fns';
 
 interface Notification {
     name: string;
@@ -42,7 +44,7 @@ function getYouTubeID(url: string): string | null {
 }
 
 export default function DashboardPage() {
-    const { user, balance, points, plan, withdraw, watchedSurveyIds } = useUser();
+    const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings } = useUser();
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -128,6 +130,28 @@ export default function DashboardPage() {
         }
     };
     const { surveyLimit, minWithdrawal } = getPlanLimits(plan);
+
+    const referralChartData = useMemo(() => {
+        const data: { [key: string]: number } = {};
+        for (let i = 6; i >= 0; i--) {
+            const date = subDays(new Date(), i);
+            const formattedDate = format(date, 'MMM d');
+            data[formattedDate] = 0;
+        }
+
+        if (referrals) {
+            referrals.forEach(ref => {
+                const refDate = new Date(ref.date);
+                const formattedDate = format(refDate, 'MMM d');
+                if (data.hasOwnProperty(formattedDate)) {
+                    data[formattedDate] += ref.amount;
+                }
+            });
+        }
+
+        return Object.keys(data).map(date => ({ date, earnings: data[date] }));
+    }, [referrals]);
+
 
     const handleSurveyClick = (e: React.MouseEvent, isDisabled: boolean, isLocked: boolean, surveyId: string) => {
         if(isDisabled && !isLocked) return;
@@ -239,14 +263,23 @@ export default function DashboardPage() {
 
 
             {/* Stats Cards */}
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
-                        <span className="text-muted-foreground">Kshs</span>
+                        <DollarSign className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">{balance?.toFixed(2)}</p>
+                        <p className="text-2xl font-bold">Kshs {balance?.toFixed(2)}</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Today's Earnings</CardTitle>
+                        <Calendar className="text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-2xl font-bold">Kshs {todaysEarnings?.toFixed(2) || '0.00'}</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -268,6 +301,33 @@ export default function DashboardPage() {
                 </Card>
             </div>
             
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">Referral Earnings</CardTitle>
+                    <CardDescription>Your referral earnings over the last 7 days.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div style={{ width: '100%', height: 300 }}>
+                        <ResponsiveContainer>
+                            <BarChart data={referralChartData}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="date" />
+                                <YAxis />
+                                <Tooltip
+                                    contentStyle={{
+                                        backgroundColor: 'hsl(var(--background))',
+                                        borderColor: 'hsl(var(--border))'
+                                    }}
+                                />
+                                <Legend />
+                                <Bar dataKey="earnings" fill="hsl(var(--primary))" name="Earnings (Ksh)" />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </CardContent>
+            </Card>
+
+
             <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-headline font-bold">videos for you today</h2>
             </div>

@@ -27,6 +27,7 @@ interface UserContextType {
   referralCode: string | undefined;
   referralEarnings: number | undefined;
   referrals: Referral[] | undefined;
+  todaysEarnings: number | undefined;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -90,8 +91,18 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 const storedUserId = localStorage.getItem('loggedInUserId');
                 if (storedUserId) {
                     const users = await fetchUsers();
-                    const loggedInUser = users.find(u => u.id === storedUserId);
+                    let loggedInUser = users.find(u => u.id === storedUserId);
                     if (loggedInUser) {
+                        const today = new Date().toISOString().split('T')[0];
+                        // Reset today's earnings if it's a new day
+                        if (loggedInUser.lastLoginDate !== today) {
+                            loggedInUser = {
+                                ...loggedInUser,
+                                todaysEarnings: 0,
+                                lastLoginDate: today,
+                            };
+                            saveUser(loggedInUser);
+                        }
                         setUser(loggedInUser);
                         setIsAuthenticated(true);
                         setIsFirstLogin(loggedInUser.isFirstLogin);
@@ -122,9 +133,18 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
     const login = async (email: string) => {
         const users = await fetchUsers();
-        const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+        let existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
 
         if (existingUser) {
+            const today = new Date().toISOString().split('T')[0];
+            if (existingUser.lastLoginDate !== today) {
+                 existingUser = {
+                    ...existingUser,
+                    todaysEarnings: 0,
+                    lastLoginDate: today
+                };
+                saveUser(existingUser);
+            }
             setUser(existingUser);
             setIsAuthenticated(true);
             setIsFirstLogin(existingUser.isFirstLogin);
@@ -160,6 +180,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             referralCode: generateReferralCode(name),
             referralEarnings: 0,
             referrals: [],
+            todaysEarnings: 0,
+            lastLoginDate: new Date().toISOString().split('T')[0],
         };
         
         let allUsers = await fetchUsers(); // Fetch again to include temp users
@@ -204,7 +226,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const addBalance = useCallback((amount: number) => {
         setUser(currentUser => {
             if (!currentUser) return null;
-            const updatedUser = { ...currentUser, balance: currentUser.balance + amount };
+            const updatedUser = { 
+                ...currentUser, 
+                balance: currentUser.balance + amount,
+                todaysEarnings: (currentUser.todaysEarnings || 0) + amount,
+            };
             saveUser(updatedUser);
             return updatedUser;
         });
@@ -275,6 +301,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         referralCode: user?.referralCode,
         referralEarnings: user?.referralEarnings,
         referrals: user?.referrals,
+        todaysEarnings: user?.todaysEarnings,
     };
 
     if (!isLoaded) {
