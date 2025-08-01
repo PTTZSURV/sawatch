@@ -83,7 +83,7 @@ export default function DashboardPage() {
                     // Assign random amount to each survey
                     const surveysWithAmounts = shuffled.map((survey: Omit<Survey, 'surveyAmount'>) => ({
                         ...survey,
-                        surveyAmount: Math.floor(Math.random() * (300 - 100 + 1)) + 100
+                        surveyAmount: Math.floor(Math.random() * (300 - 150 + 1)) + 150
                     }));
 
                     dailySurveys = surveysWithAmounts;
@@ -422,3 +422,6 @@ export default function DashboardPage() {
 
     
 
+
+
+    

@@ -19,7 +19,7 @@ export default function UpgradePage() {
     }, []);
 
     const planFeatures = (plan: Plan) => {
-        const minDaily = 100 * plan.dailySurvey;
+        const minDaily = 150 * plan.dailySurvey;
         const maxDaily = 300 * plan.dailySurvey;
         const minMonthly = minDaily * 30;
         const maxMonthly = maxDaily * 30;
@@ -29,7 +29,7 @@ export default function UpgradePage() {
             plan.planName !== 'Free Account' && `Potential daily income: Ksh ${minDaily} - ${maxDaily}`,
             plan.planName !== 'Free Account' && `Potential monthly income: Ksh ${minMonthly.toLocaleString()} - ${maxMonthly.toLocaleString()}`,
             `Minimum withdrawals: Ksh ${plan.minimumWithdrawal}`,
-            `Earnings per video: Ksh ${plan.earningPerSurvey}`
+            `Earnings per video: ${plan.earningPerSurvey}`
         ].filter(Boolean) as string[];
     }
 
@@ -80,3 +80,6 @@ export default function UpgradePage() {
     );
 }
 
+
+
+    
