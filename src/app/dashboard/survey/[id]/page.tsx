@@ -104,7 +104,16 @@ export default function SurveyPage() {
             }
         };
 
-        setupHls();
+        if (survey.surveyVideoUrl.includes('.m3u8')) {
+           setupHls();
+        } else {
+            video.src = survey.surveyVideoUrl;
+            video.addEventListener('loadedmetadata', () => setIsLoading(false));
+            video.addEventListener('error', () => {
+                setVideoError("This video could not be loaded.");
+                setIsLoading(false);
+            });
+        }
         
         const handlePlay = () => setIsPlaying(true);
         const handlePause = () => setIsPlaying(false);
@@ -181,7 +190,7 @@ export default function SurveyPage() {
                      <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
                         {(isLoading || videoError) && (
                              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-70 z-10">
-                                {isLoading && <Loader2 className="h-10 w-10 animate-spin text-white" />}
+                                {isLoading && !videoError && <Loader2 className="h-10 w-10 animate-spin text-white" />}
                                 {videoError ? (
                                      <div className="text-center text-white p-4">
                                         <AlertCircle className="h-10 w-10 mx-auto mb-2 text-destructive" />
@@ -196,6 +205,7 @@ export default function SurveyPage() {
                         <video 
                             ref={videoRef}
                             controls
+                            playsInline
                             className="w-full h-full rounded-lg"
                         />
                     </div>
@@ -253,4 +263,4 @@ export default function SurveyPage() {
         </div>
     );
 
-    
+}
