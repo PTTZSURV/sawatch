@@ -83,14 +83,30 @@ export default function SurveyPage() {
     
     const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
 
-    const getYouTubeThumbnail = (url: string | undefined) => {
-        if (!url) return 'https://placehold.co/1280x720.png';
-        const videoIdMatch = url.match(/embed\/([^?]+)/);
-        if (videoIdMatch && videoIdMatch[1]) {
-            return `https://img.youtube.com/vi/${videoIdMatch[1]}/hqdefault.jpg`;
+    const getYouTubeVideoId = (url: string | undefined): string | null => {
+        if (!url) return null;
+        try {
+            const urlObj = new URL(url);
+            if (urlObj.hostname === 'youtu.be') {
+                return urlObj.pathname.slice(1);
+            }
+            if (urlObj.hostname.includes('youtube.com')) {
+                 const searchParams = urlObj.searchParams;
+                 if (urlObj.pathname.startsWith('/embed/')) {
+                    return urlObj.pathname.split('/')[2];
+                 }
+                 return searchParams.get('v');
+            }
+        } catch (e) {
+            console.error('Invalid URL for YouTube video');
         }
-        return 'https://placehold.co/1280x720.png';
-    }
+        return null;
+    };
+
+    const videoId = getYouTubeVideoId(survey?.surveyVideoUrl);
+    const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://placehold.co/1280x720.png';
+    const embedUrl = videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : '';
+
 
     if (!survey) return (
         <div className="flex items-center justify-center h-full">
@@ -114,7 +130,7 @@ export default function SurveyPage() {
                         {!isPlaying ? (
                             <div className="w-full h-full cursor-pointer relative" onClick={handlePlay}>
                                 <Image 
-                                    src={getYouTubeThumbnail(survey.surveyVideoUrl)} 
+                                    src={thumbnailUrl} 
                                     alt="Video thumbnail"
                                     fill
                                     style={{objectFit: "cover"}}
@@ -128,7 +144,7 @@ export default function SurveyPage() {
                             <iframe 
                                 width="100%" 
                                 height="100%" 
-                                src={`${survey.surveyVideoUrl}?autoplay=1&mute=0`}
+                                src={embedUrl}
                                 title="YouTube video player" 
                                 frameBorder="0" 
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
