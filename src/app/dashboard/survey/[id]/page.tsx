@@ -33,8 +33,6 @@ export default function SurveyPage() {
     const [videoReady, setVideoReady] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const playerRef = useRef<any>(null);
-    
-    // This ref will point to the div where the player will be mounted.
     const playerDivRef = useRef<HTMLDivElement>(null);
 
 
@@ -90,42 +88,36 @@ export default function SurveyPage() {
     }, [id]);
 
     const onPlayerReady = (event: any) => {
-        // The player is ready.
+        // The player is ready. You can call functions like event.target.playVideo();
     };
     
     const onPlayerStateChange = (event: any) => {
-        // YT.PlayerState.PLAYING is 1
-        if (event.data === window.YT.PlayerState.PLAYING && !isPlaying) {
+        if (event.data === window.YT.PlayerState.PLAYING) {
              setIsPlaying(true);
         }
     };
     
     useEffect(() => {
-      // Function to create the player
-      const createPlayer = () => {
-        if (videoReady && videoId && playerDivRef.current && !playerRef.current) {
-          playerRef.current = new window.YT.Player(playerDivRef.current, {
-            height: '100%',
-            width: '100%',
-            videoId: videoId,
-            playerVars: {
-              'autoplay': 0, // Should not autoplay on load
-              'controls': 1,
-              'rel': 0,
-            },
-            events: {
-              'onReady': onPlayerReady,
-              'onStateChange': onPlayerStateChange
-            }
-          });
-        }
+      // Set the callback function on the window object
+      window.onYouTubeIframeAPIReady = () => {
+        setVideoReady(true);
       };
 
-      if (!window.YT) {
-        // If YT object is not on window, the script is not loaded yet.
-        // The onReady callback of the Script tag will trigger re-render.
-      } else {
-        createPlayer();
+      if (videoReady && videoId && playerDivRef.current && !playerRef.current) {
+        playerRef.current = new window.YT.Player(playerDivRef.current, {
+          height: '100%',
+          width: '100%',
+          videoId: videoId,
+          playerVars: {
+            'autoplay': 0,
+            'controls': 1,
+            'rel': 0,
+          },
+          events: {
+            'onReady': onPlayerReady,
+            'onStateChange': onPlayerStateChange
+          }
+        });
       }
 
       return () => {
@@ -133,6 +125,10 @@ export default function SurveyPage() {
         if (playerRef.current && typeof playerRef.current.destroy === 'function') {
             playerRef.current.destroy();
             playerRef.current = null;
+        }
+        // Clean up the global callback
+        if (window.onYouTubeIframeAPIReady) {
+            delete window.onYouTubeIframeAPIReady;
         }
       };
 
@@ -187,7 +183,14 @@ export default function SurveyPage() {
             <Script
                 src="https://www.youtube.com/iframe_api"
                 strategy="lazyOnload"
-                onReady={() => setVideoReady(true)}
+                onReady={() => {
+                  if (window.YT && window.YT.Player) {
+                    setVideoReady(true);
+                  } else {
+                    // The API script is loaded, but YT object not yet available.
+                    // The onYouTubeIframeAPIReady callback will handle it.
+                  }
+                }}
             />
             <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
