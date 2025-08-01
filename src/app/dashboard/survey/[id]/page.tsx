@@ -1,6 +1,6 @@
 
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +21,6 @@ export default function SurveyPage() {
     const [claimed, setClaimed] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
-    const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
         const getSurvey = async () => {
@@ -50,7 +49,7 @@ export default function SurveyPage() {
         }
     }, [id]);
 
-    const handleClaim = () => {
+    const handleClaim = useCallback(() => {
         if (survey && !claimed) {
             addBalance(survey.surveyAmount);
             addWatchedSurvey(survey.surveyId);
@@ -59,48 +58,47 @@ export default function SurveyPage() {
                 description: `You've earned Kshs ${survey.surveyAmount}.`,
             });
             setClaimed(true);
-            setTimeout(() => router.push('/dashboard'), 2500); // Wait for animation before redirect
+            setTimeout(() => router.push('/dashboard'), 2500);
         }
-    };
-
-    useEffect(() => {
-        if (isPlaying && timeLeft > 0) {
-            timerRef.current = setTimeout(() => {
-                setTimeLeft(timeLeft - 1);
-            }, 1000);
-        } else if (timeLeft === 0 && !claimed) {
-            handleClaim();
-        }
-
-        return () => {
-            if (timerRef.current) {
-                clearTimeout(timerRef.current);
-            }
-        };
-    }, [isPlaying, timeLeft, claimed, handleClaim]);
+    }, [survey, claimed, addBalance, addWatchedSurvey, router, toast]);
 
     useEffect(() => {
         const video = videoRef.current;
         if (!video) return;
 
-        const handlePlay = () => setIsPlaying(true);
-        const handlePause = () => setIsPlaying(false);
+        const handlePlay = () => {
+            setIsPlaying(true);
+        };
+
+        const handlePause = () => {
+            setIsPlaying(false);
+        };
+
+        const handleTimeUpdate = () => {
+            if (video.currentTime >= 15 && !claimed) {
+                handleClaim();
+            } else {
+                setTimeLeft(Math.max(0, 15 - Math.floor(video.currentTime)));
+            }
+        };
 
         video.addEventListener('play', handlePlay);
         video.addEventListener('pause', handlePause);
+        video.addEventListener('timeupdate', handleTimeUpdate);
 
         return () => {
             video.removeEventListener('play', handlePlay);
             video.removeEventListener('pause', handlePause);
+            video.removeEventListener('timeupdate', handleTimeUpdate);
         };
-    }, [videoRef.current]);
+    }, [videoRef, claimed, handleClaim]);
 
 
     const handleSkip = () => {
         router.push('/dashboard');
     }
 
-    const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
+    const progress = (isPlaying && survey) ? ((15 - timeLeft) / 15) * 100 : 0;
     
     if (!survey) {
         return (
