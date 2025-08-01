@@ -66,15 +66,15 @@ export default function SurveyPage() {
     }, [id, getSurvey]);
     
     const handleClaim = useCallback(() => {
-        setClaimed(prev => {
-            if (prev) return true;
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
-                timerRef.current = null;
-            }
-            return true;
-        });
-    }, []);
+        if (claimed) return; // Guard against multiple claims
+
+        setClaimed(true);
+
+        if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+        }
+    }, [claimed]);
     
     useEffect(() => {
         if (claimed && survey) {
@@ -127,12 +127,15 @@ export default function SurveyPage() {
             videoId: videoId,
             playerVars: {
                 autoplay: 0,
-                controls: 1, // Allow controls so user can interact after claiming
+                controls: 1, 
                 modestbranding: 1,
                 rel: 0,
             },
             events: {
-                'onReady': (event: any) => setIsLoading(false),
+                'onReady': (event: any) => {
+                    setIsLoading(false);
+                    event.target.pauseVideo();
+                },
                 'onStateChange': onPlayerStateChange
             }
         });
@@ -143,7 +146,6 @@ export default function SurveyPage() {
 
         const setupPlayer = () => {
              if (!(window as any).YT || !(window as any).YT.Player) {
-                 console.log("YT API not ready yet");
                  return;
              }
              if (!playerRef.current) {
@@ -272,3 +274,5 @@ export default function SurveyPage() {
         </div>
     );
 }
+
+    
