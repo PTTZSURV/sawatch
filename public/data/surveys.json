@@ -5,56 +5,56 @@
             "surveyCategory": "Product Review",
             "surveyPaid": false,
             "surveyAmount": 35,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=JqWuR62qeMQ"
         },
         {
             "surveyId": "2",
             "surveyCategory": "Market Research",
             "surveyPaid": true,
             "surveyAmount": 50,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=QH2-TGUlwu4"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=5CEb60Rfp14"
         },
         {
             "surveyId": "3",
             "surveyCategory": "Brand Awareness",
             "surveyPaid": true,
             "surveyAmount": 45,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=3tmd-ClpJxA"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=Iu8khX63a14"
         },
         {
             "surveyId": "4",
             "surveyCategory": "Entertainment",
             "surveyPaid": true,
             "surveyAmount": 40,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Sks_1I7P1wA"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=4nfq18MG7Mo"
         },
         {
             "surveyId": "5",
             "surveyCategory": "Technology",
             "surveyPaid": true,
             "surveyAmount": 55,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Y6aYx_l266k"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=VwPT8voOpys"
         },
         {
             "surveyId": "6",
             "surveyCategory": "Lifestyle",
             "surveyPaid": true,
             "surveyAmount": 30,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=6h6494qA8g8"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=0Lx22iRESzA"
         },
          {
             "surveyId": "7",
             "surveyCategory": "Product Review",
             "surveyPaid": true,
             "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=s_w-y7t-L-I"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=HAqDYrOFpdk"
         },
         {
             "surveyId": "8",
             "surveyCategory": "Market Research",
             "surveyPaid": true,
             "surveyAmount": 48,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=4xDzrQpsaUE"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=_qq0vWOigc8"
         }
     ]
 }
