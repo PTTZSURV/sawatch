@@ -11,7 +11,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
 import { ArrowLeft, Loader2, Star, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import Script from 'next/script';
 
 function getYouTubeID(url: string): string | null {
     if (!url) return null;
@@ -38,7 +37,7 @@ export default function SurveyPage() {
     const getSurvey = useCallback(async () => {
         setIsLoading(true);
         try {
-            const res = await fetch('/data/surveys.json'); // Corrected path
+            const res = await fetch('/data/surveys.json');
             if (!res.ok) {
                 throw new Error("Failed to fetch survey data.");
             }
@@ -146,6 +145,11 @@ export default function SurveyPage() {
     }, [survey, claimed, onPlayerStateChange]);
 
     useEffect(() => {
+        // Prevent re-initialization if player already exists
+        if (playerRef.current) {
+            return;
+        }
+
         const setupPlayer = () => {
             if (survey) {
                 createPlayer();
