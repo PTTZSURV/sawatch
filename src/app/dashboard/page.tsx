@@ -38,6 +38,7 @@ export default function DashboardPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
+    const [isLoadingSurveys, setIsLoadingSurveys] = useState(true);
     const [withdrawalAmount, setWithdrawalAmount] = useState('');
     const [withdrawalError, setWithdrawalError] = useState('');
     const [isWithdrawing, setIsWithdrawing] = useState(false);
@@ -47,19 +48,20 @@ export default function DashboardPage() {
 
     useEffect(() => {
         const fetchAndSetSurveys = async () => {
-            const today = new Date().toISOString().split('T')[0];
-            const lastFetchedDate = localStorage.getItem('surveysFetchedDate');
-            const storedSurveys = localStorage.getItem('shuffledSurveys');
-
-            if (lastFetchedDate === today && storedSurveys) {
-                setSurveys(JSON.parse(storedSurveys));
-            } else {
-                const res = await fetch('/data/surveys.json');
+            setIsLoadingSurveys(true);
+            try {
+                const res = await fetch('/surveys.json'); // Corrected path
+                if (!res.ok) {
+                    throw new Error('Failed to fetch surveys');
+                }
                 const data = await res.json();
                 const shuffled = data.surveys.sort(() => 0.5 - Math.random());
-                localStorage.setItem('shuffledSurveys', JSON.stringify(shuffled));
-                localStorage.setItem('surveysFetchedDate', today);
                 setSurveys(shuffled);
+            } catch (error) {
+                console.error(error);
+                setSurveys([]); // Set to empty array on error
+            } finally {
+                setIsLoadingSurveys(false);
             }
         };
 
@@ -246,46 +248,52 @@ export default function DashboardPage() {
             </div>
 
             {/* Surveys Section */}
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                {surveys.map((survey, index) => {
-                    const isWatched = watchedSurveyIds?.includes(survey.surveyId);
-                    const isLocked = index >= surveyLimit && !isWatched;
-                    const isDisabled = isWatched || isLocked;
+            {isLoadingSurveys ? (
+                <div className="flex items-center justify-center p-8">
+                    <Loader2 className="h-8 w-8 animate-spin" />
+                </div>
+            ) : (
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                    {surveys.map((survey, index) => {
+                        const isWatched = watchedSurveyIds?.includes(survey.surveyId);
+                        const isLocked = index >= surveyLimit && !isWatched;
+                        const isDisabled = isWatched || isLocked;
 
-                    return (
-                        <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isDisabled && !isLocked, 'opacity-60': isWatched })}>
-                            <Card className={cn('transition-colors flex flex-col h-full', isLocked ? 'bg-muted/50 border-dashed' : 'hover:border-primary', { 'border-green-500': isWatched })}>
-                                <CardHeader>
-                                    <div className="flex justify-between items-start">
-                                        <div>
-                                            <CardDescription>{survey.surveyCategory}</CardDescription>
-                                            <CardTitle className="text-lg">Earn Kshs {survey.surveyAmount}</CardTitle>
+                        return (
+                            <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isDisabled && !isLocked, 'opacity-60': isWatched })}>
+                                <Card className={cn('transition-colors flex flex-col h-full', isLocked ? 'bg-muted/50 border-dashed' : 'hover:border-primary', { 'border-green-500': isWatched })}>
+                                    <CardHeader>
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <CardDescription>{survey.surveyCategory}</CardDescription>
+                                                <CardTitle className="text-lg">Earn Kshs {survey.surveyAmount}</CardTitle>
+                                            </div>
+                                            {isLocked ? (
+                                                <Lock className="h-6 w-6 text-muted-foreground" />
+                                            ) : isWatched ? (
+                                                <CheckCircle className="h-6 w-6 text-green-500" />
+                                            ) : (
+                                                <>
+                                                    {index === 0 && !survey.surveyPaid ? (
+                                                        <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
+                                                    ) : (
+                                                        <Crown className="h-6 w-6 text-yellow-500" />
+                                                    )}
+                                                </>
+                                            )}
                                         </div>
-                                        {isLocked ? (
-                                            <Lock className="h-6 w-6 text-muted-foreground" />
-                                        ) : isWatched ? (
-                                            <CheckCircle className="h-6 w-6 text-green-500" />
-                                        ) : (
-                                            <>
-                                                {index === 0 && !survey.surveyPaid ? (
-                                                    <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
-                                                ) : (
-                                                    <Crown className="h-6 w-6 text-yellow-500" />
-                                                )}
-                                            </>
-                                        )}
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="mt-auto">
-                                    <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched}>
-                                        {isLocked ? <><Shield className="mr-2 h-4 w-4" /> Upgrade</> : isWatched ? <><CheckCircle className="mr-2 h-4 w-4" /> Watched</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    )
-                })}
-            </div>
+                                    </CardHeader>
+                                    <CardContent className="mt-auto">
+                                        <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched}>
+                                            {isLocked ? <><Shield className="mr-2 h-4 w-4" /> Upgrade</> : isWatched ? <><CheckCircle className="mr-2 h-4 w-4" /> Watched</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
+                                        </Button>
+                                    </CardContent>
+                                </Card>
+                            </div>
+                        )
+                    })}
+                </div>
+            )}
         </div>
     );
 }

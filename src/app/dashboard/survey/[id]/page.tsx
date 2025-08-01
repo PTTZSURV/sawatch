@@ -38,8 +38,7 @@ export default function SurveyPage() {
     const getSurvey = useCallback(async () => {
         setIsLoading(true);
         try {
-            // Always fetch the canonical list of surveys to avoid stale data
-            const res = await fetch('/data/surveys.json');
+            const res = await fetch('/surveys.json'); // Corrected path
             if (!res.ok) {
                 throw new Error("Failed to fetch survey data.");
             }
