@@ -2,283 +2,77 @@
     "surveys": [
         {
             "surveyId": "1",
-            "surveyCategory": "Product Review",
+            "surveyCategory": "Comedy Skit",
             "surveyPaid": false,
-            "surveyAmount": 35,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=JqWuR62qeMQ"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
         },
         {
             "surveyId": "2",
-            "surveyCategory": "Market Research",
+            "surveyCategory": "Product Review",
             "surveyPaid": true,
-            "surveyAmount": 50,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5CEb60Rfp14"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=3tmd-ClpJxA"
         },
         {
             "surveyId": "3",
-            "surveyCategory": "Brand Awareness",
+            "surveyCategory": "Music Video",
             "surveyPaid": true,
-            "surveyAmount": 45,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Iu8khX63a14"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=JGwWNGJdvx8"
         },
         {
             "surveyId": "4",
-            "surveyCategory": "Entertainment",
+            "surveyCategory": "DIY Tutorial",
             "surveyPaid": true,
-            "surveyAmount": 40,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=4nfq18MG7Mo"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=Y-x0efG1seA"
         },
         {
             "surveyId": "5",
-            "surveyCategory": "Technology",
+            "surveyCategory": "Movie Trailer",
             "surveyPaid": true,
-            "surveyAmount": 55,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=VwPT8voOpys"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=hA6hldpSTs8"
         },
         {
             "surveyId": "6",
-            "surveyCategory": "Lifestyle",
+            "surveyCategory": "Educational Content",
             "surveyPaid": true,
-            "surveyAmount": 30,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=0Lx22iRESzA"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=k6_2_v9_a_o"
         },
         {
             "surveyId": "7",
-            "surveyCategory": "Product Review",
+            "surveyCategory": "Tech News",
             "surveyPaid": true,
-            "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=HAqDYrOFpdk"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=sBws8MSXN7A"
         },
         {
             "surveyId": "8",
-            "surveyCategory": "Market Research",
+            "surveyCategory": "Travel Vlog",
             "surveyPaid": true,
-            "surveyAmount": 48,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=_qq0vWOigc8"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=LXb3EKWsInQ"
         },
         {
             "surveyId": "9",
-            "surveyCategory": "Product Review",
-            "surveyPaid": false,
-            "surveyAmount": 35,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=WP1zFe4OSfw"
+            "surveyCategory": "Cooking Show",
+            "surveyPaid": true,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=U9YPY7DGC6M"
         },
         {
             "surveyId": "10",
-            "surveyCategory": "Market Research",
+            "surveyCategory": "Fitness Routine",
             "surveyPaid": true,
-            "surveyAmount": 50,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5q4vIzIiSfg"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=gey-R7o_gJg"
         },
         {
             "surveyId": "11",
-            "surveyCategory": "Brand Awareness",
+            "surveyCategory": "Gaming Stream Highlight",
             "surveyPaid": true,
-            "surveyAmount": 45,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=I-lwOa8LUs8"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=p1t_nS0aV2U"
         },
         {
             "surveyId": "12",
-            "surveyCategory": "Entertainment",
+            "surveyCategory": "Unboxing Video",
             "surveyPaid": true,
-            "surveyAmount": 40,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=T4eoT7hD-TY"
-        },
-        {
-            "surveyId": "13",
-            "surveyCategory": "Technology",
-            "surveyPaid": true,
-            "surveyAmount": 55,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=JqWuR62qeMQ"
-        },
-        {
-            "surveyId": "14",
-            "surveyCategory": "Lifestyle",
-            "surveyPaid": true,
-            "surveyAmount": 30,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5CEb60Rfp14"
-        },
-        {
-            "surveyId": "15",
-            "surveyCategory": "Product Review",
-            "surveyPaid": true,
-            "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Iu8khX63a14"
-        },
-        {
-            "surveyId": "16",
-            "surveyCategory": "Market Research",
-            "surveyPaid": true,
-            "surveyAmount": 48,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=4nfq18MG7Mo"
-        },
-        {
-            "surveyId": "17",
-            "surveyCategory": "Product Review",
-            "surveyPaid": false,
-            "surveyAmount": 35,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=VwPT8voOpys"
-        },
-        {
-            "surveyId": "18",
-            "surveyCategory": "Market Research",
-            "surveyPaid": true,
-            "surveyAmount": 50,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=0Lx22iRESzA"
-        },
-        {
-            "surveyId": "19",
-            "surveyCategory": "Brand Awareness",
-            "surveyPaid": true,
-            "surveyAmount": 45,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=HAqDYrOFpdk"
-        },
-        {
-            "surveyId": "20",
-            "surveyCategory": "Entertainment",
-            "surveyPaid": true,
-            "surveyAmount": 40,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=_qq0vWOigc8"
-        },
-        {
-            "surveyId": "21",
-            "surveyCategory": "Technology",
-            "surveyPaid": true,
-            "surveyAmount": 55,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=WP1zFe4OSfw"
-        },
-        {
-            "surveyId": "22",
-            "surveyCategory": "Lifestyle",
-            "surveyPaid": true,
-            "surveyAmount": 30,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5q4vIzIiSfg"
-        },
-        {
-            "surveyId": "23",
-            "surveyCategory": "Product Review",
-            "surveyPaid": true,
-            "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=I-lwOa8LUs8"
-        },
-        {
-            "surveyId": "24",
-            "surveyCategory": "Market Research",
-            "surveyPaid": true,
-            "surveyAmount": 48,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=T4eoT7hD-TY"
-        },
-        {
-            "surveyId": "25",
-            "surveyCategory": "Product Review",
-            "surveyPaid": false,
-            "surveyAmount": 35,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=JqWuR62qeMQ"
-        },
-        {
-            "surveyId": "26",
-            "surveyCategory": "Market Research",
-            "surveyPaid": true,
-            "surveyAmount": 50,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5CEb60Rfp14"
-        },
-        {
-            "surveyId": "27",
-            "surveyCategory": "Brand Awareness",
-            "surveyPaid": true,
-            "surveyAmount": 45,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Iu8khX63a14"
-        },
-        {
-            "surveyId": "28",
-            "surveyCategory": "Entertainment",
-            "surveyPaid": true,
-            "surveyAmount": 40,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=4nfq18MG7Mo"
-        },
-        {
-            "surveyId": "29",
-            "surveyCategory": "Technology",
-            "surveyPaid": true,
-            "surveyAmount": 55,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=VwPT8voOpys"
-        },
-        {
-            "surveyId": "30",
-            "surveyCategory": "Lifestyle",
-            "surveyPaid": true,
-            "surveyAmount": 30,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=0Lx22iRESzA"
-        },
-        {
-            "surveyId": "31",
-            "surveyCategory": "Product Review",
-            "surveyPaid": true,
-            "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=HAqDYrOFpdk"
-        },
-        {
-            "surveyId": "32",
-            "surveyCategory": "Market Research",
-            "surveyPaid": true,
-            "surveyAmount": 48,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=_qq0vWOigc8"
-        },
-        {
-            "surveyId": "33",
-            "surveyCategory": "Product Review",
-            "surveyPaid": false,
-            "surveyAmount": 35,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=WP1zFe4OSfw"
-        },
-        {
-            "surveyId": "34",
-            "surveyCategory": "Market Research",
-            "surveyPaid": true,
-            "surveyAmount": 50,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5q4vIzIiSfg"
-        },
-        {
-            "surveyId": "35",
-            "surveyCategory": "Brand Awareness",
-            "surveyPaid": true,
-            "surveyAmount": 45,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=I-lwOa8LUs8"
-        },
-        {
-            "surveyId": "36",
-            "surveyCategory": "Entertainment",
-            "surveyPaid": true,
-            "surveyAmount": 40,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=T4eoT7hD-TY"
-        },
-        {
-            "surveyId": "37",
-            "surveyCategory": "Technology",
-            "surveyPaid": true,
-            "surveyAmount": 55,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=JqWuR62qeMQ"
-        },
-        {
-            "surveyId": "38",
-            "surveyCategory": "Lifestyle",
-            "surveyPaid": true,
-            "surveyAmount": 30,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5CEb60Rfp14"
-        },
-        {
-            "surveyId": "39",
-            "surveyCategory": "Product Review",
-            "surveyPaid": true,
-            "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Iu8khX63a14"
-        },
-        {
-            "surveyId": "40",
-            "surveyCategory": "Market Research",
-            "surveyPaid": true,
-            "surveyAmount": 48,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=4nfq18MG7Mo"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=l_a_HIA-tGg"
         }
     ]
 }
+
+    

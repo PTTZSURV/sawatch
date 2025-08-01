@@ -77,9 +77,17 @@ export default function DashboardPage() {
                         throw new Error('Failed to fetch surveys');
                     }
                     const data = await res.json();
+                    
                     const shuffled = data.surveys.sort(() => 0.5 - Math.random());
-                    dailySurveys = shuffled;
-                    localStorage.setItem('dailySurveys', JSON.stringify({ date: today, surveys: shuffled }));
+                    
+                    // Assign random amount to each survey
+                    const surveysWithAmounts = shuffled.map((survey: Omit<Survey, 'surveyAmount'>) => ({
+                        ...survey,
+                        surveyAmount: Math.floor(Math.random() * (300 - 150 + 1)) + 150
+                    }));
+
+                    dailySurveys = surveysWithAmounts;
+                    localStorage.setItem('dailySurveys', JSON.stringify({ date: today, surveys: dailySurveys }));
                 }
                 
                 setSurveys(dailySurveys);
@@ -411,3 +419,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    

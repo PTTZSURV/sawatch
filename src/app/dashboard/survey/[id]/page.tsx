@@ -40,10 +40,11 @@ export default function SurveyPage() {
         const getSurvey = async () => {
             setIsLoading(true);
             try {
-                const res = await fetch('/data/surveys.json');
-                if (!res.ok) throw new Error("Failed to fetch survey data.");
-                const data = await res.json();
-                const surveys: Survey[] = data.surveys;
+                // Instead of fetching all surveys, get them from local storage
+                const storedSurveysData = localStorage.getItem('dailySurveys');
+                if (!storedSurveysData) throw new Error("Daily surveys not found in local storage.");
+                
+                const { surveys } = JSON.parse(storedSurveysData);
                 const foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
 
                 if (foundSurvey) {
@@ -56,7 +57,7 @@ export default function SurveyPage() {
                     setError("Survey not found.");
                 }
             } catch (err) {
-                console.error("Failed to fetch survey:", err);
+                console.error("Failed to get survey:", err);
                 setError("Failed to load survey details.");
             } finally {
                 setIsLoading(false);
@@ -272,3 +273,5 @@ export default function SurveyPage() {
         </div>
     );
 }
+
+    
