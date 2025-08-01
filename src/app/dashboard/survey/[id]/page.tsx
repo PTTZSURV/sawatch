@@ -76,40 +76,71 @@ export default function SurveyPage() {
         }
     }, [id]);
 
-    useEffect(() => {
-        if (videoReady && videoId) {
-            const onYouTubeIframeAPIReady = () => {
-                if (!playerRef.current) {
-                    playerRef.current = new (window as any).YT.Player('youtube-player', {
-                        height: '100%',
-                        width: '100%',
-                        videoId: videoId,
-                        playerVars: {
-                            'autoplay': 0, 
-                            'controls': 1,
-                            'rel': 0,
-                        },
-                        events: {
-                            'onStateChange': onPlayerStateChange
-                        }
-                    });
-                }
-            };
-            
-            if (window.YT && window.YT.Player) {
-                onYouTubeIframeAPIReady();
-            } else {
-                (window as any).onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
-            }
-        }
-    }, [videoReady, videoId]);
-
+    const onPlayerReady = (event: any) => {
+        // The player is ready, but we don't autoplay here.
+        // The user will click the play button.
+    };
+    
     const onPlayerStateChange = (event: any) => {
         // YT.PlayerState.PLAYING is 1
         if (event.data === 1 && !isPlaying) {
              setIsPlaying(true);
         }
     };
+
+    useEffect(() => {
+        const createPlayer = () => {
+             if (videoReady && videoId && !playerRef.current) {
+                playerRef.current = new (window as any).YT.Player('youtube-player', {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    playerVars: {
+                        'autoplay': 0, 
+                        'controls': 1,
+                        'rel': 0,
+                    },
+                    events: {
+                        'onReady': onPlayerReady,
+                        'onStateChange': onPlayerStateChange
+                    }
+                });
+            }
+        };
+
+        if (typeof window !== 'undefined' && 'YT' in window && window.YT.Player) {
+            createPlayer();
+        } else if (typeof window !== 'undefined') {
+            (window as any).onYouTubeIframeAPIReady = () => {
+                setVideoReady(true);
+            };
+        }
+
+    }, [videoReady, videoId]);
+
+    useEffect(() => {
+      if(videoReady){
+        const createPlayer = () => {
+            if (videoId && !playerRef.current) {
+              playerRef.current = new (window as any).YT.Player('youtube-player', {
+                  height: '100%',
+                  width: '100%',
+                  videoId: videoId,
+                  playerVars: {
+                      'autoplay': 0, 
+                      'controls': 1,
+                      'rel': 0,
+                  },
+                  events: {
+                      'onReady': onPlayerReady,
+                      'onStateChange': onPlayerStateChange
+                  }
+              });
+            }
+        };
+        createPlayer();
+      }
+    }, [videoReady, videoId]);
     
     const handlePlayClick = () => {
         if (playerRef.current && typeof playerRef.current.playVideo === 'function') {
