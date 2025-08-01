@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle, Shield } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -24,6 +24,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NotificationCard } from '@/components/NotificationCard';
+import Image from 'next/image';
 
 interface Notification {
     name: string;
@@ -31,6 +32,13 @@ interface Notification {
     amount: number;
     imageUrl: string;
     aiHint?: string;
+}
+
+function getYouTubeID(url: string): string | null {
+    if (!url) return null;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
 }
 
 export default function DashboardPage() {
@@ -253,43 +261,59 @@ export default function DashboardPage() {
                     <Loader2 className="h-8 w-8 animate-spin" />
                 </div>
             ) : (
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {surveys.map((survey, index) => {
                         const isWatched = watchedSurveyIds?.includes(survey.surveyId);
                         const isLocked = index >= surveyLimit && !isWatched;
                         const isDisabled = isWatched || isLocked;
+                        const videoId = getYouTubeID(survey.surveyVideoUrl);
+                        const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : 'https://placehold.co/320x180.png';
 
                         return (
-                            <div key={survey.surveyId} onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)} className={cn("cursor-pointer", { 'pointer-events-none': isDisabled && !isLocked, 'opacity-60': isWatched })}>
-                                <Card className={cn('transition-colors flex flex-col h-full', isLocked ? 'bg-muted/50 border-dashed' : 'hover:border-primary', { 'border-green-500': isWatched })}>
-                                    <CardHeader>
-                                        <div className="flex justify-between items-start">
-                                            <div>
-                                                <CardDescription>{survey.surveyCategory}</CardDescription>
-                                                <CardTitle className="text-lg">Earn Kshs {survey.surveyAmount}</CardTitle>
-                                            </div>
-                                            {isLocked ? (
-                                                <Lock className="h-6 w-6 text-muted-foreground" />
-                                            ) : isWatched ? (
-                                                <CheckCircle className="h-6 w-6 text-green-500" />
-                                            ) : (
-                                                <>
-                                                    {index === 0 && !survey.surveyPaid ? (
-                                                        <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
-                                                    ) : (
-                                                        <Crown className="h-6 w-6 text-yellow-500" />
-                                                    )}
-                                                </>
-                                            )}
+                            <Card key={survey.surveyId}
+                                onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)}
+                                className={cn(
+                                    "overflow-hidden flex flex-col group transition-all duration-300",
+                                    isDisabled && !isLocked ? "opacity-60 pointer-events-none" : "cursor-pointer",
+                                    isLocked ? "border-dashed" : "hover:shadow-lg hover:border-primary",
+                                    isWatched && "border-green-500"
+                                )}>
+                                <div className="relative">
+                                    <Image src={thumbnailUrl} alt={survey.surveyCategory} width={320} height={180} className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
+                                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">
+                                       {!isLocked && !isWatched && <PlayCircle className="h-12 w-12 text-white/70 group-hover:text-white transition-colors" />}
+                                    </div>
+                                    
+                                    {isLocked && (
+                                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white p-2 text-center">
+                                            <Lock className="h-8 w-8 mb-2" />
+                                            <span className="text-sm font-semibold">Upgrade to watch</span>
                                         </div>
-                                    </CardHeader>
-                                    <CardContent className="mt-auto">
-                                        <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched}>
-                                            {isLocked ? <><Shield className="mr-2 h-4 w-4" /> Upgrade</> : isWatched ? <><CheckCircle className="mr-2 h-4 w-4" /> Watched</> : <><Video className="mr-2 h-4 w-4" /> Watch Video</>}
-                                        </Button>
-                                    </CardContent>
-                                </Card>
-                            </div>
+                                    )}
+                                     {isWatched && (
+                                        <div className="absolute inset-0 bg-green-900/60 flex flex-col items-center justify-center text-white p-2 text-center">
+                                            <CheckCircle className="h-8 w-8 mb-2" />
+                                            <span className="text-sm font-semibold">Watched</span>
+                                        </div>
+                                    )}
+                                    <div className="absolute top-2 right-2">
+                                         {index === 0 && !survey.surveyPaid && !isLocked && !isWatched ? (
+                                            <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
+                                        ) : !survey.surveyPaid && !isLocked && !isWatched ? (
+                                             <Crown className="h-6 w-6 text-yellow-400 fill-yellow-400" />
+                                        ) : null}
+                                    </div>
+                                </div>
+                                <CardHeader className="flex-grow">
+                                    <CardDescription>{survey.surveyCategory}</CardDescription>
+                                    <CardTitle className="text-lg leading-tight">Earn Kshs {survey.surveyAmount}</CardTitle>
+                                </CardHeader>
+                                <CardContent className="mt-auto">
+                                     <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched || isLocked}>
+                                        {isLocked ? <><Shield className="mr-2" /> Upgrade to Watch</> : isWatched ? <><CheckCircle className="mr-2" /> Watched</> : <><Video className="mr-2" /> Watch Video</>}
+                                    </Button>
+                                </CardContent>
+                            </Card>
                         )
                     })}
                 </div>
