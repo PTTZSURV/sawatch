@@ -12,6 +12,15 @@ import { ArrowLeft, PlayCircle, Star } from 'lucide-react';
 import Image from 'next/image';
 import Script from 'next/script';
 
+// Add YT to the window interface for TypeScript
+declare global {
+    interface Window {
+        YT: any;
+        onYouTubeIframeAPIReady: () => void;
+    }
+}
+
+
 export default function SurveyPage() {
     const { id } = useParams();
     const router = useRouter();
@@ -24,6 +33,10 @@ export default function SurveyPage() {
     const [videoReady, setVideoReady] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const playerRef = useRef<any>(null);
+    
+    // This ref will point to the div where the player will be mounted.
+    const playerDivRef = useRef<HTMLDivElement>(null);
+
 
     const getYouTubeVideoId = (url: string | undefined): string | null => {
         if (!url) return null;
@@ -77,7 +90,7 @@ export default function SurveyPage() {
     }, [id]);
 
     const onPlayerReady = (event: any) => {
-        // Player is ready.
+        // The player is ready.
     };
     
     const onPlayerStateChange = (event: any) => {
@@ -88,14 +101,15 @@ export default function SurveyPage() {
     };
     
     useEffect(() => {
+      // Function to create the player
       const createPlayer = () => {
-        if (videoReady && videoId && !playerRef.current) {
-          playerRef.current = new (window as any).YT.Player('youtube-player', {
+        if (videoReady && videoId && playerDivRef.current && !playerRef.current) {
+          playerRef.current = new window.YT.Player(playerDivRef.current, {
             height: '100%',
             width: '100%',
             videoId: videoId,
             playerVars: {
-              'autoplay': 0,
+              'autoplay': 0, // Should not autoplay on load
               'controls': 1,
               'rel': 0,
             },
@@ -108,15 +122,15 @@ export default function SurveyPage() {
       };
 
       if (!window.YT) {
-        // If the YT object is not yet available, do nothing. 
-        // The onReady of the Script tag will set videoReady and trigger a re-render.
+        // If YT object is not on window, the script is not loaded yet.
+        // The onReady callback of the Script tag will trigger re-render.
       } else {
         createPlayer();
       }
 
       return () => {
         // Cleanup player on component unmount
-        if (playerRef.current) {
+        if (playerRef.current && typeof playerRef.current.destroy === 'function') {
             playerRef.current.destroy();
             playerRef.current = null;
         }
@@ -184,7 +198,8 @@ export default function SurveyPage() {
                 </CardHeader>
                 <CardContent className="relative">
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
-                        <div id="youtube-player" className="w-full h-full rounded-lg" />
+                        {/* This div is the mount point for the YouTube player */}
+                        <div ref={playerDivRef} className="w-full h-full rounded-lg" />
                         
                         {!isPlaying && (
                             <div 
