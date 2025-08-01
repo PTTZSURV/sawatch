@@ -8,17 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
-import { ArrowLeft, PlayCircle, Star, Loader2 } from 'lucide-react';
-import Image from 'next/image';
-import Script from 'next/script';
-
-declare global {
-    interface Window {
-        YT: any;
-        onYouTubeIframeAPIReady: () => void;
-    }
-}
-
+import { ArrowLeft, Loader2, Star, PlayCircle } from 'lucide-react';
 
 export default function SurveyPage() {
     const { id } = useParams();
@@ -29,10 +19,8 @@ export default function SurveyPage() {
     const [survey, setSurvey] = useState<Survey | null>(null);
     const [timeLeft, setTimeLeft] = useState(15);
     const [claimed, setClaimed] = useState(false);
-    const [isApiReady, setIsApiReady] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
-    const playerRef = useRef<any>(null);
-    const playerDivRef = useRef<HTMLDivElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
@@ -58,75 +46,9 @@ export default function SurveyPage() {
         };
 
         if (id) {
-          getSurvey();
+            getSurvey();
         }
     }, [id]);
-    
-    useEffect(() => {
-        // This function will be called by the YouTube API script once it's loaded
-        window.onYouTubeIframeAPIReady = () => {
-          setIsApiReady(true);
-        };
-    }, []);
-
-    const getYouTubeVideoId = (url: string | undefined): string | null => {
-        if (!url) return null;
-        try {
-            const urlObj = new URL(url);
-            if (urlObj.hostname === 'youtu.be') {
-                return urlObj.pathname.slice(1);
-            }
-            if (urlObj.hostname.includes('youtube.com')) {
-                 const searchParams = urlObj.searchParams;
-                 if (urlObj.pathname.startsWith('/embed/')) {
-                    return urlObj.pathname.split('/')[2];
-                 }
-                 return searchParams.get('v');
-            }
-        } catch (e) {
-            console.error('Invalid URL for YouTube video');
-        }
-        return null;
-    };
-    
-    const videoId = getYouTubeVideoId(survey?.surveyVideoUrl);
-    const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://placehold.co/1280x720.png';
-
-    const onPlayerStateChange = (event: any) => {
-        if (event.data === window.YT.PlayerState.PLAYING && !claimed) {
-            setIsPlaying(true);
-        } else {
-            setIsPlaying(false);
-        }
-    }
-
-    useEffect(() => {
-        if (isApiReady && videoId && playerDivRef.current && !playerRef.current) {
-            playerRef.current = new window.YT.Player(playerDivRef.current.id, {
-                videoId: videoId,
-                playerVars: {
-                    'autoplay': 0,
-                    'controls': 1,
-                    'rel': 0,
-                    'showinfo': 0
-                },
-                events: {
-                    'onStateChange': onPlayerStateChange
-                }
-            });
-        }
-        return () => {
-            if (timerRef.current) {
-                clearTimeout(timerRef.current);
-            }
-        };
-    }, [isApiReady, videoId]);
-
-    const handlePlayClick = () => {
-        if (playerRef.current && typeof playerRef.current.playVideo === 'function') {
-            playerRef.current.playVideo();
-        }
-    }
 
     const handleClaim = () => {
         if (survey && !claimed) {
@@ -146,17 +68,34 @@ export default function SurveyPage() {
             timerRef.current = setTimeout(() => {
                 setTimeLeft(timeLeft - 1);
             }, 1000);
-        } else if (isPlaying && timeLeft === 0 && !claimed) {
+        } else if (timeLeft === 0 && !claimed) {
             handleClaim();
         }
+
         return () => {
             if (timerRef.current) {
                 clearTimeout(timerRef.current);
             }
         };
-    }, [isPlaying, timeLeft, claimed]);
-    
-    
+    }, [isPlaying, timeLeft, claimed, handleClaim]);
+
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+
+        const handlePlay = () => setIsPlaying(true);
+        const handlePause = () => setIsPlaying(false);
+
+        video.addEventListener('play', handlePlay);
+        video.addEventListener('pause', handlePause);
+
+        return () => {
+            video.removeEventListener('play', handlePlay);
+            video.removeEventListener('pause', handlePause);
+        };
+    }, [videoRef.current]);
+
+
     const handleSkip = () => {
         router.push('/dashboard');
     }
@@ -174,15 +113,6 @@ export default function SurveyPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
-            <Script
-                src="https://www.youtube.com/iframe_api"
-                strategy="lazyOnload"
-                onReady={() => {
-                  if (window.YT && window.YT.loaded) {
-                      setIsApiReady(true);
-                  }
-                }}
-            />
             <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
@@ -194,26 +124,12 @@ export default function SurveyPage() {
                 </CardHeader>
                 <CardContent className="relative">
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
-                        <div id="youtube-player" ref={playerDivRef} className="w-full h-full rounded-lg" />
-                        
-                        {!isPlaying && !claimed && (
-                            <div 
-                                className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg cursor-pointer"
-                                onClick={handlePlayClick}
-                            >
-                               <Image 
-                                    src={thumbnailUrl} 
-                                    alt="Video thumbnail"
-                                    fill
-                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                    style={{objectFit: "cover"}}
-                                    className="rounded-lg -z-10"
-                                    data-ai-hint="video thumbnail"
-                                    priority
-                                />
-                                <PlayCircle className="h-20 w-20 text-white/80" />
-                            </div>
-                        )}
+                        <video 
+                            ref={videoRef}
+                            src={survey.surveyVideoUrl}
+                            controls
+                            className="w-full h-full rounded-lg"
+                        />
                     </div>
                     
                     {claimed && (
@@ -247,7 +163,7 @@ export default function SurveyPage() {
                     <div className="space-y-4">
                         <Progress value={progress} />
                         <p className="text-center text-muted-foreground">
-                            {!isPlaying && !claimed ? "Click play to start the video and timer." : 
+                            {!isPlaying && !claimed ? "Press play on the video to start the timer." : 
                              timeLeft > 0 ? `Claiming your reward in ${timeLeft} seconds...` : 
                              claimed ? "Reward claimed! Redirecting..." : "Claiming your reward..."}
                         </p>
