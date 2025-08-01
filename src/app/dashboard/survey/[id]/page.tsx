@@ -12,7 +12,6 @@ import { ArrowLeft, PlayCircle, Star } from 'lucide-react';
 import Image from 'next/image';
 import Script from 'next/script';
 
-// Add YT to the window interface for TypeScript
 declare global {
     interface Window {
         YT: any;
@@ -34,31 +33,6 @@ export default function SurveyPage() {
     const [isPlaying, setIsPlaying] = useState(false);
     const playerRef = useRef<any>(null);
     const playerDivRef = useRef<HTMLDivElement>(null);
-
-
-    const getYouTubeVideoId = (url: string | undefined): string | null => {
-        if (!url) return null;
-        try {
-            const urlObj = new URL(url);
-            if (urlObj.hostname === 'youtu.be') {
-                return urlObj.pathname.slice(1);
-            }
-            if (urlObj.hostname.includes('youtube.com')) {
-                 const searchParams = urlObj.searchParams;
-                 if (urlObj.pathname.startsWith('/embed/')) {
-                    return urlObj.pathname.split('/')[2];
-                 }
-                 return searchParams.get('v');
-            }
-        } catch (e) {
-            console.error('Invalid URL for YouTube video');
-        }
-        return null;
-    };
-    
-    const videoId = getYouTubeVideoId(survey?.surveyVideoUrl);
-    const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://placehold.co/1280x720.png';
-
 
     useEffect(() => {
         const getSurvey = async () => {
@@ -87,60 +61,71 @@ export default function SurveyPage() {
         }
     }, [id]);
 
+    const getYouTubeVideoId = (url: string | undefined): string | null => {
+        if (!url) return null;
+        try {
+            const urlObj = new URL(url);
+            if (urlObj.hostname === 'youtu.be') {
+                return urlObj.pathname.slice(1);
+            }
+            if (urlObj.hostname.includes('youtube.com')) {
+                 const searchParams = urlObj.searchParams;
+                 if (urlObj.pathname.startsWith('/embed/')) {
+                    return urlObj.pathname.split('/')[2];
+                 }
+                 return searchParams.get('v');
+            }
+        } catch (e) {
+            console.error('Invalid URL for YouTube video');
+        }
+        return null;
+    };
+    
+    const videoId = getYouTubeVideoId(survey?.surveyVideoUrl);
+    const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://placehold.co/1280x720.png';
+
+    // This function will be called by the YouTube API script
     useEffect(() => {
-        // This function will be called by the YouTube API script when it's ready
-        window.onYouTubeIframeAPIReady = () => {
-            setIsApiReady(true);
-        };
+      window.onYouTubeIframeAPIReady = () => {
+        setIsApiReady(true);
+      };
     }, []);
 
-    const onPlayerReady = (event: any) => {
-        // Player is ready. We don't need to do anything here,
-        // but the function is required by the API.
-    };
-    
-    const onPlayerStateChange = (event: any) => {
-        if (event.data === window.YT.PlayerState.PLAYING) {
-             setIsPlaying(true);
-        }
-    };
-    
+    // This effect creates the player once the API is ready and we have a video ID
     useEffect(() => {
-      if (isApiReady && videoId && playerDivRef.current && !playerRef.current) {
-        // Ensure the onYouTubeIframeAPIReady is globally available if it isn't already
-        if(!window.YT) return; 
-
-        playerRef.current = new window.YT.Player(playerDivRef.current.id, {
-          height: '100%',
-          width: '100%',
-          videoId: videoId,
-          playerVars: {
-            'autoplay': 0, // Should be 0 to prevent blocking, we'll control play manually
-            'controls': 1,
-            'rel': 0,
-          },
-          events: {
-            'onReady': onPlayerReady,
-            'onStateChange': onPlayerStateChange
-          }
-        });
-      }
-
-      // Cleanup function
-      return () => {
-        if (playerRef.current && typeof playerRef.current.destroy === 'function') {
-            playerRef.current.destroy();
-            playerRef.current = null;
+        if (isApiReady && videoId && playerDivRef.current && !playerRef.current) {
+            playerRef.current = new window.YT.Player(playerDivRef.current.id, {
+                height: '100%',
+                width: '100%',
+                videoId: videoId,
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 1,
+                    'rel': 0,
+                },
+                events: {
+                    'onStateChange': (event: any) => {
+                        if (event.data === window.YT.PlayerState.PLAYING) {
+                            setIsPlaying(true);
+                        }
+                    }
+                }
+            });
         }
-      };
+        // Cleanup function to destroy the player
+        return () => {
+            if (playerRef.current && typeof playerRef.current.destroy === 'function') {
+                playerRef.current.destroy();
+                playerRef.current = null;
+            }
+        };
     }, [isApiReady, videoId]);
-    
+
     const handlePlayClick = () => {
         if (playerRef.current && typeof playerRef.current.playVideo === 'function') {
             playerRef.current.playVideo();
         }
     }
-
 
     useEffect(() => {
         let timer: NodeJS.Timeout;
@@ -185,8 +170,9 @@ export default function SurveyPage() {
                 src="https://www.youtube.com/iframe_api"
                 strategy="lazyOnload"
                 onReady={() => {
-                  if (window.YT) {
-                    setIsApiReady(true);
+                  // The onYouTubeIframeAPIReady global function will handle setting the state
+                  if (window.YT && window.YT.loaded) {
+                      setIsApiReady(true);
                   }
                 }}
             />
@@ -201,7 +187,6 @@ export default function SurveyPage() {
                 </CardHeader>
                 <CardContent className="relative">
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
-                        {/* This div is the mount point for the YouTube player */}
                         <div id="youtube-player" ref={playerDivRef} className="w-full h-full rounded-lg" />
                         
                         {!isPlaying && (
@@ -276,4 +261,3 @@ export default function SurveyPage() {
         </div>
     );
 }
-
