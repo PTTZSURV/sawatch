@@ -1,9 +1,10 @@
 
 import type {Metadata} from 'next';
 import './globals.css';
-import { Toaster, ToastProvider } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { UserProvider } from '@/contexts/UserContext';
+import { ToastProvider } from '@/hooks/use-toast.tsx';
 
 
 export const metadata: Metadata = {
