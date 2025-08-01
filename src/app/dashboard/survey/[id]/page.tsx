@@ -44,12 +44,13 @@ export default function SurveyPage() {
                 const data = await res.json();
                 const surveys: Survey[] = data.surveys;
                 const foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
+
                 if (foundSurvey) {
-                    setSurvey(foundSurvey);
-                    if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
+                     if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
                         setClaimed(true);
-                        hasClaimedRef.current = true;
+                        hasClaimedRef.current = true; // Mark as claimed if already watched
                     }
+                    setSurvey(foundSurvey);
                 } else {
                     setError("Survey not found.");
                 }
@@ -66,6 +67,7 @@ export default function SurveyPage() {
         }
     }, [id, watchedSurveyIds]);
 
+
     const stopTimer = useCallback(() => {
         if (timerRef.current) {
             clearInterval(timerRef.current);
@@ -75,63 +77,66 @@ export default function SurveyPage() {
 
     const handleClaim = useCallback(() => {
         if (hasClaimedRef.current || !survey) return;
-        hasClaimedRef.current = true;
+
+        hasClaimedRef.current = true; // Prevents multiple claims
         setClaimed(true);
-        
+        stopTimer();
+
         addBalance(survey.surveyAmount);
         addWatchedSurvey(survey.surveyId);
         toast({
             title: "Earnings Claimed!",
             description: `You've earned Kshs ${survey.surveyAmount}.`,
         });
-    }, [survey, addBalance, addWatchedSurvey, toast]);
-
-    // This effect runs when the timer reaches 0 to claim the reward
-    useEffect(() => {
-        if (timeLeft === 0) {
-            stopTimer();
-            if (!hasClaimedRef.current) {
-                handleClaim();
-            }
-        }
-    }, [timeLeft, stopTimer, handleClaim]);
+    }, [survey, addBalance, addWatchedSurvey, toast, stopTimer]);
 
 
     const startTimer = useCallback(() => {
         if (timerRef.current || hasClaimedRef.current) return;
         timerRef.current = setInterval(() => {
             setTimeLeft(prevTime => {
-                if (prevTime <= 1) {
+                 if (prevTime <= 1) {
                     return 0;
                 }
                 return prevTime - 1;
             });
         }, 1000);
     }, []);
+    
+    // Effect to claim reward when timer ends
+    useEffect(() => {
+        if (timeLeft === 0 && !hasClaimedRef.current) {
+            handleClaim();
+        }
+    }, [timeLeft, handleClaim]);
+
 
     const onPlayerStateChange = useCallback((event: any) => {
         const playerState = event.data;
         if (playerState === (window as any).YT.PlayerState.PLAYING) {
             startTimer();
         } else if (playerState === (window as any).YT.PlayerState.ENDED) {
-            stopTimer();
             if (!hasClaimedRef.current) {
                  handleClaim();
             }
             router.push('/dashboard');
         }
-    }, [startTimer, stopTimer, handleClaim, router]);
+    }, [startTimer, handleClaim, router]);
 
 
+    // Effect to setup YouTube player
     useEffect(() => {
-        if (!survey || isLoading) return;
+        if (!survey || isLoading || playerRef.current) return;
 
         const videoId = getYouTubeID(survey.surveyVideoUrl);
-        if (!videoId) return;
+        if (!videoId) {
+            setError("Invalid YouTube video URL.");
+            return;
+        };
 
         const setupPlayer = () => {
              // Ensure we don't create player more than once
-            if (playerRef.current) return;
+            if (playerRef.current || !document.getElementById('youtube-player')) return;
 
             playerRef.current = new (window as any).YT.Player('youtube-player', {
                 height: '100%',
@@ -145,7 +150,7 @@ export default function SurveyPage() {
                 },
                 events: {
                     'onReady': (event: any) => {
-                        event.target.pauseVideo();
+                         event.target.pauseVideo();
                     },
                     'onStateChange': onPlayerStateChange
                 }
@@ -156,10 +161,10 @@ export default function SurveyPage() {
             const tag = document.createElement('script');
             tag.id = 'youtube-iframe-api';
             tag.src = "https://www.youtube.com/iframe_api";
+            (window as any).onYouTubeIframeAPIReady = setupPlayer;
             
             const firstScriptTag = document.getElementsByTagName('script')[0];
             if (firstScriptTag?.parentNode && !document.getElementById(tag.id)) {
-                (window as any).onYouTubeIframeAPIReady = setupPlayer;
                 firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
             }
         } else {
@@ -168,6 +173,11 @@ export default function SurveyPage() {
         
         return () => {
             stopTimer();
+            if (playerRef.current) {
+                // In a real SPA you might destroy the player: playerRef.current.destroy()
+                // but for this flow, we can just nullify the ref.
+                // playerRef.current = null;
+            }
         };
 
     }, [survey, isLoading, onPlayerStateChange, stopTimer]);
@@ -221,19 +231,14 @@ export default function SurveyPage() {
                 </CardHeader>
                 <CardContent className="relative">
                     <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
-                       {videoId ? (
-                            <div id="youtube-player" className="absolute top-0 left-0 w-full h-full"></div>
-                        ) : (
+                       {!videoId ? (
                              <div className="text-center text-white p-4">
                                 <AlertCircle className="h-10 w-10 mx-auto mb-2 text-destructive" />
                                 <p className="font-semibold">Invalid Video URL</p>
                                 <p className="text-sm">Could not find a valid YouTube video.</p>
                             </div>
-                        )}
-                         {isLoading && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-background/80">
-                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                            </div>
+                        ) : (
+                            <div id="youtube-player" className="absolute top-0 left-0 w-full h-full"></div>
                         )}
                     </div>
                     
@@ -246,10 +251,10 @@ export default function SurveyPage() {
                                 </p>
                             </>
                         ) : (
-                            <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
+                             <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
                                 <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                                 <AlertDescription className="text-green-800 dark:text-green-300">
-                                    Reward claimed! You've earned <span className="font-bold">Kshs {survey.surveyAmount}</span>. The video will continue playing.
+                                    Reward claimed! You've earned <span className="font-bold">Kshs {survey.surveyAmount}</span>.
                                 </AlertDescription>
                             </Alert>
                         )}
