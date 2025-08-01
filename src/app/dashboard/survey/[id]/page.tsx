@@ -72,20 +72,30 @@ export default function SurveyPage() {
     
     const handleClaim = useCallback(() => {
         if (survey && !claimed) {
+            setClaimed(true);
+        }
+    }, [survey, claimed]);
+    
+    useEffect(() => {
+        if(claimed && survey) {
             addBalance(survey.surveyAmount);
             addWatchedSurvey(survey.surveyId);
             toast({
                 title: "Earnings Claimed!",
                 description: `You've earned Kshs ${survey.surveyAmount}.`,
             });
-            setClaimed(true);
+            
             if (timerRef.current) clearInterval(timerRef.current);
             if (playerRef.current && typeof playerRef.current.destroy === 'function') {
-                playerRef.current.destroy();
+                try {
+                    playerRef.current.destroy();
+                } catch (e) {
+                    console.error("Error destroying youtube player", e);
+                }
             }
             setTimeout(() => router.push('/dashboard'), 2500);
         }
-    }, [survey, claimed, addBalance, addWatchedSurvey, router, toast]);
+    }, [claimed, survey, addBalance, addWatchedSurvey, toast, router]);
 
     const startTimer = useCallback(() => {
         if (timerRef.current) clearInterval(timerRef.current);
@@ -140,26 +150,36 @@ export default function SurveyPage() {
     }, [survey, claimed, onPlayerStateChange]);
 
     useEffect(() => {
-        if (survey && (window as any).YT && (window as any).YT.Player) {
+        if (survey && typeof window !== 'undefined' && (window as any).YT) {
             createPlayer();
         }
     }, [survey, createPlayer]);
 
     useEffect(() => {
-        (window as any).onYouTubeIframeAPIReady = () => {
-            if(survey) {
-                createPlayer();
+        if (!(window as any).YT) {
+            const tag = document.createElement('script');
+            tag.src = "https://www.youtube.com/iframe_api";
+            window.onYouTubeIframeAPIReady = () => {
+                if (survey) {
+                    createPlayer();
+                }
             }
-        };
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode!.insertBefore(tag, firstScriptTag);
+        }
 
         // Cleanup on component unmount
         return () => {
             stopTimer();
             if (playerRef.current && typeof playerRef.current.destroy === 'function') {
-                playerRef.current.destroy();
-                playerRef.current = null;
+                try {
+                   playerRef.current.destroy();
+                   playerRef.current = null;
+                } catch(e) {
+                    console.error("Error destroying youtube player on unmount", e);
+                }
             }
-            if ((window as any).onYouTubeIframeAPIReady) {
+             if ((window as any).onYouTubeIframeAPIReady) {
                 (window as any).onYouTubeIframeAPIReady = null;
             }
         };
@@ -202,10 +222,6 @@ export default function SurveyPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
-             <Script
-                src="https://www.youtube.com/iframe_api"
-                strategy="lazyOnload"
-            />
             <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4" disabled={claimed}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
@@ -226,7 +242,7 @@ export default function SurveyPage() {
                                 <p className="text-sm">Could not find a valid YouTube video.</p>
                             </div>
                         )}
-                         {isLoading && (
+                         {isLoading && !claimed && (
                             <div className="absolute inset-0 flex items-center justify-center bg-background/80">
                                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                             </div>
