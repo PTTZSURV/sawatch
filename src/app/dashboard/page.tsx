@@ -244,7 +244,7 @@ export default function DashboardPage() {
             </div>
             
             <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-headline font-bold">Surveys For You Today</h2>
+                <h2 className="text-2xl font-headline font-bold">videos for you today</h2>
             </div>
 
             {/* Surveys Section */}
