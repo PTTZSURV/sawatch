@@ -1,5 +1,6 @@
 
 'use client';
+
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -10,8 +11,10 @@ import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
 import { ArrowLeft, Loader2, Star, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import Script from 'next/script';
 
 function getYouTubeID(url: string): string | null {
+    if (!url) return null;
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
     return (match && match[2].length === 11) ? match[2] : null;
@@ -28,7 +31,9 @@ export default function SurveyPage() {
     const [claimed, setClaimed] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [isApiReady, setIsApiReady] = useState(false);
 
+    const playerRef = useRef<any>(null); // To hold the YouTube player instance
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
@@ -53,7 +58,6 @@ export default function SurveyPage() {
                 } else {
                     setError("Survey not found.");
                 }
-
             } catch (err) {
                 console.error("Failed to fetch survey:", err);
                 setError("Failed to load survey details.");
@@ -66,7 +70,7 @@ export default function SurveyPage() {
             getSurvey();
         }
     }, [id]);
-
+    
     const handleClaim = useCallback(() => {
         if (survey && !claimed) {
             addBalance(survey.surveyAmount);
@@ -79,31 +83,74 @@ export default function SurveyPage() {
             if (timerRef.current) {
                 clearInterval(timerRef.current);
             }
+            if (playerRef.current) {
+                playerRef.current.destroy();
+            }
             setTimeout(() => router.push('/dashboard'), 2500);
         }
     }, [survey, claimed, addBalance, addWatchedSurvey, router, toast]);
 
-    useEffect(() => {
-        // Start timer once survey is loaded
-        if (survey && !claimed) {
-            timerRef.current = setInterval(() => {
-                setTimeLeft(prevTime => {
-                    if (prevTime <= 1) {
-                        clearInterval(timerRef.current!);
-                        handleClaim();
-                        return 0;
-                    }
-                    return prevTime - 1;
-                });
-            }, 1000);
-        }
+    const startTimer = useCallback(() => {
+        if (timerRef.current) clearInterval(timerRef.current);
+        timerRef.current = setInterval(() => {
+            setTimeLeft(prevTime => {
+                if (prevTime <= 1) {
+                    clearInterval(timerRef.current!);
+                    handleClaim();
+                    return 0;
+                }
+                return prevTime - 1;
+            });
+        }, 1000);
+    }, [handleClaim]);
 
+    const stopTimer = () => {
+        if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+        }
+        setTimeLeft(15);
+    };
+
+    const onPlayerStateChange = (event: any) => {
+        // YT.PlayerState.PLAYING === 1
+        if (event.data === 1) { 
+            startTimer();
+        } else {
+            // e.g. PAUSED, ENDED
+            stopTimer();
+        }
+    };
+    
+    useEffect(() => {
+        const videoId = survey ? getYouTubeID(survey.surveyVideoUrl) : null;
+        if (isApiReady && videoId && !playerRef.current && !claimed) {
+            playerRef.current = new (window as any).YT.Player('youtube-player', {
+                height: '100%',
+                width: '100%',
+                videoId: videoId,
+                playerVars: {
+                    autoplay: 1,
+                    controls: 0,
+                    modestbranding: 1,
+                    rel: 0,
+                },
+                events: {
+                    'onReady': (event: any) => event.target.playVideo(),
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+        
+        // Cleanup on component unmount
         return () => {
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
+            stopTimer();
+             if (playerRef.current && typeof playerRef.current.destroy === 'function') {
+                playerRef.current.destroy();
+                playerRef.current = null;
             }
         };
-    }, [survey, claimed, handleClaim]);
+    }, [survey, isApiReady, claimed, onPlayerStateChange]);
 
 
     const handleSkip = () => {
@@ -139,11 +186,18 @@ export default function SurveyPage() {
     }
     
     const videoId = getYouTubeID(survey.surveyVideoUrl);
-    const videoSrc = videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1&controls=0&modestbranding=1&rel=0` : '';
     const progress = ((15 - timeLeft) / 15) * 100;
 
     return (
         <div className="max-w-4xl mx-auto">
+             <Script
+                src="https://www.youtube.com/iframe_api"
+                onReady={() => {
+                    if ((window as any).YT) {
+                         setIsApiReady(true);
+                    }
+                }}
+            />
             <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4" disabled={claimed}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
@@ -155,20 +209,13 @@ export default function SurveyPage() {
                 </CardHeader>
                 <CardContent className="relative">
                     <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
-                        {videoId ? (
-                            <iframe
-                                src={videoSrc}
-                                title="YouTube video player"
-                                frameBorder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                                className="absolute top-0 left-0 w-full h-full"
-                            ></iframe>
+                       {videoId ? (
+                            <div id="youtube-player" className="absolute top-0 left-0 w-full h-full"></div>
                         ) : (
                              <div className="text-center text-white p-4">
                                 <AlertCircle className="h-10 w-10 mx-auto mb-2 text-destructive" />
                                 <p className="font-semibold">Invalid Video URL</p>
-                                <p className="text-sm">This is not a valid YouTube video link.</p>
+                                <p className="text-sm">Could not find a valid YouTube video.</p>
                             </div>
                         )}
                     </div>
