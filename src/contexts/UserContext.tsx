@@ -285,7 +285,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 const updatedUser = {
                     ...currentUser,
                     balance: currentUser.balance + referralAmount,
-                    todaysEarnings: (currentUser.todaysEarnings || 0) + referralAmount,
                     referralEarnings: 0,
                 };
                 saveUser(updatedUser);
