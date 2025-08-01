@@ -143,7 +143,6 @@ export default function DashboardPage() {
             toast({
                 title: "Withdrawal Request Successful",
                 description: "Your request is being processed and will be completed within 3 working days. Your plan has been reset. Continue earning!",
-                duration: 5000,
             });
             setIsWithdrawing(false);
             setWithdrawalAmount('');
