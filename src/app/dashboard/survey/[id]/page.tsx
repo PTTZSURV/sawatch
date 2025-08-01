@@ -128,10 +128,10 @@ export default function SurveyPage() {
                             <iframe 
                                 width="100%" 
                                 height="100%" 
-                                src={`${survey.surveyVideoUrl}?autoplay=1`} 
+                                src={`${survey.surveyVideoUrl}?autoplay=1&mute=0`}
                                 title="YouTube video player" 
                                 frameBorder="0" 
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
                                 allowFullScreen
                                 className="rounded-lg"
                             ></iframe>
