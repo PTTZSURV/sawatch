@@ -36,17 +36,14 @@ export default function SurveyPage() {
         const getSurvey = async () => {
             setIsLoading(true);
             try {
-                const storedSurveysData = localStorage.getItem('dailySurveys');
-                if (!storedSurveysData) throw new Error("Daily surveys not found in local storage.");
-                
-                const { surveys } = JSON.parse(storedSurveysData);
-                const foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
+                const res = await fetch('/data/surveys.json');
+                 if (!res.ok) throw new Error('Failed to fetch surveys');
+                const surveysData = await res.json();
+                const foundSurvey = surveysData.surveys.find((s: Survey) => s.surveyId === id);
 
                 if (foundSurvey) {
                      if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
-                        // This survey has already been watched and claimed.
                         hasClaimedRef.current = true;
-                        // Redirect to prevent re-watching, or show a message.
                         toast({ title: "Already Watched", description: "You have already earned a reward for this video.", variant: "default" });
                         router.replace('/dashboard');
                         return;
@@ -71,22 +68,20 @@ export default function SurveyPage() {
     const handleReward = useCallback(() => {
         if (hasClaimedRef.current || !survey) return;
 
-        hasClaimedRef.current = true; // Prevent multiple claims
+        hasClaimedRef.current = true;
         addBalance(survey.surveyAmount);
         addWatchedSurvey(survey.surveyId);
         
         setShowRewardPopup(true);
 
-        // Redirect to dashboard after a delay
         setTimeout(() => {
             router.replace('/dashboard');
-        }, 3000); // 3-second delay to show the pop-up
+        }, 5000); // 5-second delay to show the pop-up
 
     }, [survey, addBalance, addWatchedSurvey, router]);
 
 
     const onPlayerStateChange = useCallback((event: any) => {
-        // When the video ends
         if (event.data === (window as any).YT.PlayerState.ENDED) {
            handleReward();
         }
@@ -110,11 +105,11 @@ export default function SurveyPage() {
                 width: '100%',
                 videoId: videoId,
                 playerVars: {
-                    autoplay: 1, // Autoplay when ready
+                    autoplay: 1,
                     controls: 1,
                     modestbranding: 1,
                     rel: 0,
-                    disablekb: 1, // Disable keyboard controls to prevent skipping
+                    disablekb: 1,
                 },
                 events: {
                     'onReady': (event: any) => {
@@ -195,9 +190,9 @@ export default function SurveyPage() {
                             <div id="youtube-player" className="absolute top-0 left-0 w-full h-full"></div>
                         )}
                          {showRewardPopup && (
-                            <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center text-white z-10 animate-in fade-in-50 zoom-in-90">
+                            <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white z-10 animate-in fade-in-50 zoom-in-90">
                                 <PartyPopper className="h-16 w-16 text-yellow-400 mb-4 animate-bounce" />
-                                <h2 className="text-3xl font-bold font-headline">Congratulations!</h2>
+                                <h2 className="text-3xl font-bold font-headline animate-bounce [animation-delay:0.2s]">Congratulations!</h2>
                                 <p className="text-xl mt-2">You've earned</p>
                                 <p className="text-5xl font-bold text-primary my-2">Kshs {survey.surveyAmount}</p>
                                 <p className="text-sm text-muted-foreground">Redirecting to dashboard...</p>
