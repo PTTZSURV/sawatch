@@ -31,9 +31,8 @@ export default function SurveyPage() {
     const [claimed, setClaimed] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [isApiReady, setIsApiReady] = useState(false);
-
-    const playerRef = useRef<any>(null); // To hold the YouTube player instance
+    
+    const playerRef = useRef<any>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
@@ -80,10 +79,8 @@ export default function SurveyPage() {
                 description: `You've earned Kshs ${survey.surveyAmount}.`,
             });
             setClaimed(true);
-            if (timerRef.current) {
-                clearInterval(timerRef.current);
-            }
-            if (playerRef.current) {
+            if (timerRef.current) clearInterval(timerRef.current);
+            if (playerRef.current && typeof playerRef.current.destroy === 'function') {
                 playerRef.current.destroy();
             }
             setTimeout(() => router.push('/dashboard'), 2500);
@@ -109,53 +106,62 @@ export default function SurveyPage() {
             clearInterval(timerRef.current);
             timerRef.current = null;
         }
-        setTimeLeft(15);
+        // Don't reset timeLeft here, so the progress bar doesn't jump back
     };
-
-    const onPlayerStateChange = (event: any) => {
+    
+    const onPlayerStateChange = useCallback((event: any) => {
         // YT.PlayerState.PLAYING === 1
-        if (event.data === 1) { 
+        if (event.data === 1) {
             startTimer();
         } else {
             // e.g. PAUSED, ENDED
             stopTimer();
         }
-    };
-    
-    useEffect(() => {
+    }, [startTimer]);
+
+    const createPlayer = useCallback(() => {
         const videoId = survey ? getYouTubeID(survey.surveyVideoUrl) : null;
-        if (isApiReady && videoId && !playerRef.current && !claimed) {
-            playerRef.current = new (window as any).YT.Player('youtube-player', {
-                height: '100%',
-                width: '100%',
-                videoId: videoId,
-                playerVars: {
-                    autoplay: 1,
-                    controls: 0,
-                    modestbranding: 1,
-                    rel: 0,
-                },
-                events: {
-                    'onReady': (event: any) => event.target.playVideo(),
-                    'onStateChange': onPlayerStateChange
-                }
-            });
+        if (!videoId || playerRef.current || claimed) return;
+
+        playerRef.current = new (window as any).YT.Player('youtube-player', {
+            height: '100%',
+            width: '100%',
+            videoId: videoId,
+            playerVars: {
+                autoplay: 1,
+                controls: 0,
+                modestbranding: 1,
+                rel: 0,
+            },
+            events: {
+                'onReady': (event: any) => event.target.playVideo(),
+                'onStateChange': onPlayerStateChange
+            }
+        });
+    }, [survey, claimed, onPlayerStateChange]);
+
+    useEffect(() => {
+        if (survey) {
+            if ((window as any).YT && (window as any).YT.Player) {
+                createPlayer();
+            } else {
+                (window as any).onYouTubeIframeAPIReady = createPlayer;
+            }
         }
         
         // Cleanup on component unmount
         return () => {
             stopTimer();
-             if (playerRef.current && typeof playerRef.current.destroy === 'function') {
+            if (playerRef.current && typeof playerRef.current.destroy === 'function') {
                 playerRef.current.destroy();
                 playerRef.current = null;
             }
         };
-    }, [survey, isApiReady, claimed, onPlayerStateChange]);
-
+    }, [survey, createPlayer]);
 
     const handleSkip = () => {
         router.push('/dashboard');
-    }
+    };
     
     if (isLoading) {
          return (
@@ -163,7 +169,7 @@ export default function SurveyPage() {
                 <Loader2 className="animate-spin mr-2"/>
                 <p>Loading survey...</p>
             </div>
-         )
+         );
     }
 
     if (error || !survey) {
@@ -182,7 +188,7 @@ export default function SurveyPage() {
                     </CardContent>
                 </Card>
             </div>
-        )
+        );
     }
     
     const videoId = getYouTubeID(survey.surveyVideoUrl);
@@ -192,9 +198,10 @@ export default function SurveyPage() {
         <div className="max-w-4xl mx-auto">
              <Script
                 src="https://www.youtube.com/iframe_api"
-                onReady={() => {
-                    if ((window as any).YT) {
-                         setIsApiReady(true);
+                strategy="lazyOnload"
+                onLoad={() => {
+                    if (survey && (window as any).onYouTubeIframeAPIReady) {
+                        (window as any).onYouTubeIframeAPIReady();
                     }
                 }}
             />
@@ -216,6 +223,11 @@ export default function SurveyPage() {
                                 <AlertCircle className="h-10 w-10 mx-auto mb-2 text-destructive" />
                                 <p className="font-semibold">Invalid Video URL</p>
                                 <p className="text-sm">Could not find a valid YouTube video.</p>
+                            </div>
+                        )}
+                         {isLoading && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-background/80">
+                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
                             </div>
                         )}
                     </div>
@@ -246,7 +258,6 @@ export default function SurveyPage() {
                             </div>
                         </div>
                     )}
-
 
                     <div className="space-y-4">
                         <Progress value={progress} />
