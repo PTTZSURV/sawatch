@@ -80,23 +80,25 @@ export default function SurveyPage() {
         if (videoReady && videoId) {
             // This function will be called by the YouTube API script
             (window as any).onYouTubeIframeAPIReady = () => {
-                playerRef.current = new (window as any).YT.Player('youtube-player', {
-                    height: '100%',
-                    width: '100%',
-                    videoId: videoId,
-                    playerVars: {
-                        'autoplay': 0, 
-                        'controls': 1,
-                        'rel': 0,
-                    },
-                    events: {
-                        'onStateChange': onPlayerStateChange
-                    }
-                });
+                if (!playerRef.current) {
+                    playerRef.current = new (window as any).YT.Player('youtube-player', {
+                        height: '100%',
+                        width: '100%',
+                        videoId: videoId,
+                        playerVars: {
+                            'autoplay': 0, 
+                            'controls': 1,
+                            'rel': 0,
+                        },
+                        events: {
+                            'onStateChange': onPlayerStateChange
+                        }
+                    });
+                }
             };
 
             // If the script is already loaded, call the function directly
-            if (window.YT && window.YT.Player) {
+            if (window.YT && window.YT.Player && !playerRef.current) {
                 (window as any).onYouTubeIframeAPIReady();
             }
         }
