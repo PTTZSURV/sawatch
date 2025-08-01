@@ -37,10 +37,11 @@ const prompt = ai.definePrompt({
 Your task is to validate an M-PESA payment confirmation message.
 
 A valid message must meet the following criteria:
-1. It must be a legitimate-looking M-PESA confirmation message.
+1. It must be a legitimate M-PESA confirmation message.
 2. The merchant name must be '{{{tillName}}}'.
-3. The amount paid must be exactly Ksh {{{planPrice}}}.
-4. The message content should ideally mention the plan '{{{planName}}}', but verifying the merchant and exact amount is most important.
+3. The amount paid must be exactly Kshs {{{planPrice}}}. The currency must be Kshs.
+
+Do NOT check for the plan name in the message. Only the amount and merchant name matter.
 
 Analyze the following message and determine if it is valid based on these criteria.
 
@@ -50,6 +51,7 @@ M-PESA Message:
 """
 
 If the message is not valid, provide a brief, user-friendly reason. For example, "The merchant name is incorrect.", "The amount paid is incorrect for the selected plan.", or "The message does not seem to be a valid M-PESA confirmation."
+If the message is valid, set isValid to true and the reason to an empty string.
 `,
 });
 
