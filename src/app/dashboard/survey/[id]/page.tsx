@@ -35,36 +35,36 @@ export default function SurveyPage() {
     const playerRef = useRef<any>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-    useEffect(() => {
-        const getSurvey = async () => {
-            setIsLoading(true);
-            try {
-                const storedSurveys = localStorage.getItem('shuffledSurveys');
-                let foundSurvey: Survey | undefined;
-                if (storedSurveys) {
-                    const surveys: Survey[] = JSON.parse(storedSurveys);
-                    foundSurvey = surveys.find((s) => s.surveyId === id);
-                }
-                
-                if (!foundSurvey) {
-                    const res = await fetch('/data/surveys.json');
-                    const data = await res.json();
-                    foundSurvey = data.surveys.find((s: Survey) => s.surveyId === id);
-                }
-
-                if (foundSurvey) {
-                    setSurvey(foundSurvey);
-                } else {
-                    setError("Survey not found.");
-                }
-            } catch (err) {
-                console.error("Failed to fetch survey:", err);
-                setError("Failed to load survey details.");
-            } finally {
-                setIsLoading(false);
+    const getSurvey = async () => {
+        setIsLoading(true);
+        try {
+            const storedSurveys = localStorage.getItem('shuffledSurveys');
+            let foundSurvey: Survey | undefined;
+            if (storedSurveys) {
+                const surveys: Survey[] = JSON.parse(storedSurveys);
+                foundSurvey = surveys.find((s) => s.surveyId === id);
             }
-        };
+            
+            if (!foundSurvey) {
+                const res = await fetch('/data/surveys.json');
+                const data = await res.json();
+                foundSurvey = data.surveys.find((s: Survey) => s.surveyId === id);
+            }
 
+            if (foundSurvey) {
+                setSurvey(foundSurvey);
+            } else {
+                setError("Survey not found.");
+            }
+        } catch (err) {
+            console.error("Failed to fetch survey:", err);
+            setError("Failed to load survey details.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
         if (id) {
             getSurvey();
         }
@@ -106,7 +106,6 @@ export default function SurveyPage() {
             clearInterval(timerRef.current);
             timerRef.current = null;
         }
-        // Don't reset timeLeft here, so the progress bar doesn't jump back
     };
     
     const onPlayerStateChange = useCallback((event: any) => {
@@ -141,20 +140,27 @@ export default function SurveyPage() {
     }, [survey, claimed, onPlayerStateChange]);
 
     useEffect(() => {
-        if (survey) {
-            if ((window as any).YT && (window as any).YT.Player) {
-                createPlayer();
-            } else {
-                (window as any).onYouTubeIframeAPIReady = createPlayer;
-            }
+        if (survey && (window as any).YT && (window as any).YT.Player) {
+            createPlayer();
         }
-        
+    }, [survey, createPlayer]);
+
+    useEffect(() => {
+        (window as any).onYouTubeIframeAPIReady = () => {
+            if(survey) {
+                createPlayer();
+            }
+        };
+
         // Cleanup on component unmount
         return () => {
             stopTimer();
             if (playerRef.current && typeof playerRef.current.destroy === 'function') {
                 playerRef.current.destroy();
                 playerRef.current = null;
+            }
+            if ((window as any).onYouTubeIframeAPIReady) {
+                (window as any).onYouTubeIframeAPIReady = null;
             }
         };
     }, [survey, createPlayer]);
@@ -199,11 +205,6 @@ export default function SurveyPage() {
              <Script
                 src="https://www.youtube.com/iframe_api"
                 strategy="lazyOnload"
-                onLoad={() => {
-                    if (survey && (window as any).onYouTubeIframeAPIReady) {
-                        (window as any).onYouTubeIframeAPIReady();
-                    }
-                }}
             />
             <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4" disabled={claimed}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
