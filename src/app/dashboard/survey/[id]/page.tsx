@@ -8,8 +8,9 @@ import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
-import { ArrowLeft, Loader2, Star } from 'lucide-react';
+import { ArrowLeft, Loader2, Star, AlertCircle } from 'lucide-react';
 import Hls from 'hls.js';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function SurveyPage() {
     const { id } = useParams();
@@ -22,6 +23,7 @@ export default function SurveyPage() {
     const [claimed, setClaimed] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [videoError, setVideoError] = useState<string | null>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
     const hlsRef = useRef<Hls | null>(null);
 
@@ -44,6 +46,7 @@ export default function SurveyPage() {
                 setSurvey(foundSurvey);
             } catch (error) {
                 console.error("Failed to fetch survey:", error);
+                setVideoError("Failed to load survey details.");
             }
         };
 
@@ -84,16 +87,20 @@ export default function SurveyPage() {
                 hls.on(Hls.Events.ERROR, (event, data) => {
                     if (data.fatal) {
                         console.error('HLS fatal error:', data);
-                        setIsLoading(false); // Stop loading on fatal error
+                        setVideoError("This video could not be loaded. This might be due to a network issue or a problem with the video source (CORS).");
+                        setIsLoading(false);
                     }
                 });
             } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
                 video.src = survey.surveyVideoUrl;
-                video.addEventListener('loadedmetadata', () => {
+                video.addEventListener('loadedmetadata', () => setIsLoading(false));
+                video.addEventListener('error', () => {
+                    setVideoError("This video could not be loaded.");
                     setIsLoading(false);
                 });
             } else {
                  setIsLoading(false);
+                 setVideoError("Your browser does not support this video format.");
             }
         };
 
@@ -130,7 +137,7 @@ export default function SurveyPage() {
 
     const progress = (isPlaying && survey) ? ((15 - timeLeft) / 15) * 100 : 0;
     
-    if (!survey) {
+    if (!survey && !videoError) {
         return (
             <div className="flex items-center justify-center h-full">
                 <Loader2 className="animate-spin mr-2"/>
@@ -138,6 +145,26 @@ export default function SurveyPage() {
             </div>
         );
     }
+    
+    if(!survey && videoError) {
+        return (
+             <div className="max-w-4xl mx-auto">
+                 <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Dashboard
+                </Button>
+                <Card>
+                    <CardContent className="p-6">
+                        <Alert variant="destructive">
+                            <AlertCircle className="h-4 w-4" />
+                            <AlertDescription>{videoError}</AlertDescription>
+                        </Alert>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
+
 
     return (
         <div className="max-w-4xl mx-auto">
@@ -147,15 +174,23 @@ export default function SurveyPage() {
             </Button>
             <Card className="overflow-hidden">
                 <CardHeader>
-                    <CardTitle className="font-headline text-2xl">{survey.surveyCategory}</CardTitle>
-                    <CardDescription>Watch the video for 15 seconds to earn Kshs {survey.surveyAmount}</CardDescription>
+                    <CardTitle className="font-headline text-2xl">{survey!.surveyCategory}</CardTitle>
+                    <CardDescription>Watch the video for 15 seconds to earn Kshs {survey!.surveyAmount}</CardDescription>
                 </CardHeader>
                 <CardContent>
                      <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
-                        {isLoading && (
-                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-50 z-10">
-                                <Loader2 className="h-10 w-10 animate-spin text-white" />
-                                <p className="text-white mt-2">Loading Video...</p>
+                        {(isLoading || videoError) && (
+                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-70 z-10">
+                                {isLoading && <Loader2 className="h-10 w-10 animate-spin text-white" />}
+                                {videoError ? (
+                                     <div className="text-center text-white p-4">
+                                        <AlertCircle className="h-10 w-10 mx-auto mb-2 text-destructive" />
+                                        <p className="font-semibold">Video Error</p>
+                                        <p className="text-sm">{videoError}</p>
+                                    </div>
+                                ) : (
+                                   <p className="text-white mt-2">Loading Video...</p>
+                                )}
                             </div>
                         )}
                         <video 
@@ -187,7 +222,7 @@ export default function SurveyPage() {
                             </div>
                             <div className="text-center -mt-48 animate-in fade-in-0 zoom-in-75 delay-300 duration-500">
                                <p className="text-lg text-muted-foreground">You&apos;ve earned</p>
-                               <p className="text-5xl font-bold text-primary">Kshs {survey.surveyAmount}</p>
+                               <p className="text-5xl font-bold text-primary">Kshs {survey!.surveyAmount}</p>
                             </div>
                          </div>
                     )}
@@ -218,4 +253,3 @@ export default function SurveyPage() {
         </div>
     );
 }
-
