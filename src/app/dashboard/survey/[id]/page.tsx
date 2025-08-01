@@ -13,7 +13,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 
 function getYouTubeID(url: string): string | null {
     if (!url) return null;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\v=|&v=)([^#&?]*).*/;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
     return (match && match[2].length === 11) ? match[2] : null;
 }
@@ -36,8 +36,6 @@ export default function SurveyPage() {
         const getSurvey = async () => {
             setIsLoading(true);
             try {
-                // Since we are now using daily shuffled surveys from localStorage on the dashboard,
-                // we should check that first to get the correct survey details (like randomized amount).
                 const storedSurveysData = localStorage.getItem('dailySurveys');
                 let foundSurvey: Survey | undefined;
 
@@ -46,7 +44,6 @@ export default function SurveyPage() {
                     foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
                 }
                 
-                // Fallback to fetching all surveys if not in localStorage (e.g., direct navigation)
                 if (!foundSurvey) {
                     const res = await fetch('/data/surveys.json');
                     if (!res.ok) throw new Error('Failed to fetch surveys');
@@ -96,15 +93,14 @@ export default function SurveyPage() {
 
 
     const onPlayerStateChange = useCallback((event: any) => {
-        // State `0` is "ENDED"
-        if (event.data === 0) { // (window as any).YT.PlayerState.ENDED
+        if (event.data === 0) { // Corresponds to YT.PlayerState.ENDED
            handleReward();
         }
     }, [handleReward]);
 
 
     useEffect(() => {
-        if (!survey || isLoading) return;
+        if (!survey || isLoading || playerRef.current) return;
 
         const videoId = getYouTubeID(survey.surveyVideoUrl);
         if (!videoId) {
@@ -112,9 +108,16 @@ export default function SurveyPage() {
             return;
         };
 
-        const setupPlayer = () => {
-             if (!document.getElementById('youtube-player') || playerRef.current) return;
-            
+        // Load the IFrame Player API code asynchronously.
+        if (!(window as any).YT) {
+            const tag = document.createElement('script');
+            tag.src = "https://www.youtube.com/iframe_api";
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode!.insertBefore(tag, firstScriptTag);
+        }
+
+        (window as any).onYouTubeIframeAPIReady = () => {
+             if (!document.getElementById('youtube-player')) return;
             playerRef.current = new (window as any).YT.Player('youtube-player', {
                 height: '100%',
                 width: '100%',
@@ -127,26 +130,14 @@ export default function SurveyPage() {
                     disablekb: 1,
                 },
                 events: {
-                    'onReady': (event: any) => {
-                         event.target.playVideo();
-                    },
+                    'onReady': (event: any) => event.target.playVideo(),
                     'onStateChange': onPlayerStateChange
                 }
             });
         };
-
-        if (!(window as any).YT || !(window as any).YT.Player) {
-            const tag = document.createElement('script');
-            tag.id = 'youtube-iframe-api';
-            tag.src = "https://www.youtube.com/iframe_api";
-            (window as any).onYouTubeIframeAPIReady = setupPlayer;
-            
-            const firstScriptTag = document.getElementsByTagName('script')[0];
-            if (firstScriptTag?.parentNode && !document.getElementById(tag.id)) {
-                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-            }
-        } else {
-            setupPlayer();
+        
+        if ((window as any).YT && (window as any).YT.Player) {
+             (window as any).onYouTubeIframeAPIReady();
         }
         
     }, [survey, isLoading, onPlayerStateChange]);
