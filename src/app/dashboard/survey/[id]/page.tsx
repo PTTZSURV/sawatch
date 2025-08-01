@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast.tsx';
 import { Survey } from '@/lib/types';
 import { ArrowLeft, Loader2, Star, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -97,7 +97,7 @@ export default function SurveyPage() {
         timerRef.current = setInterval(() => {
             setTimeLeft(prevTime => {
                 if (prevTime <= 1) {
-                    clearInterval(timerRef.current!);
+                    if (timerRef.current) clearInterval(timerRef.current!);
                     handleClaim();
                     return 0;
                 }
@@ -125,7 +125,6 @@ export default function SurveyPage() {
 
     const createPlayer = useCallback(() => {
         const videoId = survey ? getYouTubeID(survey.surveyVideoUrl) : null;
-        // Ensure player is not re-created
         if (!videoId || playerRef.current) return;
 
         playerRef.current = new (window as any).YT.Player('youtube-player', {
@@ -139,21 +138,22 @@ export default function SurveyPage() {
                 rel: 0,
             },
             events: {
-                // onReady is not reliable for autoplay, using onStateChange
                 'onStateChange': onPlayerStateChange
             }
         });
     }, [survey, onPlayerStateChange]);
 
     useEffect(() => {
-        if (!survey) return; // Wait for survey data
+        if (!survey) return;
 
-        // Function to be called by YouTube API script
-        (window as any).onYouTubeIframeAPIReady = () => {
-             // Check if player is already created to prevent race conditions
+        const setupPlayer = () => {
             if (!playerRef.current) {
-                 createPlayer();
+                createPlayer();
             }
+        };
+
+        (window as any).onYouTubeIframeAPIReady = () => {
+             setupPlayer();
         };
 
         if (!(window as any).YT || !(window as any).YT.Player) {
@@ -161,13 +161,9 @@ export default function SurveyPage() {
             tag.src = "https://www.youtube.com/iframe_api";
             document.head.appendChild(tag);
         } else {
-            // If API is already loaded
-            if (!playerRef.current) {
-                 createPlayer();
-            }
+            setupPlayer();
         }
 
-        // Cleanup on component unmount
         return () => {
             stopTimer();
             if (playerRef.current && typeof playerRef.current.destroy === 'function') {
@@ -176,9 +172,8 @@ export default function SurveyPage() {
                 } catch(e) {
                     console.error("Error destroying youtube player on unmount", e);
                 }
+                playerRef.current = null;
             }
-            playerRef.current = null;
-             // Clean up the global callback
             if ((window as any).onYouTubeIframeAPIReady) {
                 (window as any).onYouTubeIframeAPIReady = null;
             }
