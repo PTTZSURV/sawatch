@@ -29,6 +29,7 @@ export default function SurveyPage() {
 
     useEffect(() => {
         const getSurvey = async () => {
+            setIsLoading(true);
             const storedSurveys = localStorage.getItem('shuffledSurveys');
             if (storedSurveys) {
                 const surveys: Survey[] = JSON.parse(storedSurveys);
@@ -110,10 +111,11 @@ export default function SurveyPage() {
         if (survey.surveyVideoUrl.includes('.m3u8')) {
            setupHls();
         } else {
+            // For non-HLS videos like mp4 or YouTube (which won't work directly)
             video.src = survey.surveyVideoUrl;
             video.addEventListener('loadedmetadata', () => setIsLoading(false));
             video.addEventListener('error', () => {
-                setVideoError("This video could not be loaded.");
+                setVideoError("This video could not be loaded. It may not be in a supported format or requires a specific player.");
                 setIsLoading(false);
             });
         }
@@ -149,9 +151,18 @@ export default function SurveyPage() {
 
     const progress = (isPlaying && survey) ? ((15 - timeLeft) / 15) * 100 : 0;
     
+    if (!survey && isLoading) {
+         return (
+             <div className="flex h-screen items-center justify-center">
+                <Loader2 className="animate-spin mr-2"/>
+                <p>Loading survey...</p>
+            </div>
+         )
+    }
+
     if (!survey && !isLoading) {
         return (
-             <div className="max-w-4xl mx-auto">
+             <div className="max-w-4xl mx-auto p-4">
                  <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Dashboard
@@ -266,5 +277,3 @@ export default function SurveyPage() {
         </div>
     );
 }
-
-    

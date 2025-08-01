@@ -1,60 +1,61 @@
+
 {
     "surveys": [
         {
             "surveyId": "1",
-            "surveyCategory": "Product Review",
+            "surveyCategory": "Big Buck Bunny",
             "surveyPaid": false,
             "surveyAmount": 35,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=JqWuR62qeMQ"
+            "surveyVideoUrl": "https://stream.mux.com/A3VXy02VoUinw01pwyomEO3bHnG4P32xzV7u1j1FSx400.m3u8"
         },
         {
             "surveyId": "2",
-            "surveyCategory": "Market Research",
+            "surveyCategory": "Elephants Dream",
             "surveyPaid": true,
             "surveyAmount": 50,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5CEb60Rfp14"
+            "surveyVideoUrl": "https://stream.mux.com/2Jd2nBAnYy019Y00018n1k2x004oH4p01d00VzS2drHiZ02S02q78tL02E9i84Qf2g2b/low.m3u8"
         },
         {
             "surveyId": "3",
-            "surveyCategory": "Brand Awareness",
+            "surveyCategory": "Sintel",
             "surveyPaid": true,
             "surveyAmount": 45,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Iu8khX63a14"
+            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
         },
         {
             "surveyId": "4",
-            "surveyCategory": "Entertainment",
+            "surveyCategory": "Tears of Steel",
             "surveyPaid": true,
             "surveyAmount": 40,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=4nfq18MG7Mo"
+            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/MI201109210084_1/m3u8s/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.m3u8"
         },
         {
             "surveyId": "5",
-            "surveyCategory": "Technology",
+            "surveyCategory": "Red Bull",
             "surveyPaid": true,
             "surveyAmount": 55,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=VwPT8voOpys"
+            "surveyVideoUrl": "https://bitmovin-a.akamaihd.net/content/playhouse-vr/m3u8s/105560.m3u8"
         },
         {
             "surveyId": "6",
-            "surveyCategory": "Lifestyle",
+            "surveyCategory": "Art of Motion",
             "surveyPaid": true,
             "surveyAmount": 30,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=0Lx22iRESzA"
+            "surveyVideoUrl": "https://bitmovin-a.akamaihd.net/content/art-of-motion_drm/m3u8s/11331.m3u8"
         },
          {
             "surveyId": "7",
             "surveyCategory": "Product Review",
             "surveyPaid": true,
             "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=HAqDYrOFpdk"
+            "surveyVideoUrl": "https://stream.mux.com/A3VXy02VoUinw01pwyomEO3bHnG4P32xzV7u1j1FSx400.m3u8"
         },
         {
             "surveyId": "8",
             "surveyCategory": "Market Research",
             "surveyPaid": true,
             "surveyAmount": 48,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=_qq0vWOigc8"
+            "surveyVideoUrl": "https://stream.mux.com/A3VXy02VoUinw01pwyomEO3bHnG4P32xzV7u1j1FSx400.m3u8"
         }
     ]
 }
