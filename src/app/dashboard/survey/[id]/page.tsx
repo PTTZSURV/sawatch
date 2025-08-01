@@ -90,7 +90,9 @@ export default function SurveyPage() {
     useEffect(() => {
         if (timeLeft === 0) {
             stopTimer();
-            handleClaim();
+            if (!hasClaimedRef.current) {
+                handleClaim();
+            }
         }
     }, [timeLeft, stopTimer, handleClaim]);
 
@@ -111,8 +113,6 @@ export default function SurveyPage() {
         const playerState = event.data;
         if (playerState === (window as any).YT.PlayerState.PLAYING) {
             startTimer();
-        } else if (playerState === (window as any).YT.PlayerState.PAUSED) {
-            // We don't stop the timer on pause anymore
         } else if (playerState === (window as any).YT.PlayerState.ENDED) {
             stopTimer();
             if (!hasClaimedRef.current) {
