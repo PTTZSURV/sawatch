@@ -1,6 +1,6 @@
 
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
 import { ArrowLeft, PlayCircle, Star } from 'lucide-react';
 import Image from 'next/image';
-import { cn } from '@/lib/utils';
+import Script from 'next/script';
 
 export default function SurveyPage() {
     const { id } = useParams();
@@ -21,7 +21,33 @@ export default function SurveyPage() {
     const [survey, setSurvey] = useState<Survey | null>(null);
     const [timeLeft, setTimeLeft] = useState(15);
     const [earned, setEarned] = useState(false);
+    const [videoReady, setVideoReady] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
+    const playerRef = useRef<any>(null);
+
+    const getYouTubeVideoId = (url: string | undefined): string | null => {
+        if (!url) return null;
+        try {
+            const urlObj = new URL(url);
+            if (urlObj.hostname === 'youtu.be') {
+                return urlObj.pathname.slice(1);
+            }
+            if (urlObj.hostname.includes('youtube.com')) {
+                 const searchParams = urlObj.searchParams;
+                 if (urlObj.pathname.startsWith('/embed/')) {
+                    return urlObj.pathname.split('/')[2];
+                 }
+                 return searchParams.get('v');
+            }
+        } catch (e) {
+            console.error('Invalid URL for YouTube video');
+        }
+        return null;
+    };
+    
+    const videoId = getYouTubeVideoId(survey?.surveyVideoUrl);
+    const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://placehold.co/1280x720.png';
+
 
     useEffect(() => {
         const getSurvey = async () => {
@@ -51,6 +77,58 @@ export default function SurveyPage() {
     }, [id]);
 
     useEffect(() => {
+        if (videoReady && videoId) {
+            // @ts-ignore
+            if (window.YT && window.YT.Player) {
+                playerRef.current = new (window as any).YT.Player('youtube-player', {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    playerVars: {
+                        'autoplay': 0, // Should be 0, we control play via API
+                        'controls': 1,
+                        'rel': 0,
+                    },
+                    events: {
+                        'onStateChange': onPlayerStateChange
+                    }
+                });
+            } else {
+                 // @ts-ignore
+                window.onYouTubeIframeAPIReady = () => {
+                    playerRef.current = new (window as any).YT.Player('youtube-player', {
+                       height: '100%',
+                        width: '100%',
+                        videoId: videoId,
+                        playerVars: {
+                            'autoplay': 0,
+                            'controls': 1,
+                            'rel': 0,
+                        },
+                        events: {
+                            'onStateChange': onPlayerStateChange
+                        }
+                    });
+                };
+            }
+        }
+    }, [videoReady, videoId]);
+
+    const onPlayerStateChange = (event: any) => {
+        // YT.PlayerState.PLAYING is 1
+        if (event.data === 1 && !isPlaying) {
+             setIsPlaying(true);
+        }
+    };
+    
+    const handlePlayClick = () => {
+        if (playerRef.current && playerRef.current.playVideo) {
+            playerRef.current.playVideo();
+        }
+    }
+
+
+    useEffect(() => {
         let timer: NodeJS.Timeout;
         if (isPlaying && timeLeft > 0) {
             timer = setTimeout(() => {
@@ -77,37 +155,8 @@ export default function SurveyPage() {
         router.push('/dashboard');
     }
 
-    const handlePlay = () => {
-        setIsPlaying(true);
-    }
-    
     const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
-
-    const getYouTubeVideoId = (url: string | undefined): string | null => {
-        if (!url) return null;
-        try {
-            const urlObj = new URL(url);
-            if (urlObj.hostname === 'youtu.be') {
-                return urlObj.pathname.slice(1);
-            }
-            if (urlObj.hostname.includes('youtube.com')) {
-                 const searchParams = urlObj.searchParams;
-                 if (urlObj.pathname.startsWith('/embed/')) {
-                    return urlObj.pathname.split('/')[2];
-                 }
-                 return searchParams.get('v');
-            }
-        } catch (e) {
-            console.error('Invalid URL for YouTube video');
-        }
-        return null;
-    };
-
-    const videoId = getYouTubeVideoId(survey?.surveyVideoUrl);
-    const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : 'https://placehold.co/1280x720.png';
-    const embedUrl = videoId ? `https://www.youtube.com/embed/${videoId}?autoplay=1` : '';
-
-
+    
     if (!survey) return (
         <div className="flex items-center justify-center h-full">
             <p>Loading survey...</p>
@@ -116,6 +165,11 @@ export default function SurveyPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
+            <Script
+                src="https://www.youtube.com/iframe_api"
+                strategy="lazyOnload"
+                onLoad={() => setVideoReady(true)}
+            />
             <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Dashboard
@@ -127,30 +181,24 @@ export default function SurveyPage() {
                 </CardHeader>
                 <CardContent className="relative">
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
-                        {!isPlaying ? (
-                            <div className="w-full h-full cursor-pointer relative" onClick={handlePlay}>
-                                <Image 
+                        {/* The div for the YouTube player */}
+                        <div id="youtube-player" className="w-full h-full rounded-lg" />
+                        
+                        {/* Overlay with custom play button */}
+                        {!isPlaying && (
+                            <div 
+                                className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg cursor-pointer"
+                                onClick={handlePlayClick}
+                            >
+                               <Image 
                                     src={thumbnailUrl} 
                                     alt="Video thumbnail"
                                     fill
                                     style={{objectFit: "cover"}}
-                                    className="rounded-lg"
+                                    className="rounded-lg -z-10"
                                 />
-                                <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg">
-                                    <PlayCircle className="h-20 w-20 text-white/80" />
-                                </div>
+                                <PlayCircle className="h-20 w-20 text-white/80" />
                             </div>
-                        ) : (
-                            <iframe 
-                                width="100%" 
-                                height="100%" 
-                                src={embedUrl}
-                                title="YouTube video player" 
-                                frameBorder="0" 
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                                allowFullScreen
-                                className="rounded-lg"
-                            ></iframe>
                         )}
                     </div>
                     
