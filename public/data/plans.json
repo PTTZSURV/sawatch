@@ -4,33 +4,33 @@
             "planName": "Free Account",
             "dailySurvey": 1,
             "minimumWithdrawal": 4500,
-            "earningPerSurvey": "150 - 300",
+            "earningPerSurvey": "30 - 100",
             "price": "0"
         },
         {
             "planName": "Business Basic",
             "dailySurvey": 4,
             "minimumWithdrawal": 3500,
-            "earningPerSurvey": "150 - 300",
+            "earningPerSurvey": "50 - 300",
             "price": "300"
         },
         {
             "planName": "Business Premium",
             "dailySurvey": 6,
             "minimumWithdrawal": 2500,
-            "earningPerSurvey": "150 - 300",
+            "earningPerSurvey": "50 - 300",
             "price": "600"
         },
         {
             "planName": "Business Expert",
             "dailySurvey": 10,
             "minimumWithdrawal": 1500,
-            "earningPerSurvey": "150 - 300",
+            "earningPerSurvey": "50 - 300",
             "price": "1000"
         }
     ],
     "mpesaPaymentDetails": {
-        "tillName": "PESAWATCH TECHNOLOGIES",
-        "tillNumber": "1234567"
+        "tillName": "TIPSCENTRALEA",
+        "tillNumber": "937226"
     }
 }

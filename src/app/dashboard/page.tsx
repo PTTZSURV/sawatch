@@ -18,7 +18,7 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { useEffect, useState, useMemo } from 'react';
-import { Survey } from '@/lib/types';
+import { Survey, Plan } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -48,6 +48,7 @@ export default function DashboardPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
+    const [plans, setPlans] = useState<Plan[]>([]);
     const [isLoadingSurveys, setIsLoadingSurveys] = useState(true);
     const [withdrawalAmount, setWithdrawalAmount] = useState('');
     const [withdrawalError, setWithdrawalError] = useState('');
@@ -57,9 +58,21 @@ export default function DashboardPage() {
     const [currentNotification, setCurrentNotification] = useState<Notification | null>(null);
 
     useEffect(() => {
-        const fetchAndSetSurveys = async () => {
+        const fetchSurveysAndPlans = async () => {
             setIsLoadingSurveys(true);
             try {
+                const [surveysRes, plansRes] = await Promise.all([
+                    fetch('/data/surveys.json'),
+                    fetch('/data/plans.json')
+                ]);
+                if (!surveysRes.ok) throw new Error('Failed to fetch surveys');
+                if (!plansRes.ok) throw new Error('Failed to fetch plans');
+
+                const surveysData = await surveysRes.json();
+                const plansData = await plansRes.json();
+                
+                setPlans(plansData.surveyPlans);
+
                 const today = new Date().toISOString().split('T')[0];
                 const storedSurveysData = localStorage.getItem('dailySurveys');
                 let dailySurveys: Survey[] = [];
@@ -72,14 +85,7 @@ export default function DashboardPage() {
                 }
 
                 if (dailySurveys.length === 0) {
-                    const res = await fetch('/data/surveys.json');
-                    if (!res.ok) {
-                        throw new Error('Failed to fetch surveys');
-                    }
-                    const data = await res.json();
-                    
-                    const shuffled = data.surveys.sort(() => 0.5 - Math.random());
-                    
+                    const shuffled = surveysData.surveys.sort(() => 0.5 - Math.random());
                     dailySurveys = shuffled;
                     localStorage.setItem('dailySurveys', JSON.stringify({ date: today, surveys: dailySurveys }));
                 }
@@ -94,7 +100,7 @@ export default function DashboardPage() {
             }
         };
 
-        fetchAndSetSurveys();
+        fetchSurveysAndPlans();
 
         const fetchNotifications = async () => {
             try {
@@ -121,21 +127,14 @@ export default function DashboardPage() {
         }
     }, [notifications]);
 
-    const getPlanLimits = (currentPlan: string | undefined) => {
-        switch (currentPlan) {
-            case 'Free Account':
-                return { surveyLimit: 1, minWithdrawal: 4500 };
-            case 'Business Basic':
-                return { surveyLimit: 4, minWithdrawal: 3500 };
-            case 'Business Premium':
-                return { surveyLimit: 6, minWithdrawal: 2500 };
-            case 'Business Expert':
-                return { surveyLimit: 10, minWithdrawal: 1500 };
-            default:
-                return { surveyLimit: 1, minWithdrawal: 4500 };
-        }
-    };
-    const { surveyLimit, minWithdrawal } = getPlanLimits(plan);
+    const { surveyLimit, minWithdrawal } = useMemo(() => {
+        const currentPlan = plans.find(p => p.planName === plan);
+        return {
+            surveyLimit: currentPlan?.dailySurvey || 1,
+            minWithdrawal: currentPlan?.minimumWithdrawal || 4500,
+        };
+    }, [plan, plans]);
+
 
     const referralChartData = useMemo(() => {
         const data: { [key: string]: number } = {};
@@ -419,3 +418,4 @@ export default function DashboardPage() {
 
 
     
+
