@@ -26,10 +26,10 @@ export default function SurveyPage() {
     const { toast } = useToast();
 
     const [survey, setSurvey] = useState<Survey | null>(null);
-    const [timeLeft, setTimeLeft] = useState(15);
     const [claimed, setClaimed] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [progress, setProgress] = useState(0);
     
     const playerRef = useRef<any>(null);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -48,7 +48,7 @@ export default function SurveyPage() {
                 if (foundSurvey) {
                      if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
                         setClaimed(true);
-                        hasClaimedRef.current = true; // Mark as claimed if already watched
+                        hasClaimedRef.current = true;
                     }
                     setSurvey(foundSurvey);
                 } else {
@@ -78,9 +78,10 @@ export default function SurveyPage() {
     const handleClaim = useCallback(() => {
         if (hasClaimedRef.current || !survey) return;
 
-        hasClaimedRef.current = true; // Prevents multiple claims
+        hasClaimedRef.current = true;
         setClaimed(true);
         stopTimer();
+        setProgress(100);
 
         addBalance(survey.surveyAmount);
         addWatchedSurvey(survey.surveyId);
@@ -93,40 +94,38 @@ export default function SurveyPage() {
 
     const startTimer = useCallback(() => {
         if (timerRef.current || hasClaimedRef.current) return;
+        
         timerRef.current = setInterval(() => {
-            setTimeLeft(prevTime => {
-                 if (prevTime <= 1) {
-                    return 0;
-                }
-                return prevTime - 1;
-            });
-        }, 1000);
-    }, []);
-    
-    // Effect to claim reward when timer ends
-    useEffect(() => {
-        if (timeLeft === 0 && !hasClaimedRef.current) {
-            handleClaim();
-        }
-    }, [timeLeft, handleClaim]);
+            if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function') {
+                const currentTime = playerRef.current.getCurrentTime();
+                const newProgress = Math.min((currentTime / 15) * 100, 100);
+                setProgress(newProgress);
 
+                if (currentTime >= 15) {
+                    handleClaim();
+                }
+            }
+        }, 500); // Check every half a second
+    }, [handleClaim]);
 
     const onPlayerStateChange = useCallback((event: any) => {
         const playerState = event.data;
         if (playerState === (window as any).YT.PlayerState.PLAYING) {
             startTimer();
+        } else if (playerState === (window as any).YT.PlayerState.PAUSED) {
+            stopTimer();
         } else if (playerState === (window as any).YT.PlayerState.ENDED) {
             if (!hasClaimedRef.current) {
-                 handleClaim();
+                handleClaim(); 
             }
+            stopTimer();
             router.push('/dashboard');
         }
-    }, [startTimer, handleClaim, router]);
+    }, [startTimer, stopTimer, handleClaim, router]);
 
 
-    // Effect to setup YouTube player
     useEffect(() => {
-        if (!survey || isLoading || playerRef.current) return;
+        if (!survey || isLoading) return;
 
         const videoId = getYouTubeID(survey.surveyVideoUrl);
         if (!videoId) {
@@ -135,7 +134,6 @@ export default function SurveyPage() {
         };
 
         const setupPlayer = () => {
-             // Ensure we don't create player more than once
             if (playerRef.current || !document.getElementById('youtube-player')) return;
 
             playerRef.current = new (window as any).YT.Player('youtube-player', {
@@ -173,11 +171,6 @@ export default function SurveyPage() {
         
         return () => {
             stopTimer();
-            if (playerRef.current) {
-                // In a real SPA you might destroy the player: playerRef.current.destroy()
-                // but for this flow, we can just nullify the ref.
-                // playerRef.current = null;
-            }
         };
 
     }, [survey, isLoading, onPlayerStateChange, stopTimer]);
@@ -216,7 +209,6 @@ export default function SurveyPage() {
     }
     
     const videoId = getYouTubeID(survey.surveyVideoUrl);
-    const progress = ((15 - timeLeft) / 15) * 100;
 
     return (
         <div className="max-w-4xl mx-auto">
@@ -243,21 +235,21 @@ export default function SurveyPage() {
                     </div>
                     
                     <div className="space-y-4">
-                        {!claimed ? (
-                            <>
-                                <Progress value={progress} />
-                                <p className="text-center text-muted-foreground">
-                                    {timeLeft > 0 ? `Claiming your reward in ${timeLeft} seconds...` : "Claiming your reward..."}
-                                </p>
-                            </>
-                        ) : (
-                             <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
+                        <Progress value={progress} />
+                        
+                        {claimed ? (
+                            <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
                                 <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                                 <AlertDescription className="text-green-800 dark:text-green-300">
                                     Reward claimed! You've earned <span className="font-bold">Kshs {survey.surveyAmount}</span>.
                                 </AlertDescription>
                             </Alert>
+                        ) : (
+                           <p className="text-center text-muted-foreground">
+                                Watch for 15 seconds to claim your reward.
+                            </p>
                         )}
+
 
                         <div className="flex justify-center gap-4">
                             <Button onClick={handleSkip} variant="secondary">
