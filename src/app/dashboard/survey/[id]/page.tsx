@@ -51,11 +51,14 @@ export default function SurveyPage() {
     }, [id]);
 
     useEffect(() => {
-        if (timeLeft > 0 && survey && isPlaying) {
-            const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
-            return () => clearTimeout(timer);
+        let timer: NodeJS.Timeout;
+        if (isPlaying && timeLeft > 0) {
+            timer = setTimeout(() => {
+                setTimeLeft(timeLeft - 1);
+            }, 1000);
         }
-    }, [timeLeft, survey, isPlaying]);
+        return () => clearTimeout(timer);
+    }, [isPlaying, timeLeft]);
 
     const handleClaim = () => {
         if (survey && !earned) {
@@ -75,10 +78,7 @@ export default function SurveyPage() {
     }
 
     const handlePlay = () => {
-        if (!isPlaying) {
-            setIsPlaying(true);
-            setTimeLeft(15);
-        }
+        setIsPlaying(true);
     }
     
     const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
@@ -116,7 +116,7 @@ export default function SurveyPage() {
                                 <Image 
                                     src={getYouTubeThumbnail(survey.surveyVideoUrl)} 
                                     alt="Video thumbnail"
-                                    layout="fill"
+                                    fill
                                     objectFit="cover"
                                     className="rounded-lg"
                                 />
