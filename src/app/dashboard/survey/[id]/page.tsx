@@ -27,6 +27,7 @@ export default function SurveyPage() {
 
     const [survey, setSurvey] = useState<Survey | null>(null);
     const [claimed, setClaimed] = useState(false);
+    const [isClaimable, setIsClaimable] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [progress, setProgress] = useState(0);
@@ -80,20 +81,18 @@ export default function SurveyPage() {
 
         hasClaimedRef.current = true;
         setClaimed(true);
-        stopTimer();
-        setProgress(100);
-
+        
         addBalance(survey.surveyAmount);
         addWatchedSurvey(survey.surveyId);
         toast({
             title: "Earnings Claimed!",
             description: `You've earned Kshs ${survey.surveyAmount}.`,
         });
-    }, [survey, addBalance, addWatchedSurvey, toast, stopTimer]);
+    }, [survey, addBalance, addWatchedSurvey, toast]);
 
 
     const startTimer = useCallback(() => {
-        if (timerRef.current || hasClaimedRef.current) return;
+        if (timerRef.current || hasClaimedRef.current || isClaimable) return;
         
         timerRef.current = setInterval(() => {
             if (playerRef.current && typeof playerRef.current.getCurrentTime === 'function') {
@@ -102,11 +101,12 @@ export default function SurveyPage() {
                 setProgress(newProgress);
 
                 if (currentTime >= 15) {
-                    handleClaim();
+                    setIsClaimable(true);
+                    stopTimer();
                 }
             }
         }, 500); // Check every half a second
-    }, [handleClaim]);
+    }, [stopTimer, isClaimable]);
 
     const onPlayerStateChange = useCallback((event: any) => {
         const playerState = event.data;
@@ -115,13 +115,10 @@ export default function SurveyPage() {
         } else if (playerState === (window as any).YT.PlayerState.PAUSED) {
             stopTimer();
         } else if (playerState === (window as any).YT.PlayerState.ENDED) {
-            if (!hasClaimedRef.current) {
-                handleClaim(); 
-            }
             stopTimer();
             router.push('/dashboard');
         }
-    }, [startTimer, stopTimer, handleClaim, router]);
+    }, [startTimer, stopTimer, router]);
 
 
     useEffect(() => {
@@ -244,9 +241,13 @@ export default function SurveyPage() {
                                     Reward claimed! You've earned <span className="font-bold">Kshs {survey.surveyAmount}</span>.
                                 </AlertDescription>
                             </Alert>
+                        ) : isClaimable ? (
+                           <p className="text-center text-green-600 font-semibold">
+                                You can now claim your reward!
+                            </p>
                         ) : (
                            <p className="text-center text-muted-foreground">
-                                Watch for 15 seconds to claim your reward.
+                                Watch for 15 seconds to be able to claim your reward.
                             </p>
                         )}
 
@@ -254,6 +255,14 @@ export default function SurveyPage() {
                         <div className="flex justify-center gap-4">
                             <Button onClick={handleSkip} variant="secondary">
                                 Skip Video
+                            </Button>
+                             <Button onClick={handleClaim} disabled={!isClaimable || claimed}>
+                                {claimed ? (
+                                    <>
+                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        Reward Claimed
+                                    </>
+                                ) : "Claim Reward"}
                             </Button>
                         </div>
                     </div>
