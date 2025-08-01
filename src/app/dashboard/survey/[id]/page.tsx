@@ -78,8 +78,8 @@ export default function SurveyPage() {
 
     useEffect(() => {
         if (videoReady && videoId) {
-            // @ts-ignore
-            if (window.YT && window.YT.Player) {
+            // This function will be called by the YouTube API script
+            (window as any).onYouTubeIframeAPIReady = () => {
                 playerRef.current = new (window as any).YT.Player('youtube-player', {
                     height: '100%',
                     width: '100%',
@@ -93,23 +93,11 @@ export default function SurveyPage() {
                         'onStateChange': onPlayerStateChange
                     }
                 });
-            } else {
-                 // @ts-ignore
-                window.onYouTubeIframeAPIReady = () => {
-                    playerRef.current = new (window as any).YT.Player('youtube-player', {
-                       height: '100%',
-                        width: '100%',
-                        videoId: videoId,
-                        playerVars: {
-                            'autoplay': 0,
-                            'controls': 1,
-                            'rel': 0,
-                        },
-                        events: {
-                            'onStateChange': onPlayerStateChange
-                        }
-                    });
-                };
+            };
+
+            // If the script is already loaded, call the function directly
+            if (window.YT && window.YT.Player) {
+                (window as any).onYouTubeIframeAPIReady();
             }
         }
     }, [videoReady, videoId]);
@@ -122,7 +110,7 @@ export default function SurveyPage() {
     };
     
     const handlePlayClick = () => {
-        if (playerRef.current && playerRef.current.playVideo) {
+        if (playerRef.current && typeof playerRef.current.playVideo === 'function') {
             playerRef.current.playVideo();
         }
     }
@@ -168,7 +156,7 @@ export default function SurveyPage() {
             <Script
                 src="https://www.youtube.com/iframe_api"
                 strategy="lazyOnload"
-                onLoad={() => setVideoReady(true)}
+                onReady={() => setVideoReady(true)}
             />
             <Button variant="ghost" onClick={() => router.push('/dashboard')} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
