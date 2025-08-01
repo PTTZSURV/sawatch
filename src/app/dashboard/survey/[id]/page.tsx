@@ -22,7 +22,7 @@ function getYouTubeID(url: string): string | null {
 export default function SurveyPage() {
     const { id } = useParams();
     const router = useRouter();
-    const { addBalance, addWatchedSurvey } = useUser();
+    const { addBalance, addWatchedSurvey, watchedSurveyIds } = useUser();
     const { toast } = useToast();
 
     const [survey, setSurvey] = useState<Survey | null>(null);
@@ -48,6 +48,9 @@ export default function SurveyPage() {
 
             if (foundSurvey) {
                 setSurvey(foundSurvey);
+                if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
+                    setClaimed(true);
+                }
             } else {
                 setError("Survey not found.");
             }
@@ -57,7 +60,7 @@ export default function SurveyPage() {
         } finally {
             setIsLoading(false);
         }
-    }, [id]);
+    }, [id, watchedSurveyIds]);
 
     useEffect(() => {
         if (id) {
@@ -69,15 +72,8 @@ export default function SurveyPage() {
         if (claimed) return; // Guard against multiple claims
 
         setClaimed(true);
-
-        if (timerRef.current) {
-            clearInterval(timerRef.current);
-            timerRef.current = null;
-        }
-    }, [claimed]);
-    
-    useEffect(() => {
-        if (claimed && survey) {
+        
+        if (survey) {
             addBalance(survey.surveyAmount);
             addWatchedSurvey(survey.surveyId);
             toast({
@@ -86,22 +82,7 @@ export default function SurveyPage() {
             });
         }
     }, [claimed, survey, addBalance, addWatchedSurvey, toast]);
-
-
-    const startTimer = useCallback(() => {
-        if (timerRef.current || claimed) return; 
-        timerRef.current = setInterval(() => {
-            setTimeLeft(prevTime => {
-                if (prevTime <= 1) {
-                    if(timerRef.current) clearInterval(timerRef.current);
-                    handleClaim();
-                    return 0;
-                }
-                return prevTime - 1;
-            });
-        }, 1000);
-    }, [handleClaim, claimed]);
-
+    
     const stopTimer = useCallback(() => {
         if (timerRef.current) {
             clearInterval(timerRef.current);
@@ -109,13 +90,36 @@ export default function SurveyPage() {
         }
     },[]);
     
+    const startTimer = useCallback(() => {
+        if (timerRef.current || claimed) return; 
+        timerRef.current = setInterval(() => {
+            setTimeLeft(prevTime => {
+                if (prevTime <= 1) {
+                    stopTimer();
+                    handleClaim();
+                    return 0;
+                }
+                return prevTime - 1;
+            });
+        }, 1000);
+    }, [claimed, handleClaim, stopTimer]);
+    
     const onPlayerStateChange = useCallback((event: any) => {
-        if (event.data === (window as any).YT.PlayerState.PLAYING) {
+        const playerState = event.data;
+
+        if (playerState === (window as any).YT.PlayerState.PLAYING) {
             startTimer();
-        } else {
-            stopTimer();
+        } else if (playerState === (window as any).YT.PlayerState.ENDED) {
+            // Stop timer if it's running and claim if not already claimed
+            if (!claimed) {
+                 handleClaim();
+            }
+            // Redirect to dashboard when video ends
+            router.push('/dashboard');
+        } else if (playerState === (window as any).YT.PlayerState.PAUSED) {
+            // The timer now continues even when paused.
         }
-    }, [startTimer, stopTimer]);
+    }, [startTimer, claimed, handleClaim, router]);
 
     const createPlayer = useCallback(() => {
         const videoId = survey ? getYouTubeID(survey.surveyVideoUrl) : null;
@@ -142,7 +146,7 @@ export default function SurveyPage() {
     }, [survey, onPlayerStateChange]);
 
     useEffect(() => {
-        if (!survey) return;
+        if (!survey || isLoading) return;
 
         const setupPlayer = () => {
              if (!(window as any).YT || !(window as any).YT.Player) {
@@ -155,11 +159,17 @@ export default function SurveyPage() {
 
         if (!(window as any).YT || !(window as any).YT.Player) {
             const tag = document.createElement('script');
+            tag.id = 'youtube-iframe-api';
             tag.src = "https://www.youtube.com/iframe_api";
-            const firstScriptTag = document.getElementsByTagName('script')[0];
-            if (firstScriptTag && firstScriptTag.parentNode) {
-                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+            
+            // Prevent duplicate script injection
+            if (!document.getElementById(tag.id)) {
+                 const firstScriptTag = document.getElementsByTagName('script')[0];
+                if (firstScriptTag && firstScriptTag.parentNode) {
+                    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+                }
             }
+           
             (window as any).onYouTubeIframeAPIReady = () => {
                 setupPlayer();
             };
@@ -179,7 +189,7 @@ export default function SurveyPage() {
             }
              (window as any).onYouTubeIframeAPIReady = undefined;
         };
-    }, [survey, createPlayer, stopTimer]);
+    }, [survey, isLoading, createPlayer, stopTimer]);
 
 
     const handleSkip = () => {
