@@ -1,16 +1,60 @@
 {
     "surveys": [
-        { "surveyId": "1", "surveyCategory": "Tech Gadgets", "surveyPaid": true, "surveyAmount": 50, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "2", "surveyCategory": "Beauty Products", "surveyPaid": false, "surveyAmount": 30, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "3", "surveyCategory": "Home Appliances", "surveyPaid": true, "surveyAmount": 70, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "4", "surveyCategory": "Automotive", "surveyPaid": false, "surveyAmount": 45, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "5", "surveyCategory": "Finance", "surveyPaid": true, "surveyAmount": 100, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "6", "surveyCategory": "Travel", "surveyPaid": false, "surveyAmount": 40, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "7", "surveyCategory": "Food & Cooking", "surveyPaid": true, "surveyAmount": 60, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "8", "surveyCategory": "Fitness & Health", "surveyPaid": false, "surveyAmount": 35, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "9", "surveyCategory": "Fashion", "surveyPaid": true, "surveyAmount": 55, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "10", "surveyCategory": "Gaming", "surveyPaid": false, "surveyAmount": 65, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "11", "surveyCategory": "Education", "surveyPaid": true, "surveyAmount": 80, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-        { "surveyId": "12", "surveyCategory": "Entertainment", "surveyPaid": false, "surveyAmount": 25, "surveyVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ" }
+        {
+            "surveyId": "1",
+            "surveyCategory": "Entertainment",
+            "surveyPaid": false,
+            "surveyAmount": 25,
+            "surveyVideoUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+            "surveyId": "2",
+            "surveyCategory": "Technology Review",
+            "surveyPaid": true,
+            "surveyAmount": 50,
+            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+        },
+        {
+            "surveyId": "3",
+            "surveyCategory": "Product Advertisement",
+            "surveyPaid": true,
+            "surveyAmount": 40,
+            "surveyVideoUrl": "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+        },
+        {
+            "surveyId": "4",
+            "surveyCategory": "Lifestyle Vlog",
+            "surveyPaid": true,
+            "surveyAmount": 35,
+            "surveyVideoUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+            "surveyId": "5",
+            "surveyCategory": "Educational Content",
+            "surveyPaid": true,
+            "surveyAmount": 60,
+            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+        },
+        {
+            "surveyId": "6",
+            "surveyCategory": "Travel Highlights",
+            "surveyPaid": true,
+            "surveyAmount": 45,
+            "surveyVideoUrl": "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+        },
+        {
+            "surveyId": "7",
+            "surveyCategory": "Gaming Stream",
+            "surveyPaid": true,
+            "surveyAmount": 55,
+            "surveyVideoUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+        },
+        {
+            "surveyId": "8",
+            "surveyCategory": "Cooking Show",
+            "surveyPaid": true,
+            "surveyAmount": 30,
+            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+        }
     ]
 }
