@@ -11,8 +11,6 @@ export interface Survey {
 export interface Plan {
   planName: string;
   dailySurvey: number;
-  monthlyIncome: number;
-  dailyIncome: number;
   minimumWithdrawal: number;
   earningPerSurvey: string;
   price: string;

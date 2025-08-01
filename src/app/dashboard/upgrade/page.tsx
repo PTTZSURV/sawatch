@@ -18,13 +18,20 @@ export default function UpgradePage() {
             .then(data => setPlans(data.surveyPlans));
     }, []);
 
-    const planFeatures = (plan: Plan) => [
-        `Surveys per day: ${plan.dailySurvey}`,
-        plan.monthlyIncome > 0 && `Earnings per month: Ksh ${plan.monthlyIncome}`,
-        plan.dailyIncome > 0 && `Daily income: Ksh ${plan.dailyIncome}`,
-        `Minimum withdrawals: Ksh ${plan.minimumWithdrawal}`,
-        `Earnings per survey: Ksh ${plan.earningPerSurvey}`
-    ].filter(Boolean) as string[];
+    const planFeatures = (plan: Plan) => {
+        const minDaily = 150 * plan.dailySurvey;
+        const maxDaily = 300 * plan.dailySurvey;
+        const minMonthly = minDaily * 30;
+        const maxMonthly = maxDaily * 30;
+
+        return [
+            `Videos per day: ${plan.dailySurvey}`,
+            plan.planName !== 'Free Account' && `Potential daily income: Ksh ${minDaily} - ${maxDaily}`,
+            plan.planName !== 'Free Account' && `Potential monthly income: Ksh ${minMonthly.toLocaleString()} - ${maxMonthly.toLocaleString()}`,
+            `Minimum withdrawals: Ksh ${plan.minimumWithdrawal}`,
+            `Earnings per video: Ksh ${plan.earningPerSurvey}`
+        ].filter(Boolean) as string[];
+    }
 
     return (
         <div className="space-y-8">

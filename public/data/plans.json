@@ -1,15 +1,8 @@
-
 {
-    "mpesaPaymentDetails": {
-        "tillName": "PesaWatch Enterprises",
-        "tillNumber": "1234567"
-    },
     "surveyPlans": [
         {
             "planName": "Free Account",
             "dailySurvey": 1,
-            "monthlyIncome": 0,
-            "dailyIncome": 0,
             "minimumWithdrawal": 4500,
             "earningPerSurvey": "150 - 300",
             "price": "0"
@@ -17,8 +10,6 @@
         {
             "planName": "Business Basic",
             "dailySurvey": 4,
-            "monthlyIncome": 6000,
-            "dailyIncome": 220,
             "minimumWithdrawal": 3500,
             "earningPerSurvey": "150 - 300",
             "price": "300"
@@ -26,8 +17,6 @@
         {
             "planName": "Business Premium",
             "dailySurvey": 6,
-            "monthlyIncome": 9000,
-            "dailyIncome": 330,
             "minimumWithdrawal": 2500,
             "earningPerSurvey": "150 - 300",
             "price": "600"
@@ -35,11 +24,13 @@
         {
             "planName": "Business Expert",
             "dailySurvey": 10,
-            "monthlyIncome": 16500,
-            "dailyIncome": 550,
             "minimumWithdrawal": 1500,
             "earningPerSurvey": "150 - 300",
             "price": "1000"
         }
-    ]
+    ],
+    "mpesaPaymentDetails": {
+        "tillName": "PESAWATCH TECHNOLOGIES",
+        "tillNumber": "1234567"
+    }
 }
