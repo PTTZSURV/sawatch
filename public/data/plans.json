@@ -3,28 +3,28 @@
         {
             "planName": "Free Account",
             "dailySurvey": 1,
-            "minimumWithdrawal": 4500,
+            "minimumWithdrawal": 3000,
             "earningPerSurvey": "30 - 200",
             "price": "0"
         },
         {
             "planName": "Business Basic",
             "dailySurvey": 4,
-            "minimumWithdrawal": 3500,
+            "minimumWithdrawal": 5500,
             "earningPerSurvey": "50 - 600",
             "price": "150"
         },
         {
             "planName": "Business Premium",
             "dailySurvey": 6,
-            "minimumWithdrawal": 2500,
+            "minimumWithdrawal": 5500,
             "earningPerSurvey": "50 - 700",
             "price": "300"
         },
         {
             "planName": "Business Expert",
             "dailySurvey": 10,
-            "minimumWithdrawal": 1500,
+            "minimumWithdrawal": 5500,
             "earningPerSurvey": "50 - 1000",
             "price": "450"
         }
