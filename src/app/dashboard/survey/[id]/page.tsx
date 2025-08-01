@@ -30,7 +30,7 @@ export default function SurveyPage() {
     const [survey, setSurvey] = useState<Survey | null>(null);
     const [timeLeft, setTimeLeft] = useState(15);
     const [earned, setEarned] = useState(false);
-    const [videoReady, setVideoReady] = useState(false);
+    const [isApiReady, setIsApiReady] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const playerRef = useRef<any>(null);
     const playerDivRef = useRef<HTMLDivElement>(null);
@@ -100,11 +100,11 @@ export default function SurveyPage() {
     useEffect(() => {
       // Set the callback function on the window object
       window.onYouTubeIframeAPIReady = () => {
-        setVideoReady(true);
+        setIsApiReady(true);
       };
 
-      if (videoReady && videoId && playerDivRef.current && !playerRef.current) {
-        playerRef.current = new window.YT.Player(playerDivRef.current, {
+      if (isApiReady && videoId && playerDivRef.current && !playerRef.current) {
+        playerRef.current = new window.YT.Player(playerDivRef.current.id, {
           height: '100%',
           width: '100%',
           videoId: videoId,
@@ -132,7 +132,7 @@ export default function SurveyPage() {
         }
       };
 
-    }, [videoReady, videoId]);
+    }, [isApiReady, videoId]);
     
     const handlePlayClick = () => {
         if (playerRef.current && typeof playerRef.current.playVideo === 'function') {
@@ -185,10 +185,9 @@ export default function SurveyPage() {
                 strategy="lazyOnload"
                 onReady={() => {
                   if (window.YT && window.YT.Player) {
-                    setVideoReady(true);
+                    setIsApiReady(true);
                   } else {
-                    // The API script is loaded, but YT object not yet available.
-                    // The onYouTubeIframeAPIReady callback will handle it.
+                    // The onYouTubeIframeAPIReady callback will handle setting the state.
                   }
                 }}
             />
@@ -204,7 +203,7 @@ export default function SurveyPage() {
                 <CardContent className="relative">
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
                         {/* This div is the mount point for the YouTube player */}
-                        <div ref={playerDivRef} className="w-full h-full rounded-lg" />
+                        <div id="youtube-player" ref={playerDivRef} className="w-full h-full rounded-lg" />
                         
                         {!isPlaying && (
                             <div 
