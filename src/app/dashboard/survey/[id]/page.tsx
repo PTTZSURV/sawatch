@@ -87,8 +87,16 @@ export default function SurveyPage() {
         }
     }, [id]);
 
+    useEffect(() => {
+        // This function will be called by the YouTube API script when it's ready
+        window.onYouTubeIframeAPIReady = () => {
+            setIsApiReady(true);
+        };
+    }, []);
+
     const onPlayerReady = (event: any) => {
-        // The player is ready. You can call functions like event.target.playVideo();
+        // Player is ready. We don't need to do anything here,
+        // but the function is required by the API.
     };
     
     const onPlayerStateChange = (event: any) => {
@@ -98,18 +106,16 @@ export default function SurveyPage() {
     };
     
     useEffect(() => {
-      // Set the callback function on the window object
-      window.onYouTubeIframeAPIReady = () => {
-        setIsApiReady(true);
-      };
-
       if (isApiReady && videoId && playerDivRef.current && !playerRef.current) {
+        // Ensure the onYouTubeIframeAPIReady is globally available if it isn't already
+        if(!window.YT) return; 
+
         playerRef.current = new window.YT.Player(playerDivRef.current.id, {
           height: '100%',
           width: '100%',
           videoId: videoId,
           playerVars: {
-            'autoplay': 0,
+            'autoplay': 0, // Should be 0 to prevent blocking, we'll control play manually
             'controls': 1,
             'rel': 0,
           },
@@ -120,18 +126,13 @@ export default function SurveyPage() {
         });
       }
 
+      // Cleanup function
       return () => {
-        // Cleanup player on component unmount
         if (playerRef.current && typeof playerRef.current.destroy === 'function') {
             playerRef.current.destroy();
             playerRef.current = null;
         }
-        // Clean up the global callback
-        if (window.onYouTubeIframeAPIReady) {
-            delete window.onYouTubeIframeAPIReady;
-        }
       };
-
     }, [isApiReady, videoId]);
     
     const handlePlayClick = () => {
@@ -184,10 +185,8 @@ export default function SurveyPage() {
                 src="https://www.youtube.com/iframe_api"
                 strategy="lazyOnload"
                 onReady={() => {
-                  if (window.YT && window.YT.Player) {
+                  if (window.YT) {
                     setIsApiReady(true);
-                  } else {
-                    // The onYouTubeIframeAPIReady callback will handle setting the state.
                   }
                 }}
             />
@@ -277,3 +276,4 @@ export default function SurveyPage() {
         </div>
     );
 }
+
