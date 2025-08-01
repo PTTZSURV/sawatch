@@ -117,7 +117,7 @@ export default function SurveyPage() {
                                     src={getYouTubeThumbnail(survey.surveyVideoUrl)} 
                                     alt="Video thumbnail"
                                     fill
-                                    objectFit="cover"
+                                    style={{objectFit: "cover"}}
                                     className="rounded-lg"
                                 />
                                 <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg">
