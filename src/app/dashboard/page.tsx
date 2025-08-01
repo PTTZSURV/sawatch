@@ -50,7 +50,7 @@ export default function DashboardPage() {
         const fetchAndSetSurveys = async () => {
             setIsLoadingSurveys(true);
             try {
-                const res = await fetch('/surveys.json'); // Corrected path
+                const res = await fetch('/data/surveys.json'); // Corrected path
                 if (!res.ok) {
                     throw new Error('Failed to fetch surveys');
                 }
