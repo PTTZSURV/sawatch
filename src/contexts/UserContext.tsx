@@ -186,23 +186,33 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         };
     
         if (referralCode) {
-            const referrer = allUsers.find(u => u.referralCode && u.referralCode.toLowerCase() === referralCode.toLowerCase());
-            if (referrer) {
+            const referrerIndex = allUsers.findIndex(u => u.referralCode && u.referralCode.toLowerCase() === referralCode.toLowerCase());
+            if (referrerIndex !== -1) {
+                const referrer = { ...allUsers[referrerIndex] }; // Create a copy to modify
                 newUser.referredByCode = referrer.referralCode;
     
                 const referralBonus = 30;
                 referrer.referralEarnings = (referrer.referralEarnings || 0) + referralBonus;
+                
                 const newReferral: Referral = {
                     referredUserId: newUser.id,
                     referredUserName: newUser.name,
                     date: new Date().toISOString(),
                     amount: referralBonus,
                 };
+
                 if (!referrer.referrals) {
                     referrer.referrals = [];
                 }
                 referrer.referrals.push(newReferral);
+                
                 saveUser(referrer);
+                allUsers[referrerIndex] = referrer; // Update the user in the local list
+
+                // If the referrer is the currently logged-in user, update their state
+                if (user && user.id === referrer.id) {
+                    setUser(referrer);
+                }
             }
         }
     
