@@ -88,7 +88,8 @@ export default function SurveyPage() {
             title: "Earnings Claimed!",
             description: `You've earned Kshs ${survey.surveyAmount}.`,
         });
-    }, [survey, addBalance, addWatchedSurvey, toast]);
+        router.push('/dashboard');
+    }, [survey, addBalance, addWatchedSurvey, toast, router]);
 
 
     const startTimer = useCallback(() => {
