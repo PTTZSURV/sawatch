@@ -95,9 +95,13 @@ export default function DashboardPage() {
         fetchAndSetSurveys();
 
         const fetchNotifications = async () => {
-            const res = await fetch('/data/notifications.json');
-            const data = await res.json();
-            setNotifications(data.notifications);
+            try {
+                const res = await fetch('/data/notifications.json');
+                const data = await res.json();
+                setNotifications(data.notifications);
+            } catch (error) {
+                console.error("Failed to fetch notifications: ", error);
+            }
         };
         fetchNotifications();
     }, []);

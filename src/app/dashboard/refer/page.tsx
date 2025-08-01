@@ -3,14 +3,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Copy, UserPlus, DollarSign } from 'lucide-react';
+import { Copy, UserPlus, DollarSign, Wallet } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/contexts/UserContext';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
 
 export default function ReferPage() {
-    const { user, referralCode, referralEarnings, referrals } = useUser();
+    const { user, referralCode, referralEarnings, referrals, withdrawReferrals } = useUser();
     const { toast } = useToast();
 
     if (!user) {
@@ -25,6 +25,16 @@ export default function ReferPage() {
         toast({ title: "Copied!", description: `${text} copied to clipboard.` });
     };
 
+    const handleWithdrawReferrals = () => {
+        if (referralEarnings && referralEarnings > 0) {
+            withdrawReferrals();
+            toast({
+                title: "Withdrawal Successful!",
+                description: `Kshs ${referralEarnings.toFixed(2)} has been moved to your main balance.`,
+            });
+        }
+    };
+
     return (
         <div className="space-y-8 max-w-4xl mx-auto">
             <div className="text-center">
@@ -34,13 +44,18 @@ export default function ReferPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Referral Earnings</CardTitle>
-                        <DollarSign className="text-muted-foreground" />
+                    <CardHeader className="pb-2">
+                        <CardDescription>Referral Earnings</CardDescription>
+                        <CardTitle className="text-4xl">Kshs {referralEarnings?.toFixed(2) || '0.00'}</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">Kshs {referralEarnings?.toFixed(2) || '0.00'}</p>
+                        <p className="text-xs text-muted-foreground">This balance can be withdrawn to your main account.</p>
                     </CardContent>
+                    <CardFooter>
+                         <Button onClick={handleWithdrawReferrals} disabled={!referralEarnings || referralEarnings === 0}>
+                            <Wallet className="mr-2" /> Withdraw to Main Balance
+                        </Button>
+                    </CardFooter>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

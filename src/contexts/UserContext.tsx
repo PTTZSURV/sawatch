@@ -20,6 +20,7 @@ interface UserContextType {
   addWatchedSurvey: (surveyId: string) => void;
   setPlan: (plan: string) => void;
   withdraw: (amount: number) => void;
+  withdrawReferrals: () => void;
   balance: number | undefined;
   points: number | undefined;
   plan: string | undefined;
@@ -192,8 +193,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 newUser.referredByCode = referrer.referralCode;
                 
                 const referralBonus = 30;
-                referrer.balance += referralBonus;
-                referrer.referralEarnings += referralBonus;
+                // Only add to referralEarnings, not main balance
+                referrer.referralEarnings = (referrer.referralEarnings || 0) + referralBonus;
                 const newReferral: Referral = {
                     referredUserId: newUser.id,
                     referredUserName: newUser.name,
@@ -280,6 +281,22 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         });
     }, []);
 
+     const withdrawReferrals = useCallback(() => {
+        setUser(currentUser => {
+            if (currentUser && currentUser.referralEarnings && currentUser.referralEarnings > 0) {
+                const referralAmount = currentUser.referralEarnings;
+                const updatedUser = {
+                    ...currentUser,
+                    balance: currentUser.balance + referralAmount,
+                    referralEarnings: 0,
+                };
+                saveUser(updatedUser);
+                return updatedUser;
+            }
+            return currentUser;
+        });
+    }, []);
+
     const value: UserContextType = {
         user,
         isAuthenticated,
@@ -294,6 +311,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         addWatchedSurvey,
         setPlan,
         withdraw,
+        withdrawReferrals,
         balance: user?.balance,
         points: user?.points,
         plan: user?.plan,
