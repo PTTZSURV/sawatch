@@ -156,19 +156,19 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const signup = async (name: string, email: string, referralCode?: string) => {
-        const users = await fetchUsers();
-        const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-
+        const allUsers = await fetchUsers();
+        const existingUser = allUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+    
         if (existingUser) {
             return login(email);
         }
-        
+    
         const generateReferralCode = (name: string) => {
             const namePart = name.split(' ')[0].toUpperCase().substring(0, 4);
             const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
             return `${namePart}${randomPart}`;
-        }
-
+        };
+    
         const newUser: User = {
             id: `user_${Date.now()}`,
             name,
@@ -184,16 +184,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             todaysEarnings: 0,
             lastLoginDate: new Date().toISOString().split('T')[0],
         };
-        
-        let allUsers = await fetchUsers(); // Fetch again to include temp users
-
+    
         if (referralCode) {
-            const referrer = allUsers.find(u => u.referralCode.toLowerCase() === referralCode.toLowerCase());
+            const referrer = allUsers.find(u => u.referralCode && u.referralCode.toLowerCase() === referralCode.toLowerCase());
             if (referrer) {
                 newUser.referredByCode = referrer.referralCode;
-                
+    
                 const referralBonus = 30;
-                // Only add to referralEarnings, not main balance
                 referrer.referralEarnings = (referrer.referralEarnings || 0) + referralBonus;
                 const newReferral: Referral = {
                     referredUserId: newUser.id,
@@ -208,12 +205,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 saveUser(referrer);
             }
         }
-        
+    
         updateUserAndState(newUser);
         setIsAuthenticated(true);
         setIsFirstLogin(true);
         localStorage.setItem('loggedInUserId', newUser.id);
-
+    
         return true;
     };
 
