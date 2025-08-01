@@ -58,16 +58,33 @@ export default function DashboardPage() {
         const fetchAndSetSurveys = async () => {
             setIsLoadingSurveys(true);
             try {
-                const res = await fetch('/data/surveys.json'); // Corrected path
-                if (!res.ok) {
-                    throw new Error('Failed to fetch surveys');
+                const today = new Date().toISOString().split('T')[0];
+                const storedSurveysData = localStorage.getItem('dailySurveys');
+                let dailySurveys: Survey[] = [];
+
+                if (storedSurveysData) {
+                    const { date, surveys } = JSON.parse(storedSurveysData);
+                    if (date === today) {
+                        dailySurveys = surveys;
+                    }
                 }
-                const data = await res.json();
-                const shuffled = data.surveys.sort(() => 0.5 - Math.random());
-                setSurveys(shuffled);
+
+                if (dailySurveys.length === 0) {
+                    const res = await fetch('/data/surveys.json');
+                    if (!res.ok) {
+                        throw new Error('Failed to fetch surveys');
+                    }
+                    const data = await res.json();
+                    const shuffled = data.surveys.sort(() => 0.5 - Math.random());
+                    dailySurveys = shuffled;
+                    localStorage.setItem('dailySurveys', JSON.stringify({ date: today, surveys: shuffled }));
+                }
+                
+                setSurveys(dailySurveys);
+
             } catch (error) {
                 console.error(error);
-                setSurveys([]); // Set to empty array on error
+                setSurveys([]);
             } finally {
                 setIsLoadingSurveys(false);
             }
