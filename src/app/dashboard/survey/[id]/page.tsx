@@ -8,7 +8,8 @@ import { Progress } from '@/components/ui/progress';
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
-import { ArrowLeft, Loader2, Star, PlayCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, Star } from 'lucide-react';
+import Hls from 'hls.js';
 
 export default function SurveyPage() {
     const { id } = useParams();
@@ -21,6 +22,7 @@ export default function SurveyPage() {
     const [claimed, setClaimed] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const hlsRef = useRef<Hls | null>(null);
 
     useEffect(() => {
         const getSurvey = async () => {
@@ -64,16 +66,22 @@ export default function SurveyPage() {
 
     useEffect(() => {
         const video = videoRef.current;
-        if (!video) return;
+        if (!video || !survey) return;
 
-        const handlePlay = () => {
-            setIsPlaying(true);
-        };
+        if (Hls.isSupported()) {
+            if (hlsRef.current) {
+                hlsRef.current.destroy();
+            }
+            const hls = new Hls();
+            hlsRef.current = hls;
+            hls.loadSource(survey.surveyVideoUrl);
+            hls.attachMedia(video);
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = survey.surveyVideoUrl;
+        }
 
-        const handlePause = () => {
-            setIsPlaying(false);
-        };
-
+        const handlePlay = () => setIsPlaying(true);
+        const handlePause = () => setIsPlaying(false);
         const handleTimeUpdate = () => {
             if (video.currentTime >= 15 && !claimed) {
                 handleClaim();
@@ -90,8 +98,11 @@ export default function SurveyPage() {
             video.removeEventListener('play', handlePlay);
             video.removeEventListener('pause', handlePause);
             video.removeEventListener('timeupdate', handleTimeUpdate);
+            if (hlsRef.current) {
+                hlsRef.current.destroy();
+            }
         };
-    }, [videoRef, claimed, handleClaim]);
+    }, [survey, claimed, handleClaim]);
 
 
     const handleSkip = () => {
@@ -124,7 +135,6 @@ export default function SurveyPage() {
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
                         <video 
                             ref={videoRef}
-                            src={survey.surveyVideoUrl}
                             controls
                             className="w-full h-full rounded-lg"
                         />
