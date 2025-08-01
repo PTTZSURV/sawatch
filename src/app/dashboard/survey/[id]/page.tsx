@@ -13,7 +13,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 
 function getYouTubeID(url: string): string | null {
     if (!url) return null;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
     return (match && match[2].length === 11) ? match[2] : null;
 }
@@ -36,10 +36,24 @@ export default function SurveyPage() {
         const getSurvey = async () => {
             setIsLoading(true);
             try {
-                const res = await fetch('/data/surveys.json');
-                 if (!res.ok) throw new Error('Failed to fetch surveys');
-                const surveysData = await res.json();
-                const foundSurvey = surveysData.surveys.find((s: Survey) => s.surveyId === id);
+                // Since we are now using daily shuffled surveys from localStorage on the dashboard,
+                // we should check that first to get the correct survey details (like randomized amount).
+                const storedSurveysData = localStorage.getItem('dailySurveys');
+                let foundSurvey: Survey | undefined;
+
+                if (storedSurveysData) {
+                    const { surveys } = JSON.parse(storedSurveysData);
+                    foundSurvey = surveys.find((s: Survey) => s.surveyId === id);
+                }
+                
+                // Fallback to fetching all surveys if not in localStorage (e.g., direct navigation)
+                if (!foundSurvey) {
+                    const res = await fetch('/data/surveys.json');
+                    if (!res.ok) throw new Error('Failed to fetch surveys');
+                    const allSurveysData = await res.json();
+                    foundSurvey = allSurveysData.surveys.find((s: Survey) => s.surveyId === id);
+                }
+
 
                 if (foundSurvey) {
                      if (watchedSurveyIds?.includes(foundSurvey.surveyId)) {
@@ -76,20 +90,21 @@ export default function SurveyPage() {
 
         setTimeout(() => {
             router.replace('/dashboard');
-        }, 5000); // 5-second delay to show the pop-up
+        }, 5000);
 
     }, [survey, addBalance, addWatchedSurvey, router]);
 
 
     const onPlayerStateChange = useCallback((event: any) => {
-        if (event.data === (window as any).YT.PlayerState.ENDED) {
+        // State `0` is "ENDED"
+        if (event.data === 0) { // (window as any).YT.PlayerState.ENDED
            handleReward();
         }
     }, [handleReward]);
 
 
     useEffect(() => {
-        if (!survey || isLoading || hasClaimedRef.current) return;
+        if (!survey || isLoading) return;
 
         const videoId = getYouTubeID(survey.surveyVideoUrl);
         if (!videoId) {
@@ -98,8 +113,8 @@ export default function SurveyPage() {
         };
 
         const setupPlayer = () => {
-            if (playerRef.current || !document.getElementById('youtube-player')) return;
-
+             if (!document.getElementById('youtube-player') || playerRef.current) return;
+            
             playerRef.current = new (window as any).YT.Player('youtube-player', {
                 height: '100%',
                 width: '100%',
