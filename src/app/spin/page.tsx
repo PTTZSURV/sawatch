@@ -51,19 +51,28 @@ export default function SpinPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
-      <div className="text-center bg-white dark:bg-card p-8 rounded-lg shadow-xl max-w-md">
+      <div className="text-center bg-white dark:bg-card p-8 rounded-lg shadow-xl max-w-md w-full">
         <div className="mx-auto bg-accent text-accent-foreground rounded-full p-4 w-fit mb-4">
             <PartyPopper className="h-10 w-10" />
         </div>
         <h1 className="text-3xl font-headline font-bold mb-2">Your Welcome Bonus!</h1>
-        <p className="text-muted-foreground mb-6">Spin the wheel to win a cash prize between Kshs 500 and Kshs 800.</p>
+        <p className="text-muted-foreground mb-6">Spin the wheel to win a cash prize.</p>
 
         {!spun ? (
-            <div className="my-8 flex items-center justify-center h-64 w-64 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 border-4 border-dashed border-primary/50 animate-spin-slow">
-                <Button size="lg" onClick={handleSpin} className="h-24 w-24 rounded-full text-xl font-bold bg-primary hover:bg-primary/90">SPIN</Button>
+          <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto my-8">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 z-10" style={{ clipPath: 'polygon(50% 100%, 0 0, 100% 0)' }}>
+              <div className="h-8 w-8 bg-primary rounded-t-full"></div>
             </div>
+            <div className="relative w-full h-full rounded-full animate-spin-slow" style={{
+              background: 'conic-gradient(from 90deg, #4ade80, #3b82f6, #f97316, #ec4899, #8b5cf6, #4ade80)'
+            }}>
+              <div className="absolute inset-4 rounded-full bg-background flex items-center justify-center">
+                 <Button size="lg" onClick={handleSpin} className="h-24 w-24 rounded-full text-xl font-bold bg-primary hover:bg-primary/90 shadow-lg">SPIN</Button>
+              </div>
+            </div>
+          </div>
         ) : (
-            <div className="my-8 flex flex-col items-center justify-center h-64">
+            <div className="my-8 flex flex-col items-center justify-center h-64 md:h-80">
                 <p className="text-muted-foreground">You've won:</p>
                 <p className="text-6xl font-bold text-primary my-4">Kshs {prize}</p>
                 <div className="flex items-center gap-2 text-green-500">
