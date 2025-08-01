@@ -19,7 +19,7 @@ export default function UpgradePage() {
     }, []);
 
     const planFeatures = (plan: Plan) => {
-        const minDaily = 150 * plan.dailySurvey;
+        const minDaily = 100 * plan.dailySurvey;
         const maxDaily = 300 * plan.dailySurvey;
         const minMonthly = minDaily * 30;
         const maxMonthly = maxDaily * 30;
@@ -79,3 +79,4 @@ export default function UpgradePage() {
         </div>
     );
 }
+
