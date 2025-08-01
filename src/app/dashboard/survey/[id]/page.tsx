@@ -85,7 +85,7 @@ export default function SurveyPage() {
                     width: '100%',
                     videoId: videoId,
                     playerVars: {
-                        'autoplay': 0, // Should be 0, we control play via API
+                        'autoplay': 0, 
                         'controls': 1,
                         'rel': 0,
                     },
