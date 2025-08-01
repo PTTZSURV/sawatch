@@ -21,6 +21,7 @@ export default function SurveyPage() {
     const [timeLeft, setTimeLeft] = useState(15);
     const [claimed, setClaimed] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const videoRef = useRef<HTMLVideoElement>(null);
     const hlsRef = useRef<Hls | null>(null);
 
@@ -68,18 +69,36 @@ export default function SurveyPage() {
         const video = videoRef.current;
         if (!video || !survey) return;
 
-        if (Hls.isSupported()) {
-            if (hlsRef.current) {
-                hlsRef.current.destroy();
+        const setupHls = () => {
+            if (Hls.isSupported()) {
+                if (hlsRef.current) {
+                    hlsRef.current.destroy();
+                }
+                const hls = new Hls();
+                hlsRef.current = hls;
+                hls.loadSource(survey.surveyVideoUrl);
+                hls.attachMedia(video);
+                hls.on(Hls.Events.MANIFEST_PARSED, () => {
+                    setIsLoading(false);
+                });
+                hls.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        console.error('HLS fatal error:', data);
+                        setIsLoading(false); // Stop loading on fatal error
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = survey.surveyVideoUrl;
+                video.addEventListener('loadedmetadata', () => {
+                    setIsLoading(false);
+                });
+            } else {
+                 setIsLoading(false);
             }
-            const hls = new Hls();
-            hlsRef.current = hls;
-            hls.loadSource(survey.surveyVideoUrl);
-            hls.attachMedia(video);
-        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-            video.src = survey.surveyVideoUrl;
-        }
+        };
 
+        setupHls();
+        
         const handlePlay = () => setIsPlaying(true);
         const handlePause = () => setIsPlaying(false);
         const handleTimeUpdate = () => {
@@ -131,8 +150,14 @@ export default function SurveyPage() {
                     <CardTitle className="font-headline text-2xl">{survey.surveyCategory}</CardTitle>
                     <CardDescription>Watch the video for 15 seconds to earn Kshs {survey.surveyAmount}</CardDescription>
                 </CardHeader>
-                <CardContent className="relative">
-                     <div className="aspect-video bg-black rounded-lg mb-4 relative">
+                <CardContent>
+                     <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
+                        {isLoading && (
+                             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black bg-opacity-50 z-10">
+                                <Loader2 className="h-10 w-10 animate-spin text-white" />
+                                <p className="text-white mt-2">Loading Video...</p>
+                            </div>
+                        )}
                         <video 
                             ref={videoRef}
                             controls
@@ -193,3 +218,4 @@ export default function SurveyPage() {
         </div>
     );
 }
+
