@@ -2,59 +2,59 @@
     "surveys": [
         {
             "surveyId": "1",
-            "surveyCategory": "Entertainment",
+            "surveyCategory": "Product Review",
             "surveyPaid": false,
-            "surveyAmount": 25,
-            "surveyVideoUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+            "surveyAmount": 35,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
         },
         {
             "surveyId": "2",
-            "surveyCategory": "Technology Review",
+            "surveyCategory": "Market Research",
             "surveyPaid": true,
             "surveyAmount": 50,
-            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=QH2-TGUlwu4"
         },
         {
             "surveyId": "3",
-            "surveyCategory": "Product Advertisement",
+            "surveyCategory": "Brand Awareness",
             "surveyPaid": true,
-            "surveyAmount": 40,
-            "surveyVideoUrl": "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+            "surveyAmount": 45,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=3tmd-ClpJxA"
         },
         {
             "surveyId": "4",
-            "surveyCategory": "Lifestyle Vlog",
+            "surveyCategory": "Entertainment",
             "surveyPaid": true,
-            "surveyAmount": 35,
-            "surveyVideoUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+            "surveyAmount": 40,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=Sks_1I7P1wA"
         },
         {
             "surveyId": "5",
-            "surveyCategory": "Educational Content",
+            "surveyCategory": "Technology",
             "surveyPaid": true,
-            "surveyAmount": 60,
-            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+            "surveyAmount": 55,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=Y6aYx_l266k"
         },
         {
             "surveyId": "6",
-            "surveyCategory": "Travel Highlights",
+            "surveyCategory": "Lifestyle",
             "surveyPaid": true,
-            "surveyAmount": 45,
-            "surveyVideoUrl": "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+            "surveyAmount": 30,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=6h6494qA8g8"
         },
-        {
+         {
             "surveyId": "7",
-            "surveyCategory": "Gaming Stream",
+            "surveyCategory": "Product Review",
             "surveyPaid": true,
-            "surveyAmount": 55,
-            "surveyVideoUrl": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+            "surveyAmount": 60,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=s_w-y7t-L-I"
         },
         {
             "surveyId": "8",
-            "surveyCategory": "Cooking Show",
+            "surveyCategory": "Market Research",
             "surveyPaid": true,
-            "surveyAmount": 30,
-            "surveyVideoUrl": "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8"
+            "surveyAmount": 48,
+            "surveyVideoUrl": "https://www.youtube.com/watch?v=4xDzrQpsaUE"
         }
     ]
 }
