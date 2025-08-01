@@ -174,11 +174,13 @@ export default function SurveyPage() {
 
     const progress = survey && isPlaying ? ((15 - timeLeft) / 15) * 100 : 0;
     
-    if (!survey) return (
-        <div className="flex items-center justify-center h-full">
-            <p>Loading survey...</p>
-        </div>
-    );
+    if (!survey) {
+        return (
+            <div className="flex items-center justify-center h-full">
+                <p>Loading survey...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="max-w-4xl mx-auto">
@@ -212,6 +214,7 @@ export default function SurveyPage() {
                                     fill
                                     style={{objectFit: "cover"}}
                                     className="rounded-lg -z-10"
+                                    data-ai-hint="video thumbnail"
                                 />
                                 <PlayCircle className="h-20 w-20 text-white/80" />
                             </div>
