@@ -78,8 +78,7 @@ export default function SurveyPage() {
 
     useEffect(() => {
         if (videoReady && videoId) {
-            // This function will be called by the YouTube API script
-            (window as any).onYouTubeIframeAPIReady = () => {
+            const onYouTubeIframeAPIReady = () => {
                 if (!playerRef.current) {
                     playerRef.current = new (window as any).YT.Player('youtube-player', {
                         height: '100%',
@@ -96,10 +95,11 @@ export default function SurveyPage() {
                     });
                 }
             };
-
-            // If the script is already loaded, call the function directly
-            if (window.YT && window.YT.Player && !playerRef.current) {
-                (window as any).onYouTubeIframeAPIReady();
+            
+            if (window.YT && window.YT.Player) {
+                onYouTubeIframeAPIReady();
+            } else {
+                (window as any).onYouTubeIframeAPIReady = onYouTubeIframeAPIReady;
             }
         }
     }, [videoReady, videoId]);
@@ -171,10 +171,8 @@ export default function SurveyPage() {
                 </CardHeader>
                 <CardContent className="relative">
                      <div className="aspect-video bg-black rounded-lg mb-4 relative">
-                        {/* The div for the YouTube player */}
                         <div id="youtube-player" className="w-full h-full rounded-lg" />
                         
-                        {/* Overlay with custom play button */}
                         {!isPlaying && (
                             <div 
                                 className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg cursor-pointer"
