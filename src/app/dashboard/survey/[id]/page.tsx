@@ -66,9 +66,10 @@ export default function SurveyPage() {
     }, [id, getSurvey]);
     
     const handleClaim = useCallback(() => {
+        // Add a guard to ensure it can only be claimed once
         setClaimed(prev => {
-            if (prev) return true; // Already claimed, do nothing
-            
+            if (prev) return true; 
+
             if (timerRef.current) {
                 clearInterval(timerRef.current);
                 timerRef.current = null;
@@ -97,8 +98,8 @@ export default function SurveyPage() {
         timerRef.current = setInterval(() => {
             setTimeLeft(prevTime => {
                 if (prevTime <= 1) {
-                    if (timerRef.current) clearInterval(timerRef.current!);
-                    handleClaim();
+                    if(timerRef.current) clearInterval(timerRef.current);
+                    handleClaim(); // Claim only when timer hits 0
                     return 0;
                 }
                 return prevTime - 1;
@@ -147,19 +148,20 @@ export default function SurveyPage() {
         if (!survey) return;
 
         const setupPlayer = () => {
+            if (!(window as any).YT || !(window as any).YT.Player) return;
             if (!playerRef.current) {
                 createPlayer();
             }
         };
 
-        (window as any).onYouTubeIframeAPIReady = () => {
-             setupPlayer();
-        };
-
         if (!(window as any).YT || !(window as any).YT.Player) {
             const tag = document.createElement('script');
             tag.src = "https://www.youtube.com/iframe_api";
-            document.head.appendChild(tag);
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode!.insertBefore(tag, firstScriptTag);
+             (window as any).onYouTubeIframeAPIReady = () => {
+                setupPlayer();
+            };
         } else {
             setupPlayer();
         }
@@ -173,9 +175,6 @@ export default function SurveyPage() {
                     console.error("Error destroying youtube player on unmount", e);
                 }
                 playerRef.current = null;
-            }
-            if ((window as any).onYouTubeIframeAPIReady) {
-                (window as any).onYouTubeIframeAPIReady = null;
             }
         };
     }, [survey, createPlayer, stopTimer]);
