@@ -33,7 +33,7 @@ const USED_CODES_STORAGE_KEY = 'usedMpesaCodes';
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
     const router = useRouter();
-    const { setPlan } = useUser();
+    const { setPlan, addPoints } = useUser();
     const { toast } = useToast();
     const [planDetails, setPlanDetails] = useState<Plan | null>(null);
     const [paymentDetails, setPaymentDetails] = useState<PaymentDetails | null>(null);
@@ -88,10 +88,15 @@ export default function UpgradePlanDetailsPage() {
                 usedCodes.push(validationResult.transactionCode);
                 localStorage.setItem(USED_CODES_STORAGE_KEY, JSON.stringify(usedCodes));
                 
+                const planPrice = parseInt(planDetails.price, 10);
+                if (!isNaN(planPrice)) {
+                    addPoints(planPrice);
+                }
+
                 setPlan(planDetails.planName);
                 toast({
                     title: "Upgrade Successful!",
-                    description: `You are now on the ${planDetails.planName} plan.`,
+                    description: `You are now on the ${planDetails.planName} plan. ${planPrice} points have been added to your loyalty balance.`,
                     variant: 'default',
                 });
                 router.push('/dashboard');
