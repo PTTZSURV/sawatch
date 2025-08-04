@@ -21,6 +21,7 @@ interface UserContextType {
   setPlan: (plan: string) => void;
   withdraw: (amount: number) => void;
   withdrawReferrals: () => void;
+  redeemPoints: () => void;
   balance: number | undefined;
   points: number | undefined;
   plan: string | undefined;
@@ -304,6 +305,21 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         });
     }, []);
 
+    const redeemPoints = useCallback(() => {
+        setUser(currentUser => {
+            if (currentUser && currentUser.points > 0) {
+                const updatedUser = {
+                    ...currentUser,
+                    balance: currentUser.balance + currentUser.points,
+                    points: 0,
+                };
+                saveUser(updatedUser);
+                return updatedUser;
+            }
+            return currentUser;
+        });
+    }, []);
+
     const value: UserContextType = {
         user,
         isAuthenticated,
@@ -319,6 +335,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setPlan,
         withdraw,
         withdrawReferrals,
+        redeemPoints,
         balance: user?.balance,
         points: user?.points,
         plan: user?.plan,

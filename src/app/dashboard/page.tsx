@@ -1,11 +1,11 @@
 
 'use client';
 import { useUser } from '@/contexts/UserContext';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift, Award } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   Dialog,
@@ -44,7 +44,7 @@ function getYouTubeID(url: string): string | null {
 }
 
 export default function DashboardPage() {
-    const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings } = useUser();
+    const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings, redeemPoints } = useUser();
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -131,7 +131,7 @@ export default function DashboardPage() {
         const currentPlan = plans.find(p => p.planName === plan);
         return {
             surveyLimit: currentPlan?.dailySurvey || 1,
-            minWithdrawal: currentPlan?.minimumWithdrawal || 4500,
+            minWithdrawal: currentPlan?.minimumWithdrawal || 3000,
         };
     }, [plan, plans]);
 
@@ -206,6 +206,16 @@ export default function DashboardPage() {
         }, 1500)
 
     }
+    
+    const handleRedeemPoints = () => {
+        if (!points || points <= 0) return;
+        const redeemedPoints = points;
+        redeemPoints();
+        toast({
+            title: "Points Redeemed!",
+            description: `Kshs ${redeemedPoints.toFixed(2)} has been added to your main balance.`,
+        });
+    };
 
     return (
         <div className="space-y-8">
@@ -296,14 +306,19 @@ export default function DashboardPage() {
                         <p className="text-2xl font-bold">Kshs {referralEarnings?.toFixed(2) || '0.00'}</p>
                     </CardContent>
                 </Card>
-                 <Card>
+                 <Card className="flex flex-col">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Loyalty Points</CardTitle>
-                        <span className="text-muted-foreground">Pts</span>
+                        <Award className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">{points}</p>
+                        <p className="text-2xl font-bold">Kshs {points?.toFixed(2) || '0.00'}</p>
                     </CardContent>
+                    <CardFooter className="mt-auto">
+                        <Button onClick={handleRedeemPoints} disabled={!points || points <= 0} className="w-full">
+                            <Award className="mr-2" /> Redeem
+                        </Button>
+                    </CardFooter>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -418,4 +433,5 @@ export default function DashboardPage() {
 
 
     
+
 
