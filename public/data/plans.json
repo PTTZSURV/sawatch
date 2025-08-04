@@ -1,3 +1,4 @@
+
 {
     "surveyPlans": [
         {
@@ -12,21 +13,21 @@
             "dailySurvey": 4,
             "minimumWithdrawal": 5500,
             "earningPerSurvey": "50 - 600",
-            "price": "150"
+            "price": "300"
         },
         {
             "planName": "Business Premium",
             "dailySurvey": 6,
             "minimumWithdrawal": 5500,
             "earningPerSurvey": "50 - 700",
-            "price": "300"
+            "price": "600"
         },
         {
             "planName": "Business Expert",
             "dailySurvey": 10,
             "minimumWithdrawal": 5500,
             "earningPerSurvey": "50 - 1000",
-            "price": "450"
+            "price": "1200"
         }
     ],
     "mpesaPaymentDetails": {
