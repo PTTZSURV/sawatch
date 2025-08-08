@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift, Star } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift, Star, Download } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   Dialog,
@@ -41,6 +41,48 @@ function getYouTubeID(url: string): string | null {
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
     const match = url.match(regExp);
     return (match && match[2].length === 11) ? match[2] : null;
+}
+
+function InstallPWAButton() {
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallClick = () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      installPrompt.userChoice.then((choiceResult: { outcome: string }) => {
+        if (choiceResult.outcome === 'accepted') {
+          console.log('User accepted the install prompt');
+        } else {
+          console.log('User dismissed the install prompt');
+        }
+        setInstallPrompt(null);
+      });
+    }
+  };
+
+  if (!installPrompt) {
+    return null;
+  }
+
+  return (
+    <Button onClick={handleInstallClick} variant="outline">
+      <Download className="mr-2 h-4 w-4" />
+      Install App
+    </Button>
+  );
 }
 
 export default function DashboardPage() {
@@ -221,46 +263,49 @@ export default function DashboardPage() {
         <div className="space-y-8">
             <div className="flex flex-wrap gap-4 justify-between items-center">
                 <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
-                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                    <DialogTrigger asChild>
-                        <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Withdraw Earnings</Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Withdraw Earnings</DialogTitle>
-                            <DialogDescription>
-                                Enter the amount you wish to withdraw. Funds will be sent to your M-PESA.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4 py-4">
-                            <div className="flex justify-between">
-                                <span>Current Balance:</span><span className="font-bold">Kshs {balance?.toFixed(2)}</span>
+                <div className="flex gap-2">
+                    <InstallPWAButton />
+                    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                        <DialogTrigger asChild>
+                            <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Withdraw Earnings</Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Withdraw Earnings</DialogTitle>
+                                <DialogDescription>
+                                    Enter the amount you wish to withdraw. Funds will be sent to your M-PESA.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4 py-4">
+                                <div className="flex justify-between">
+                                    <span>Current Balance:</span><span className="font-bold">Kshs {balance?.toFixed(2)}</span>
+                                </div>
+                                 <div className="flex justify-between">
+                                    <span>Minimum Withdrawal:</span><span className="font-bold">Kshs {minWithdrawal}</span>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="amount">Amount to withdraw</Label>
+                                    <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
+                                </div>
+                                {withdrawalError && (
+                                    <Alert variant="destructive">
+                                        <AlertDescription>{withdrawalError}</AlertDescription>
+                                    </Alert>
+                                )}
                             </div>
-                             <div className="flex justify-between">
-                                <span>Minimum Withdrawal:</span><span className="font-bold">Kshs {minWithdrawal}</span>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="amount">Amount to withdraw</Label>
-                                <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
-                            </div>
-                            {withdrawalError && (
-                                <Alert variant="destructive">
-                                    <AlertDescription>{withdrawalError}</AlertDescription>
-                                </Alert>
-                            )}
-                        </div>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button type="button" variant="secondary" disabled={isWithdrawing}>
-                                Cancel
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button type="button" variant="secondary" disabled={isWithdrawing}>
+                                    Cancel
+                                    </Button>
+                                </DialogClose>
+                                <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount}>
+                                    {isWithdrawing ? <Loader2 className="animate-spin" /> : "Request Withdrawal" }
                                 </Button>
-                            </DialogClose>
-                            <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount}>
-                                {isWithdrawing ? <Loader2 className="animate-spin" /> : "Request Withdrawal" }
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </div>
             </div>
 
             {/* Notification Section */}
@@ -433,6 +478,7 @@ export default function DashboardPage() {
 
 
     
+
 
 
 
