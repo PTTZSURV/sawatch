@@ -30,7 +30,7 @@ export function DashboardSidebar() {
         <aside className="w-full bg-card flex-col p-4 flex">
             <div className="flex items-center gap-2 mb-8">
                 <Logo className="h-8 w-8" />
-                <span className="text-2xl font-bold font-headline">WatchEarn</span>
+                <span className="text-2xl font-bold font-headline">PesaWatch</span>
             </div>
             <nav className="flex-1 flex flex-col gap-2">
                 {navItems.map((item) => (
@@ -46,6 +46,7 @@ export function DashboardSidebar() {
                 ))}
             </nav>
             <div className="flex flex-col gap-2">
+                <InstallPWA />
                 <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     Logout

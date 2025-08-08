@@ -9,7 +9,7 @@ import { useUser } from '@/contexts/UserContext';
 import { Logo } from '@/components/Logo';
 
 const splashScreens = [
-  { text: 'Welcome to WatchEarn' },
+  { text: 'Welcome to PesaWatch' },
   { text: 'Earn up to Kshs 30,000 Monthly' },
   { text: 'Earn from home', button: true },
 ];

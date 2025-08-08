@@ -9,22 +9,22 @@ import Script from 'next/script';
 
 
 export const metadata: Metadata = {
-  title: 'WatchEarn - Earn Money Watching Videos in Kenya',
-  description: 'Join WatchEarn to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
-  keywords: ['WatchEarn', 'earn money online', 'Kenya', 'M-PESA', 'watch videos for money', 'paid surveys', 'online jobs Kenya'],
-  authors: [{ name: 'WatchEarn' }],
+  title: 'PesaWatch - Earn Money Watching Videos in Kenya',
+  description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
+  keywords: ['PesaWatch', 'earn money online', 'Kenya', 'M-PESA', 'watch videos for money', 'paid surveys', 'online jobs Kenya'],
+  authors: [{ name: 'PesaWatch' }],
   manifest: "/manifest.json",
   openGraph: {
-    title: 'WatchEarn - Earn Money Watching Videos in Kenya',
-    description: 'Join WatchEarn to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
+    title: 'PesaWatch - Earn Money Watching Videos in Kenya',
+    description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
     url: 'https://pesawatch.com', // Replace with your actual domain
-    siteName: 'WatchEarn',
+    siteName: 'PesaWatch',
     images: [
       {
         url: 'https://placehold.co/1200x630.png', // Replace with your actual OG image URL
         width: 1200,
         height: 630,
-        alt: 'WatchEarn - Earn Money Online in Kenya',
+        alt: 'PesaWatch - Earn Money Online in Kenya',
       },
     ],
     locale: 'en_US',
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'WatchEarn - Earn Money Watching Videos in Kenya',
-    description: 'Join WatchEarn to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
+    title: 'PesaWatch - Earn Money Watching Videos in Kenya',
+    description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
     // images: ['https://placehold.co/1200x630.png'], // Replace with your actual Twitter image URL
   },
   robots: {

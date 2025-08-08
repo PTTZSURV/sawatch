@@ -10,8 +10,7 @@ export function InstallPWA() {
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (event: Event) => {
-      // Don't prevent default, allow browser to show the install prompt.
-      // event.preventDefault();
+      event.preventDefault();
       setInstallPrompt(event);
     };
 
@@ -36,9 +35,6 @@ export function InstallPWA() {
     }
   };
 
-  // The button is no longer the primary way to install, but can be kept as a fallback.
-  // Or it can be removed entirely if we only want the browser banner.
-  // For now, let's keep it but it won't prevent the browser's default UI.
   if (!installPrompt) {
     return null;
   }

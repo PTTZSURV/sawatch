@@ -9,7 +9,7 @@ export function Header() {
       <div className="container mx-auto flex justify-between items-center h-16 px-4">
         <Link href="/home" className="flex items-center gap-2">
           <Logo className="h-8 w-8" />
-          <span className="text-xl font-bold font-headline">WatchEarn</span>
+          <span className="text-xl font-bold font-headline">PesaWatch</span>
         </Link>
         <nav className="flex items-center gap-4">
           <Link href="/login">

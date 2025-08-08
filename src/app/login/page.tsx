@@ -92,7 +92,7 @@ export default function AuthPage() {
             <div className="text-center mb-6">
                 <Link href="/home" className="inline-flex items-center gap-2">
                     <Logo className="h-8 w-8 text-primary" />
-                    <span className="text-2xl font-bold font-headline">WatchEarn</span>
+                    <span className="text-2xl font-bold font-headline">PesaWatch</span>
                 </Link>
             </div>
             <Tabs defaultValue="login" className="w-full">

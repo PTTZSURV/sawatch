@@ -93,7 +93,7 @@ export default function DashboardLayout({
               </Sheet>
                <Link href="/dashboard" className="flex items-center gap-2">
                   <Logo className="h-8 w-8" />
-                  <span className="text-xl font-bold font-headline">WatchEarn</span>
+                  <span className="text-xl font-bold font-headline">PesaWatch</span>
                </Link>
           </header>
           <main className="flex-1 p-4 md:p-8 overflow-auto">
