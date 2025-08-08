@@ -4,6 +4,9 @@ export interface AdConfig {
     enabled: boolean;
     url: string;
     imageUrl: string;
+    headline?: string;
+    body?: string;
+    cta?: string;
 }
 
 export interface NativeAdConfig extends AdConfig {

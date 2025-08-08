@@ -38,14 +38,15 @@ export function AdInterstitial({ ad, onClose }: AdInterstitialProps) {
     return null;
   }
   
-  const handleAdClick = () => {
+  const handleAdClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
     window.open(ad.url, '_blank');
     onClose();
   }
 
   return (
-    <div className="fixed inset-0 z-[101] bg-black/80 flex items-center justify-center animate-in fade-in-50">
-      <div className="relative bg-background rounded-lg shadow-xl overflow-hidden w-[90vw] max-w-sm h-[80vh] max-h-lg flex flex-col">
+    <div className="fixed inset-0 z-[101] bg-black/80 flex items-center justify-center animate-in fade-in-50" onClick={onClose}>
+      <div className="relative bg-background rounded-lg shadow-xl overflow-hidden w-[90vw] max-w-sm h-auto flex flex-col" onClick={(e) => e.stopPropagation()}>
           <div className="absolute top-2 right-2 z-10">
               {canClose ? (
                  <Button variant="ghost" size="icon" onClick={onClose} className="bg-black/50 text-white hover:bg-black/70 hover:text-white h-8 w-8 rounded-full">
@@ -57,14 +58,20 @@ export function AdInterstitial({ ad, onClose }: AdInterstitialProps) {
                 </div>
               )}
           </div>
-        <div className="flex-grow relative cursor-pointer" onClick={handleAdClick}>
+        <div className="relative aspect-video">
             <Image
               src={ad.imageUrl}
-              alt="Advertisement"
+              alt={ad.headline || "Advertisement"}
               layout="fill"
               objectFit="cover"
-              className="w-full h-full"
             />
+        </div>
+        <div className="p-4 text-center">
+            <h3 className="text-lg font-bold">{ad.headline}</h3>
+            <p className="text-muted-foreground text-sm mt-1 mb-4">{ad.body}</p>
+            <Button className="w-full" onClick={handleAdClick}>
+                {ad.cta || 'Install'}
+            </Button>
         </div>
       </div>
     </div>
