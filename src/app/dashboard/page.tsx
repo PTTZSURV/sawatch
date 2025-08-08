@@ -224,7 +224,7 @@ export default function DashboardPage() {
                 <div className="flex gap-2">
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                         <DialogTrigger asChild>
-                            <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Withdraw Earnings</Button>
+                            <Button>Withdraw Earnings</Button>
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader>
@@ -429,3 +429,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    

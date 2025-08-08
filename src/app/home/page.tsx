@@ -21,7 +21,7 @@ export default function HomePage() {
             Join thousands of Kenyans earning real cash from the comfort of their homes. It's simple, fun, and rewarding.
           </p>
           <Link href="/login">
-            <Button size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button size="lg">
               Start Earning Now
             </Button>
           </Link>
@@ -92,3 +92,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    

@@ -10,8 +10,9 @@ export function InstallPWA() {
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event);
+      // Don't show the banner.
+      // event.preventDefault();
+      // setInstallPrompt(event);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -46,3 +47,5 @@ export function InstallPWA() {
     </Button>
   );
 }
+
+    
