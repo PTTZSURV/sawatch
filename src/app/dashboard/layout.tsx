@@ -5,11 +5,12 @@ import { useEffect } from 'react';
 import { useUser } from '@/contexts/UserContext';
 import { DashboardSidebar } from '@/components/DashboardSidebar';
 import { Button } from '@/components/ui/button';
-import { Menu, Wallet } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import Script from 'next/script';
+import { Logo } from '@/components/Logo';
 
 
 export default function DashboardLayout({
@@ -91,8 +92,8 @@ export default function DashboardLayout({
                   </SheetContent>
               </Sheet>
                <Link href="/dashboard" className="flex items-center gap-2">
-                  <Wallet className="h-6 w-6 text-primary" />
-                  <span className="text-xl font-bold font-headline">PesaWatch</span>
+                  <Logo className="h-8 w-8" />
+                  <span className="text-xl font-bold font-headline">WatchEarn</span>
                </Link>
           </header>
           <main className="flex-1 p-4 md:p-8 overflow-auto">

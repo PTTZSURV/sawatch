@@ -8,11 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser } from '@/contexts/UserContext';
-import { Loader2, Wallet } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Logo } from '@/components/Logo';
 
 export default function AuthPage() {
     const router = useRouter();
@@ -90,8 +91,8 @@ export default function AuthPage() {
         <div className="w-full max-w-md">
             <div className="text-center mb-6">
                 <Link href="/home" className="inline-flex items-center gap-2">
-                    <Wallet className="h-8 w-8 text-primary" />
-                    <span className="text-2xl font-bold font-headline">PesaWatch</span>
+                    <Logo className="h-8 w-8 text-primary" />
+                    <span className="text-2xl font-bold font-headline">WatchEarn</span>
                 </Link>
             </div>
             <Tabs defaultValue="login" className="w-full">
@@ -118,7 +119,7 @@ export default function AuthPage() {
                             </div>
                         </CardContent>
                         <CardFooter>
-                            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isLoading}>
+                            <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={isLoading}>
                                 {isLoading ? <Loader2 className="animate-spin" /> : "Login"}
                             </Button>
                         </CardFooter>
@@ -152,7 +153,7 @@ export default function AuthPage() {
                             </div>
                         </CardContent>
                         <CardFooter>
-                            <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isLoading}>
+                            <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={isLoading}>
                                  {isLoading ? <Loader2 className="animate-spin" /> : "Sign Up"}
                             </Button>
                         </CardFooter>

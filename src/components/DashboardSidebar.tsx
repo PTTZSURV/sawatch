@@ -3,10 +3,11 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Tv, Shield, LogOut, Wallet, Gift } from 'lucide-react';
+import { Home, Tv, Shield, LogOut, Gift } from 'lucide-react';
 import { Button } from './ui/button';
 import { useUser } from '@/contexts/UserContext';
 import { InstallPWA } from './InstallPWA';
+import { Logo } from './Logo';
 
 const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -28,8 +29,8 @@ export function DashboardSidebar() {
     <div className="flex h-full flex-col">
         <aside className="w-full bg-card flex-col p-4 flex">
             <div className="flex items-center gap-2 mb-8">
-                <Wallet className="h-8 w-8 text-primary" />
-                <span className="text-2xl font-bold font-headline">PesaWatch</span>
+                <Logo className="h-8 w-8" />
+                <span className="text-2xl font-bold font-headline">WatchEarn</span>
             </div>
             <nav className="flex-1 flex flex-col gap-2">
                 {navItems.map((item) => (

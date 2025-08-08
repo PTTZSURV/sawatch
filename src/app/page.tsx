@@ -4,11 +4,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Wallet, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useUser } from '@/contexts/UserContext';
+import { Logo } from '@/components/Logo';
 
 const splashScreens = [
-  { text: 'Welcome to PesaWatch' },
+  { text: 'Welcome to WatchEarn' },
   { text: 'Earn up to Kshs 30,000 Monthly' },
   { text: 'Earn from home', button: true },
 ];
@@ -65,7 +66,7 @@ export default function SplashPage() {
         <div className={`transition-opacity duration-500 ${visible ? 'opacity-100' : 'opacity-0'} text-center`}>
             <div className="mb-6">
                 <div className="bg-primary text-primary-foreground rounded-full p-4 inline-block">
-                    <Wallet className="h-12 w-12" />
+                    <Logo className="h-12 w-12" />
                 </div>
             </div>
             <h1 className="text-4xl md:text-5xl font-headline mb-4 text-primary">
@@ -78,7 +79,7 @@ export default function SplashPage() {
             <Button
               onClick={handleGetStarted}
               size="lg"
-              className="bg-accent text-accent-foreground hover:bg-accent/90"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Get Started
             </Button>

@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   name: 'validatePaymentPrompt',
   input: {schema: ValidatePaymentInputSchema},
   output: {schema: ValidatePaymentOutputSchema},
-  prompt: `You are a payment validation expert for a service called PesaWatch.
+  prompt: `You are a payment validation expert for a service called WatchEarn.
 Your task is to validate an M-PESA payment confirmation message and extract its unique transaction code.
 
 A valid message must meet the following criteria:
