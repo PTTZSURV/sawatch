@@ -17,7 +17,7 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
-import { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Survey, Plan, Ad, AdType, InterstitialAdConfig, NativeAdConfig, AdConfig } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
