@@ -1,284 +1,110 @@
+
 {
-    "surveys": [
-        {
-            "surveyId": "1",
-            "surveyCategory": "Cybercrime AD",
-            "surveyPaid": false,
-            "surveyAmount": 154,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=ZBS0e2azeug"
+  "surveys": [
+    {
+      "surveyId": "1",
+      "surveyCategory": "Entertainment Buzz",
+      "surveyPaid": false,
+      "surveyAmount": 30,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+       "ads": {
+        "interstitial": {
+          "enabled": true,
+          "imageUrl": "https://placehold.co/480x800.png",
+          "url": "https://example.com/interstitial-ad",
+          "countdown": 5
         },
-        {
-            "surveyId": "2",
-            "surveyCategory": "Mobile Consumer Survey",
-            "surveyPaid": true,
-            "surveyAmount": 109,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=nwXpTMnkwno"
-        },
-        {
-            "surveyId": "3",
-            "surveyCategory": "Bank that backs you",
-            "surveyPaid": true,
-            "surveyAmount": 106,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=3DSeauqrIpI"
-        },
-        {
-            "surveyId": "4",
-            "surveyCategory": "Snickers Advert",
-            "surveyPaid": true,
-            "surveyAmount": 115,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=qIVDxL2lgN4"
-        },
-        {
-            "surveyId": "5",
-            "surveyCategory": "Colgate Nigeria",
-            "surveyPaid": true,
-            "surveyAmount": 126,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=fPnCBbttMV8"
-        },
-        {
-            "surveyId": "6",
-            "surveyCategory": "Nike: Find Your Greatness",
-            "surveyPaid": true,
-            "surveyAmount": 170,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=WYP9AGtLvRg"
-        },
-        {
-            "surveyId": "7",
-            "surveyCategory": "UCI Health",
-            "surveyPaid": true,
-            "surveyAmount": 130,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=P3m-g-aXz50"
-        },
-        {
-            "surveyId": "8",
-            "surveyCategory": "Chase & Marshal",
-            "surveyPaid": true,
-            "surveyAmount": 148,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=7bBXuRyXdoc"
-        },
-        {
-            "surveyId": "9",
-            "surveyCategory": "Love Mondays",
-            "surveyPaid": false,
-            "surveyAmount": 173,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=OK9wrfMoP-Y"
-        },
-        {
-            "surveyId": "10",
-            "surveyCategory": "Your Money Loves",
-            "surveyPaid": true,
-            "surveyAmount": 170,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=nGNC9vp8qTM"
-        },
-        {
-            "surveyId": "11",
-            "surveyCategory": "Jam on Spotify",
-            "surveyPaid": true,
-            "surveyAmount": 145,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=3DYrvRn2Uy0"
-        },
-        {
-            "surveyId": "12",
-            "surveyCategory": "Cadbury Dairy Milk",
-            "surveyPaid": true,
-            "surveyAmount": 160,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=ZNRSHr3b4uA"
-        },
-        {
-            "surveyId": "13",
-            "surveyCategory": "Minute Maid Pulpy Orange",
-            "surveyPaid": true,
-            "surveyAmount": 155,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=rPWBY1wusQ4"
-        },
-        {
-            "surveyId": "14",
-            "surveyCategory": "Ed's Heinz Ad",
-            "surveyPaid": true,
-            "surveyAmount": 167,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=keOaQm6RpBg"
-        },
-        {
-            "surveyId": "15",
-            "surveyCategory": "Kit Kat Dancing Babies",
-            "surveyPaid": true,
-            "surveyAmount": 160,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=xTpv9lc_qMw"
-        },
-        {
-            "surveyId": "16",
-            "surveyCategory": "Oreo Bubbles Of Play",
-            "surveyPaid": true,
-            "surveyAmount": 148,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=oio3JCUhl5Q"
-        },
-        {
-            "surveyId": "17",
-            "surveyCategory": "Love Coca Cola",
-            "surveyPaid": false,
-            "surveyAmount": 135,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=VGa1imApfdg"
-        },
-        {
-            "surveyId": "18",
-            "surveyCategory": "Prinkles Advert",
-            "surveyPaid": true,
-            "surveyAmount": 150,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=aP2up9N6H-g"
-        },
-        {
-            "surveyId": "19",
-            "surveyCategory": "Temu App",
-            "surveyPaid": true,
-            "surveyAmount": 166,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=5Od0aOse1wc"
-        },
-        {
-            "surveyId": "20",
-            "surveyCategory": "SONY",
-            "surveyPaid": true,
-            "surveyAmount": 157,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=oYmU8Av_e84"
-        },
-        {
-            "surveyId": "21",
-            "surveyCategory": "Taste the Milky Mist",
-            "surveyPaid": true,
-            "surveyAmount": 155,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=HbCLCr-KZ8s"
-        },
-        {
-            "surveyId": "22",
-            "surveyCategory": "The Audi Q models",
-            "surveyPaid": true,
-            "surveyAmount": 130,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=4nfq18MG7Mo"
-        },
-        {
-            "surveyId": "23",
-            "surveyCategory": "McDonald's",
-            "surveyPaid": true,
-            "surveyAmount": 160,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=79phlhutGLg"
-        },
-        {
-            "surveyId": "24",
-            "surveyCategory": "OMO Ultimate Liquid",
-            "surveyPaid": true,
-            "surveyAmount": 148,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=msXEGrzkuCY"
-        },
-        {
-            "surveyId": "25",
-            "surveyCategory": "Shell V-Power Diesel",
-            "surveyPaid": false,
-            "surveyAmount": 135,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=K4y3S_N3qPo"
-        },
-        {
-            "surveyId": "26",
-            "surveyCategory": "Maasai Mara Park",
-            "surveyPaid": true,
-            "surveyAmount": 177,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=lw-RlAI_WPE"
-        },
-        {
-            "surveyId": "27",
-            "surveyCategory": "By The Yard",
-            "surveyPaid": true,
-            "surveyAmount": 175,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=SARjOKiGNX8"
-        },
-        {
-            "surveyId": "28",
-            "surveyCategory": "Lufthansa Airlines",
-            "surveyPaid": true,
-            "surveyAmount": 160,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=fOBVCGRYCyE"
-        },
-        {
-            "surveyId": "29",
-            "surveyCategory": "Google Pixel 9",
-            "surveyPaid": true,
-            "surveyAmount": 155,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=lJ7kr1ckgDE"
-        },
-        {
-            "surveyId": "30",
-            "surveyCategory": "Introducing Google Wind",
-            "surveyPaid": true,
-            "surveyAmount": 130,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=QAwL0O5nXe0"
-        },
-        {
-            "surveyId": "31",
-            "surveyCategory": "South Africa Awaits",
-            "surveyPaid": true,
-            "surveyAmount": 160,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=f-wndBMavuI"
-        },
-        {
-            "surveyId": "32",
-            "surveyCategory": "All Purpose Flour",
-            "surveyPaid": true,
-            "surveyAmount": 148,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=laj3okHimo8"
-        },
-        {
-            "surveyId": "33",
-            "surveyCategory": "Puppy Treats",
-            "surveyPaid": false,
-            "surveyAmount": 175,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=wEAZgqa0MT0"
-        },
-        {
-            "surveyId": "34",
-            "surveyCategory": "HDTV Digital Antenna",
-            "surveyPaid": true,
-            "surveyAmount": 150,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=aRdMVCVSHrw"
-        },
-        {
-            "surveyId": "35",
-            "surveyCategory": "Galaxy S25 Ultra",
-            "surveyPaid": true,
-            "surveyAmount": 145,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=kOcEK5TGXV8"
-        },
-        {
-            "surveyId": "36",
-            "surveyCategory": "Entertainment",
-            "surveyPaid": true,
-            "surveyAmount": 150,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=T4eoT7hD-TY"
-        },
-        {
-            "surveyId": "37",
-            "surveyCategory": "HP AI Companion",
-            "surveyPaid": true,
-            "surveyAmount": 155,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=qL7kr1ckgDE"
-        },
-        {
-            "surveyId": "38",
-            "surveyCategory": "Hisense",
-            "surveyPaid": true,
-            "surveyAmount": 130,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=p9B_oavY4Gw"
-        },
-        {
-            "surveyId": "39",
-            "surveyCategory": "Amazon Shipping",
-            "surveyPaid": true,
-            "surveyAmount": 60,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=PTXvuzFLYxE"
-        },
-        {
-            "surveyId": "40",
-            "surveyCategory": "Messy Burger from KFC",
-            "surveyPaid": true,
-            "surveyAmount": 148,
-            "surveyVideoUrl": "https://www.youtube.com/watch?v=Sr-0vUwhymM"
+        "banner": {
+            "enabled": true,
+            "imageUrl": "https://placehold.co/728x90.png",
+            "url": "https://example.com/banner-ad"
         }
-    ]
+      }
+    },
+    {
+      "surveyId": "2",
+      "surveyCategory": "Tech Trends",
+      "surveyPaid": true,
+      "surveyAmount": 45,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=tech-video-id",
+       "ads": {
+        "native": {
+          "enabled": true,
+          "headline": "Upgrade Your Tech Game!",
+          "body": "Discover the latest gadgets that will revolutionize your daily life. Click to explore.",
+          "cta": "Shop Now",
+          "imageUrl": "https://placehold.co/600x400.png",
+          "url": "https://example.com/native-ad-tech"
+        },
+         "banner": {
+            "enabled": true,
+            "imageUrl": "https://placehold.co/728x90.png",
+            "url": "https://example.com/banner-ad-2"
+        }
+      }
+    },
+    {
+      "surveyId": "3",
+      "surveyCategory": "Lifestyle & Fashion",
+      "surveyPaid": true,
+      "surveyAmount": 50,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=fashion-video-id"
+    },
+    {
+      "surveyId": "4",
+      "surveyCategory": "Health & Wellness",
+      "surveyPaid": true,
+      "surveyAmount": 55,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=health-video-id",
+       "ads": {
+         "interstitial": {
+          "enabled": true,
+          "imageUrl": "https://placehold.co/480x800.png",
+          "url": "https://example.com/interstitial-ad-2"
+        }
+      }
+    },
+    {
+      "surveyId": "5",
+      "surveyCategory": "Travel & Adventure",
+      "surveyPaid": true,
+      "surveyAmount": 60,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=travel-video-id"
+    },
+     {
+      "surveyId": "6",
+      "surveyCategory": "Food & Cooking",
+      "surveyPaid": true,
+      "surveyAmount": 40,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=food-video-id"
+    },
+    {
+      "surveyId": "7",
+      "surveyCategory": "Finance & Investing",
+      "surveyPaid": true,
+      "surveyAmount": 70,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=finance-video-id"
+    },
+    {
+      "surveyId": "8",
+      "surveyCategory": "DIY & Home Improvement",
+      "surveyPaid": true,
+      "surveyAmount": 48,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=diy-video-id"
+    },
+    {
+      "surveyId": "9",
+      "surveyCategory": "Sports Highlights",
+      "surveyPaid": true,
+      "surveyAmount": 52,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=sports-video-id"
+    },
+    {
+      "surveyId": "10",
+      "surveyCategory": "Gaming & eSports",
+      "surveyPaid": true,
+      "surveyAmount": 65,
+      "surveyVideoUrl": "https://www.youtube.com/watch?v=gaming-video-id"
+    }
+  ]
 }

@@ -1,11 +1,34 @@
 
 
+export interface AdConfig {
+    enabled: boolean;
+    url: string;
+    imageUrl: string;
+}
+
+export interface NativeAdConfig extends AdConfig {
+    headline: string;
+    body: string;
+    cta: string;
+}
+
+export interface InterstitialAdConfig extends AdConfig {
+    countdown?: number; // seconds before the close button is enabled
+}
+
+export interface SurveyAds {
+    native?: NativeAdConfig;
+    banner?: AdConfig;
+    interstitial?: InterstitialAdConfig;
+}
+
 export interface Survey {
   surveyId: string;
   surveyCategory: string;
   surveyPaid: boolean;
   surveyAmount: number;
   surveyVideoUrl: string;
+  ads?: SurveyAds;
 }
 
 export interface Plan {
