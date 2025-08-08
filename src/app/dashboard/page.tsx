@@ -244,6 +244,75 @@ export default function DashboardPage() {
     const nativeAd = ads.find(ad => ad.type === AdType.Native)?.config as NativeAdConfig;
     const bannerAd = ads.find(ad => ad.type === AdType.Banner)?.config as AdConfig;
     const interstitialAd = ads.find(ad => ad.type === AdType.Interstitial)?.config as InterstitialAdConfig;
+    
+    const surveyAndAdCards = useMemo(() => {
+        const elements: JSX.Element[] = [];
+        surveys.forEach((survey, index) => {
+             const isWatched = watchedSurveyIds?.includes(survey.surveyId);
+            const isLocked = index >= surveyLimit && !isWatched;
+            const isDisabled = isWatched || isLocked;
+            const videoId = getYouTubeID(survey.surveyVideoUrl);
+            const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : 'https://placehold.co/320x180.png';
+
+            elements.push(
+                <Card key={survey.surveyId}
+                    onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)}
+                    className={cn(
+                        "overflow-hidden flex flex-col group transition-all duration-300",
+                        isDisabled && !isLocked ? "opacity-60" : "cursor-pointer", // Removed pointer-events-none to allow click for interstitial
+                        isLocked ? "border-dashed" : "hover:shadow-lg hover:border-primary",
+                        isWatched && "border-green-500"
+                    )}>
+                    <div className="relative">
+                        <Image src={thumbnailUrl} alt={survey.surveyCategory} width={320} height={180} className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">
+                           {!isLocked && !isWatched && <PlayCircle className="h-12 w-12 text-white/70 group-hover:text-white transition-colors" />}
+                        </div>
+                        
+                        {isLocked && (
+                            <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white p-2 text-center">
+                                <Lock className="h-8 w-8 mb-2" />
+                                <span className="text-sm font-semibold">Upgrade to watch</span>
+                            </div>
+                        )}
+                         {isWatched && (
+                            <div className="absolute inset-0 bg-green-900/60 flex flex-col items-center justify-center text-white p-2 text-center">
+                                <CheckCircle className="h-8 w-8 mb-2" />
+                                <span className="text-sm font-semibold">Watched</span>
+                            </div>
+                        )}
+                        <div className="absolute top-2 right-2">
+                             {index === 0 && !survey.surveyPaid && !isLocked && !isWatched ? (
+                                <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
+                            ) : !survey.surveyPaid && !isLocked && !isWatched ? (
+                                 <Crown className="h-6 w-6 text-yellow-400 fill-yellow-400" />
+                            ) : null}
+                        </div>
+                    </div>
+                    <CardHeader className="flex-grow">
+                        <CardDescription>{survey.surveyCategory}</CardDescription>
+                        <CardTitle className="text-lg leading-tight">Earn Kshs {survey.surveyAmount}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="mt-auto">
+                         <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched || isLocked}>
+                            {isLocked ? <><Shield className="mr-2" /> Upgrade to Watch</> : isWatched ? <><CheckCircle className="mr-2" /> Watched</> : <><Video className="mr-2" /> Watch Video</>}
+                        </Button>
+                    </CardContent>
+                </Card>
+            );
+
+            // Inject native ad after every 3 videos
+            if ((index + 1) % 3 === 0 && nativeAd) {
+                elements.push(<div key={`native-ad-${index}`} className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><NativeAd ad={nativeAd} /></div>);
+            }
+            // Inject banner ad after 7 videos
+            if (index === 7 && bannerAd) {
+                 elements.push(<div key="banner-ad" className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><AdBanner ad={bannerAd} /></div>);
+            }
+        });
+        return elements;
+    }, [surveys, watchedSurveyIds, surveyLimit, nativeAd, bannerAd, handleSurveyClick]);
+
 
     return (
         <div className="space-y-8">
@@ -401,69 +470,7 @@ export default function DashboardPage() {
                 </div>
             ) : (
                 <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {surveys.map((survey, index) => {
-                        const isWatched = watchedSurveyIds?.includes(survey.surveyId);
-                        const isLocked = index >= surveyLimit && !isWatched;
-                        const isDisabled = isWatched || isLocked;
-                        const videoId = getYouTubeID(survey.surveyVideoUrl);
-                        const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : 'https://placehold.co/320x180.png';
-
-                        const surveyCard = (
-                            <Card key={survey.surveyId}
-                                onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)}
-                                className={cn(
-                                    "overflow-hidden flex flex-col group transition-all duration-300",
-                                    isDisabled && !isLocked ? "opacity-60" : "cursor-pointer", // Removed pointer-events-none to allow click for interstitial
-                                    isLocked ? "border-dashed" : "hover:shadow-lg hover:border-primary",
-                                    isWatched && "border-green-500"
-                                )}>
-                                <div className="relative">
-                                    <Image src={thumbnailUrl} alt={survey.surveyCategory} width={320} height={180} className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
-                                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors duration-300 flex items-center justify-center">
-                                       {!isLocked && !isWatched && <PlayCircle className="h-12 w-12 text-white/70 group-hover:text-white transition-colors" />}
-                                    </div>
-                                    
-                                    {isLocked && (
-                                        <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white p-2 text-center">
-                                            <Lock className="h-8 w-8 mb-2" />
-                                            <span className="text-sm font-semibold">Upgrade to watch</span>
-                                        </div>
-                                    )}
-                                     {isWatched && (
-                                        <div className="absolute inset-0 bg-green-900/60 flex flex-col items-center justify-center text-white p-2 text-center">
-                                            <CheckCircle className="h-8 w-8 mb-2" />
-                                            <span className="text-sm font-semibold">Watched</span>
-                                        </div>
-                                    )}
-                                    <div className="absolute top-2 right-2">
-                                         {index === 0 && !survey.surveyPaid && !isLocked && !isWatched ? (
-                                            <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">FREE</div>
-                                        ) : !survey.surveyPaid && !isLocked && !isWatched ? (
-                                             <Crown className="h-6 w-6 text-yellow-400 fill-yellow-400" />
-                                        ) : null}
-                                    </div>
-                                </div>
-                                <CardHeader className="flex-grow">
-                                    <CardDescription>{survey.surveyCategory}</CardDescription>
-                                    <CardTitle className="text-lg leading-tight">Earn Kshs {survey.surveyAmount}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="mt-auto">
-                                     <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched || isLocked}>
-                                        {isLocked ? <><Shield className="mr-2" /> Upgrade to Watch</> : isWatched ? <><CheckCircle className="mr-2" /> Watched</> : <><Video className="mr-2" /> Watch Video</>}
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                        );
-
-                        // Inject ads at specific positions
-                        if (index === 3 && nativeAd) {
-                            return <React.Fragment key="native-ad"><div className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><NativeAd ad={nativeAd} /></div>{surveyCard}</React.Fragment>;
-                        }
-                        if (index === 7 && bannerAd) {
-                             return <React.Fragment key="banner-ad"><div className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><AdBanner ad={bannerAd} /></div>{surveyCard}</React.Fragment>;
-                        }
-                        return surveyCard;
-                    })}
+                    {surveyAndAdCards}
                 </div>
             )}
         </div>

@@ -1,35 +1,36 @@
+
 {
-    "ads": [
-        {
-            "id": "native-ad-1",
-            "type": "native",
-            "config": {
-                "enabled": true,
-                "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
-                "imageUrl": "https://img.youtube.com/vi/vvr7R835juI/mqdefault.jpg",
-                "headline": "Surveyiss App",
-                "body": "Surveyiss is the ultimate app for earning rewards by sharing your opinions!",
-                "cta": "Install Now"
-            }
-        },
-        {
-            "id": "banner-ad-1",
-            "type": "banner",
-            "config": {
-                "enabled": true,
-                "url": "https://example.com/banner-ad-link",
-                "imageUrl": "https://placehold.co/728x90.png"
-            }
-        },
-        {
-            "id": "interstitial-ad-1",
-            "type": "interstitial",
-            "config": {
-                "enabled": true,
-                "url": "https://example.com/interstitial-ad-link",
-                "imageUrl": "https://placehold.co/300x400.png",
-                "countdown": 5
-            }
-        }
-    ]
+  "ads": [
+    {
+      "id": "native-ad-1",
+      "type": "native",
+      "config": {
+        "enabled": true,
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
+        "imageUrl": "https://img.youtube.com/vi/vvr7R835juI/mqdefault.jpg",
+        "headline": "Surveyiss App",
+        "body": "Surveyiss is the ultimate app for earning rewards by sharing your opinions!",
+        "cta": "Install Now"
+      }
+    },
+    {
+      "id": "banner-ad-1",
+      "type": "banner",
+      "config": {
+        "enabled": true,
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
+        "imageUrl": "https://placehold.co/728x90.png"
+      }
+    },
+    {
+      "id": "interstitial-ad-1",
+      "type": "interstitial",
+      "config": {
+        "enabled": true,
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
+        "imageUrl": "https://placehold.co/300x400.png",
+        "countdown": 5
+      }
+    }
+  ]
 }
