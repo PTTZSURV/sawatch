@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift, Award } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift, Star } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   Dialog,
@@ -309,14 +309,14 @@ export default function DashboardPage() {
                  <Card className="flex flex-col">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Loyalty Points</CardTitle>
-                        <Award className="text-muted-foreground" />
+                        <Star className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <p className="text-2xl font-bold">Kshs {points?.toFixed(2) || '0.00'}</p>
                     </CardContent>
                     <CardFooter className="mt-auto">
                         <Button onClick={handleRedeemPoints} disabled={!points || points <= 0} className="w-full">
-                            <Award className="mr-2" /> Redeem
+                            <Star className="mr-2" /> Redeem
                         </Button>
                     </CardFooter>
                 </Card>
@@ -433,5 +433,6 @@ export default function DashboardPage() {
 
 
     
+
 
 
