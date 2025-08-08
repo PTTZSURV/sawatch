@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { UserProvider } from '@/contexts/UserContext';
 import { ToastProvider } from '@/hooks/use-toast.tsx';
+import Script from 'next/script';
 
 
 export const metadata: Metadata = {
@@ -59,6 +60,17 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
+        <Script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></Script>
+        <Script id="onesignal-init" strategy="afterInteractive">
+          {`
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            OneSignalDeferred.push(function(OneSignal) {
+              OneSignal.init({
+                appId: "fa36a420-e77c-4075-baf6-1aad38d18fce",
+              });
+            });
+          `}
+        </Script>
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
         <ToastProvider>
