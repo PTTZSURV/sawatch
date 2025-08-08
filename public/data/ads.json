@@ -1,0 +1,36 @@
+
+{
+    "ads": [
+        {
+            "id": "native-ad-1",
+            "type": "native",
+            "config": {
+                "enabled": true,
+                "url": "https://www.google.com",
+                "imageUrl": "https://placehold.co/600x400.png",
+                "headline": "This is a Native Ad Headline",
+                "body": "This is the body text for the native ad. It should be descriptive and engaging to attract clicks.",
+                "cta": "Learn More"
+            }
+        },
+        {
+            "id": "banner-ad-1",
+            "type": "banner",
+            "config": {
+                "enabled": true,
+                "url": "https://www.google.com",
+                "imageUrl": "https://placehold.co/728x90.png"
+            }
+        },
+        {
+            "id": "interstitial-ad-1",
+            "type": "interstitial",
+            "config": {
+                "enabled": true,
+                "url": "https://www.google.com",
+                "imageUrl": "https://placehold.co/320x480.png",
+                "countdown": 5
+            }
+        }
+    ]
+}

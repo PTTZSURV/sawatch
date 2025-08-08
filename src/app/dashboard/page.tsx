@@ -18,7 +18,7 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { useEffect, useState, useMemo } from 'react';
-import { Survey, Plan } from '@/lib/types';
+import { Survey, Plan, Ad, AdType, InterstitialAdConfig, NativeAdConfig, AdConfig } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -27,6 +27,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NotificationCard } from '@/components/NotificationCard';
 import Image from 'next/image';
 import { subDays, format } from 'date-fns';
+import { NativeAd } from '@/components/NativeAd';
+import { AdBanner } from '@/components/AdBanner';
+import { AdInterstitial } from '@/components/AdInterstitial';
 
 interface Notification {
     name: string;
@@ -56,22 +59,29 @@ export default function DashboardPage() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [currentNotification, setCurrentNotification] = useState<Notification | null>(null);
+    const [ads, setAds] = useState<Ad[]>([]);
+    const [showInterstitial, setShowInterstitial] = useState(false);
+    const [targetSurveyId, setTargetSurveyId] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchSurveysAndPlans = async () => {
             setIsLoadingSurveys(true);
             try {
-                const [surveysRes, plansRes] = await Promise.all([
+                const [surveysRes, plansRes, adsRes] = await Promise.all([
                     fetch('/data/surveys.json'),
-                    fetch('/data/plans.json')
+                    fetch('/data/plans.json'),
+                    fetch('/data/ads.json')
                 ]);
                 if (!surveysRes.ok) throw new Error('Failed to fetch surveys');
                 if (!plansRes.ok) throw new Error('Failed to fetch plans');
+                if (!adsRes.ok) throw new Error('Failed to fetch ads');
 
                 const surveysData = await surveysRes.json();
                 const plansData = await plansRes.json();
+                const adsData = await adsRes.json();
                 
                 setPlans(plansData.surveyPlans);
+                setAds(adsData.ads);
 
                 const today = new Date().toISOString().split('T')[0];
                 const storedSurveysData = localStorage.getItem('dailySurveys');
@@ -160,12 +170,26 @@ export default function DashboardPage() {
 
     const handleSurveyClick = (e: React.MouseEvent, isDisabled: boolean, isLocked: boolean, surveyId: string) => {
         if(isDisabled && !isLocked) return;
+        e.preventDefault();
 
         if (isLocked) {
-            e.preventDefault();
             router.push('/dashboard/upgrade');
         } else if (!isDisabled) {
-            router.push(`/dashboard/survey/${surveyId}`);
+            const interstitialAd = ads.find(ad => ad.type === AdType.Interstitial && ad.config.enabled);
+            if (interstitialAd) {
+                setTargetSurveyId(surveyId);
+                setShowInterstitial(true);
+            } else {
+                router.push(`/dashboard/survey/${surveyId}`);
+            }
+        }
+    };
+    
+    const handleInterstitialClose = () => {
+        setShowInterstitial(false);
+        if (targetSurveyId) {
+            router.push(`/dashboard/survey/${targetSurveyId}`);
+            setTargetSurveyId(null);
         }
     };
 
@@ -216,15 +240,22 @@ export default function DashboardPage() {
             description: `Kshs ${redeemedPoints.toFixed(2)} has been added to your main balance.`,
         });
     };
+    
+    const nativeAd = ads.find(ad => ad.type === AdType.Native)?.config as NativeAdConfig;
+    const bannerAd = ads.find(ad => ad.type === AdType.Banner)?.config as AdConfig;
+    const interstitialAd = ads.find(ad => ad.type === AdType.Interstitial)?.config as InterstitialAdConfig;
 
     return (
         <div className="space-y-8">
+            {showInterstitial && interstitialAd && (
+                <AdInterstitial ad={interstitialAd} onClose={handleInterstitialClose} />
+            )}
             <div className="flex flex-wrap gap-4 justify-between items-center">
                 <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
                 <div className="flex gap-2">
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                         <DialogTrigger asChild>
-                            <Button>Withdraw Earnings</Button>
+                            <Button className="bg-primary text-primary-foreground hover:bg-primary/90">Withdraw Earnings</Button>
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader>
@@ -377,12 +408,12 @@ export default function DashboardPage() {
                         const videoId = getYouTubeID(survey.surveyVideoUrl);
                         const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : 'https://placehold.co/320x180.png';
 
-                        return (
+                        const surveyCard = (
                             <Card key={survey.surveyId}
                                 onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)}
                                 className={cn(
                                     "overflow-hidden flex flex-col group transition-all duration-300",
-                                    isDisabled && !isLocked ? "opacity-60 pointer-events-none" : "cursor-pointer",
+                                    isDisabled && !isLocked ? "opacity-60" : "cursor-pointer", // Removed pointer-events-none to allow click for interstitial
                                     isLocked ? "border-dashed" : "hover:shadow-lg hover:border-primary",
                                     isWatched && "border-green-500"
                                 )}>
@@ -422,7 +453,16 @@ export default function DashboardPage() {
                                     </Button>
                                 </CardContent>
                             </Card>
-                        )
+                        );
+
+                        // Inject ads at specific positions
+                        if (index === 3 && nativeAd) {
+                            return <React.Fragment key="native-ad"><div className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><NativeAd ad={nativeAd} /></div>{surveyCard}</React.Fragment>;
+                        }
+                        if (index === 7 && bannerAd) {
+                             return <React.Fragment key="banner-ad"><div className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><AdBanner ad={bannerAd} /></div>{surveyCard}</React.Fragment>;
+                        }
+                        return surveyCard;
                     })}
                 </div>
             )}

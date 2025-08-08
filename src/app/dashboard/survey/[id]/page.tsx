@@ -10,9 +10,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
 import { ArrowLeft, Loader2, AlertCircle, PartyPopper } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AdInterstitial } from '@/components/AdInterstitial';
-import { AdBanner } from '@/components/AdBanner';
-import { NativeAd } from '@/components/NativeAd';
 
 function getYouTubeID(url: string): string | null {
     if (!url) return null;
@@ -31,7 +28,6 @@ export default function SurveyPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [showRewardPopup, setShowRewardPopup] = useState(false);
-    const [showInterstitial, setShowInterstitial] = useState(false);
     
     const playerRef = useRef<any>(null);
     const hasClaimedRef = useRef(false);
@@ -64,9 +60,6 @@ export default function SurveyPage() {
                         return;
                     }
                     setSurvey(foundSurvey);
-                    if (foundSurvey.ads?.interstitial?.enabled) {
-                        setShowInterstitial(true);
-                    }
                 } else {
                     setError("Survey not found.");
                 }
@@ -107,7 +100,7 @@ export default function SurveyPage() {
 
 
     useEffect(() => {
-        if (!survey || isLoading || playerRef.current || showInterstitial) return;
+        if (!survey || isLoading || playerRef.current) return;
 
         const videoId = getYouTubeID(survey.surveyVideoUrl);
         if (!videoId) {
@@ -147,11 +140,7 @@ export default function SurveyPage() {
              (window as any).onYouTubeIframeAPIReady();
         }
         
-    }, [survey, isLoading, onPlayerStateChange, showInterstitial]);
-
-    const handleInterstitialClose = () => {
-        setShowInterstitial(false);
-    };
+    }, [survey, isLoading, onPlayerStateChange]);
 
     if (isLoading) {
          return (
@@ -181,10 +170,6 @@ export default function SurveyPage() {
         );
     }
     
-    if (showInterstitial && survey.ads?.interstitial) {
-        return <AdInterstitial ad={survey.ads.interstitial} onClose={handleInterstitialClose} />;
-    }
-
     const videoId = getYouTubeID(survey.surveyVideoUrl);
 
     return (
@@ -219,13 +204,8 @@ export default function SurveyPage() {
                             </div>
                         )}
                     </div>
-
-                    {survey.ads?.native && <NativeAd ad={survey.ads.native} />}
-
                 </CardContent>
             </Card>
-
-            {survey.ads?.banner && <AdBanner ad={survey.ads.banner} />}
         </div>
     );
 }

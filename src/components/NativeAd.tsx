@@ -6,18 +6,20 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from './ui/card'
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from './ui/button';
+import { cn } from '@/lib/utils';
 
 interface NativeAdProps {
   ad: NativeAdConfig;
+  className?: string;
 }
 
-export function NativeAd({ ad }: NativeAdProps) {
+export function NativeAd({ ad, className }: NativeAdProps) {
   if (!ad || !ad.enabled) {
     return null;
   }
 
   return (
-    <Card className="overflow-hidden my-4">
+    <Card className={cn("overflow-hidden my-4", className)}>
         <Link href={ad.url} target="_blank" rel="noopener noreferrer" className="block">
             <div className="relative aspect-video">
                 <Image 

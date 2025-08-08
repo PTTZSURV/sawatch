@@ -16,11 +16,18 @@ export interface InterstitialAdConfig extends AdConfig {
     countdown?: number; // seconds before the close button is enabled
 }
 
-export interface SurveyAds {
-    native?: NativeAdConfig;
-    banner?: AdConfig;
-    interstitial?: InterstitialAdConfig;
+export enum AdType {
+    Native = 'native',
+    Banner = 'banner',
+    Interstitial = 'interstitial',
 }
+
+export interface Ad {
+    id: string;
+    type: AdType;
+    config: AdConfig | NativeAdConfig | InterstitialAdConfig;
+}
+
 
 export interface Survey {
   surveyId: string;
@@ -28,7 +35,6 @@ export interface Survey {
   surveyPaid: boolean;
   surveyAmount: number;
   surveyVideoUrl: string;
-  ads?: SurveyAds;
 }
 
 export interface Plan {
