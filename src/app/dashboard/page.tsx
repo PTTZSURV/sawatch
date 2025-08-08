@@ -1,5 +1,6 @@
 
 'use client';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useUser } from '@/contexts/UserContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,7 +18,6 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
-import React, { useEffect, useState, useMemo } from 'react';
 import { Survey, Plan, Ad, AdType, InterstitialAdConfig, NativeAdConfig, AdConfig } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -391,7 +391,7 @@ export default function DashboardPage() {
 
 
             <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-headline font-bold">videos for you today</h2>
+                <h2 className="text-2xl font-headline font-bold">Videos for You Today</h2>
             </div>
 
             {/* Surveys Section */}
@@ -469,5 +469,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    

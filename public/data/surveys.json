@@ -1,110 +1,17 @@
 
 {
-  "surveys": [
-    {
-      "surveyId": "1",
-      "surveyCategory": "Entertainment Buzz",
-      "surveyPaid": false,
-      "surveyAmount": 30,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-       "ads": {
-        "interstitial": {
-          "enabled": true,
-          "imageUrl": "https://placehold.co/480x800.png",
-          "url": "https://example.com/interstitial-ad",
-          "countdown": 5
-        },
-        "banner": {
-            "enabled": true,
-            "imageUrl": "https://placehold.co/728x90.png",
-            "url": "https://example.com/banner-ad"
-        }
-      }
-    },
-    {
-      "surveyId": "2",
-      "surveyCategory": "Tech Trends",
-      "surveyPaid": true,
-      "surveyAmount": 45,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=tech-video-id",
-       "ads": {
-        "native": {
-          "enabled": true,
-          "headline": "Upgrade Your Tech Game!",
-          "body": "Discover the latest gadgets that will revolutionize your daily life. Click to explore.",
-          "cta": "Shop Now",
-          "imageUrl": "https://placehold.co/600x400.png",
-          "url": "https://example.com/native-ad-tech"
-        },
-         "banner": {
-            "enabled": true,
-            "imageUrl": "https://placehold.co/728x90.png",
-            "url": "https://example.com/banner-ad-2"
-        }
-      }
-    },
-    {
-      "surveyId": "3",
-      "surveyCategory": "Lifestyle & Fashion",
-      "surveyPaid": true,
-      "surveyAmount": 50,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=fashion-video-id"
-    },
-    {
-      "surveyId": "4",
-      "surveyCategory": "Health & Wellness",
-      "surveyPaid": true,
-      "surveyAmount": 55,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=health-video-id",
-       "ads": {
-         "interstitial": {
-          "enabled": true,
-          "imageUrl": "https://placehold.co/480x800.png",
-          "url": "https://example.com/interstitial-ad-2"
-        }
-      }
-    },
-    {
-      "surveyId": "5",
-      "surveyCategory": "Travel & Adventure",
-      "surveyPaid": true,
-      "surveyAmount": 60,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=travel-video-id"
-    },
-     {
-      "surveyId": "6",
-      "surveyCategory": "Food & Cooking",
-      "surveyPaid": true,
-      "surveyAmount": 40,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=food-video-id"
-    },
-    {
-      "surveyId": "7",
-      "surveyCategory": "Finance & Investing",
-      "surveyPaid": true,
-      "surveyAmount": 70,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=finance-video-id"
-    },
-    {
-      "surveyId": "8",
-      "surveyCategory": "DIY & Home Improvement",
-      "surveyPaid": true,
-      "surveyAmount": 48,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=diy-video-id"
-    },
-    {
-      "surveyId": "9",
-      "surveyCategory": "Sports Highlights",
-      "surveyPaid": true,
-      "surveyAmount": 52,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=sports-video-id"
-    },
-    {
-      "surveyId": "10",
-      "surveyCategory": "Gaming & eSports",
-      "surveyPaid": true,
-      "surveyAmount": 65,
-      "surveyVideoUrl": "https://www.youtube.com/watch?v=gaming-video-id"
-    }
-  ]
+    "surveys": [
+        { "surveyId": "1", "surveyCategory": "Entertainment News", "surveyPaid": true, "surveyAmount": 50, "surveyVideoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+        { "surveyId": "2", "surveyCategory": "Tech Reviews", "surveyPaid": true, "surveyAmount": 45, "surveyVideoUrl": "https://www.youtube.com/watch?v=3tmd-ClpJxA" },
+        { "surveyId": "3", "surveyCategory": "Product Unboxing", "surveyPaid": true, "surveyAmount": 55, "surveyVideoUrl": "https://www.youtube.com/watch?v=m-PJmmvyP10" },
+        { "surveyId": "4", "surveyCategory": "Comedy Skits", "surveyPaid": true, "surveyAmount": 40, "surveyVideoUrl": "https://www.youtube.com/watch?v=jNQXAC9IVRw" },
+        { "surveyId": "5", "surveyCategory": "Educational Content", "surveyPaid": true, "surveyAmount": 60, "surveyVideoUrl": "https://www.youtube.com/watch?v=O-6f5wQXLeE" },
+        { "surveyId": "6", "surveyCategory": "Music Videos", "surveyPaid": true, "surveyAmount": 35, "surveyVideoUrl": "https://www.youtube.com/watch?v=kfXwy_i4-p4" },
+        { "surveyId": "7", "surveyCategory": "DIY Crafts", "surveyPaid": true, "surveyAmount": 50, "surveyVideoUrl": "https://www.youtube.com/watch?v=6M4_OmmfvvA" },
+        { "surveyId": "8", "surveyCategory": "Cooking Tutorials", "surveyPaid": true, "surveyAmount": 52, "surveyVideoUrl": "https://www.youtube.com/watch?v=U9YPY7DGC_4" },
+        { "surveyId": "9", "surveyCategory": "Travel Vlogs", "surveyPaid": false, "surveyAmount": 65, "surveyVideoUrl": "https://www.youtube.com/watch?v=AcrT332a7AE" },
+        { "surveyId": "10", "surveyCategory": "Fitness & Workout", "surveyPaid": false, "surveyAmount": 70, "surveyVideoUrl": "https://www.youtube.com/watch?v=QH2-TGUlwu4" },
+        { "surveyId": "11", "surveyCategory": "Gaming Highlights", "surveyPaid": false, "surveyAmount": 48, "surveyVideoUrl": "https://www.youtube.com/watch?v=o1tj2zJ2Wvg" },
+        { "surveyId": "12", "surveyCategory": "Movie Trailers", "surveyPaid": false, "surveyAmount": 30, "surveyVideoUrl": "https://www.youtube.com/watch?v=YPY7J-flzE8" }
+    ]
 }
