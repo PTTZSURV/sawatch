@@ -2,34 +2,89 @@
 {
   "ads": [
     {
-      "id": "native-ad-1",
+      "id": "native-1",
       "type": "native",
       "config": {
         "enabled": true,
         "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
         "imageUrl": "https://img.youtube.com/vi/vvr7R835juI/mqdefault.jpg",
-        "headline": "Surveyiss App",
+        "headline": "Surveyiss - Earn Rewards",
         "body": "Surveyiss is the ultimate app for earning rewards by sharing your opinions!",
         "cta": "Install Now"
       }
     },
     {
-      "id": "banner-ad-1",
+      "id": "native-2",
+      "type": "native",
+      "config": {
+        "enabled": true,
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
+        "imageUrl": "https://placehold.co/320x180/1E88E5/FFFFFF.png",
+        "headline": "Share Your Opinion, Get Paid",
+        "body": "Your feedback is valuable. Download Surveyiss and start earning today.",
+        "cta": "Get the App"
+      }
+    },
+    {
+      "id": "native-3",
+      "type": "native",
+      "config": {
+        "enabled": true,
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
+        "imageUrl": "https://placehold.co/320x180/43A047/FFFFFF.png",
+        "headline": "Easy Surveys, Real Cash",
+        "body": "Turn your free time into cash with quick and easy surveys on Surveyiss.",
+        "cta": "Start Earning"
+      }
+    },
+    {
+      "id": "banner-1",
       "type": "banner",
       "config": {
         "enabled": true,
         "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
-        "imageUrl": "https://placehold.co/728x90.png"
+        "imageUrl": "https://placehold.co/128x128/7B1FA2/FFFFFF.png",
+        "headline": "Get Surveyiss Now!",
+        "body": "Earn rewards for your opinions.",
+        "cta": "Install"
       }
     },
-    {
-      "id": "interstitial-ad-1",
-      "type": "interstitial",
+     {
+      "id": "banner-2",
+      "type": "banner",
       "config": {
         "enabled": true,
         "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
-        "imageUrl": "https://placehold.co/300x400.png",
-        "countdown": 5
+        "imageUrl": "https://placehold.co/128x128/FBC02D/000000.png",
+        "headline": "Your Opinion Matters",
+        "body": "Download Surveyiss and get paid.",
+        "cta": "Download"
+      }
+    },
+    {
+      "id": "interstitial-1",
+      "type": "interstitial",
+      "config": {
+        "enabled": true,
+        "countdown": 5,
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
+        "imageUrl": "https://placehold.co/400x600/D32F2F/FFFFFF.png",
+        "headline": "Wait! Don't Miss Out!",
+        "body": "Install Surveyiss to unlock exclusive, high-paying surveys.",
+        "cta": "Install"
+      }
+    },
+     {
+      "id": "interstitial-2",
+      "type": "interstitial",
+      "config": {
+        "enabled": true,
+        "countdown": 3,
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
+        "imageUrl": "https://placehold.co/400x600/0288D1/FFFFFF.png",
+        "headline": "Before you continue...",
+        "body": "Get the Surveyiss app for a better survey experience and faster payouts.",
+        "cta": "Get App"
       }
     }
   ]

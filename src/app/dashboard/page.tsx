@@ -81,7 +81,7 @@ export default function DashboardPage() {
                 const adsData = await adsRes.json();
                 
                 setPlans(plansData.surveyPlans);
-                setAds(adsData.ads);
+                setAds(adsData.ads.filter((ad: Ad) => ad.config.enabled)); // Only use enabled ads
 
                 const today = new Date().toISOString().split('T')[0];
                 const storedSurveysData = localStorage.getItem('dailySurveys');
@@ -136,6 +136,18 @@ export default function DashboardPage() {
             return () => clearInterval(interval);
         }
     }, [notifications]);
+    
+    // Memoize ads by type for easier access
+    const adPools = useMemo(() => {
+        const pools: { [key in AdType]?: Ad[] } = {};
+        for (const ad of ads) {
+            if (!pools[ad.type]) {
+                pools[ad.type] = [];
+            }
+            pools[ad.type]?.push(ad);
+        }
+        return pools;
+    }, [ads]);
 
     const { surveyLimit, minWithdrawal } = useMemo(() => {
         const currentPlan = plans.find(p => p.planName === plan);
@@ -175,10 +187,10 @@ export default function DashboardPage() {
         if (isLocked) {
             router.push('/dashboard/upgrade');
         } else if (!isDisabled) {
-            const interstitialAd = ads.find(ad => ad.type === AdType.Interstitial && ad.config.enabled);
-            if (interstitialAd) {
+            const interstitialAds = adPools[AdType.Interstitial];
+            if (interstitialAds && interstitialAds.length > 0) {
                 setTargetSurveyId(surveyId);
-                setShowInterstitial(true);
+                setShowInterstitial(true); // The AdInterstitial component will handle selecting a random ad
             } else {
                 router.push(`/dashboard/survey/${surveyId}`);
             }
@@ -241,10 +253,15 @@ export default function DashboardPage() {
         });
     };
     
-    const nativeAd = ads.find(ad => ad.type === AdType.Native)?.config as NativeAdConfig;
-    const bannerAd = ads.find(ad => ad.type === AdType.Banner)?.config as AdConfig;
-    const interstitialAd = ads.find(ad => ad.type === AdType.Interstitial)?.config as InterstitialAdConfig;
-    
+    const getRandomAd = (type: AdType): Ad | undefined => {
+        const pool = adPools[type];
+        if (!pool || pool.length === 0) return undefined;
+        return pool[Math.floor(Math.random() * pool.length)];
+    };
+
+    const bannerAd = useMemo(() => getRandomAd(AdType.Banner)?.config as AdConfig | undefined, [adPools]);
+    const interstitialAd = useMemo(() => getRandomAd(AdType.Interstitial)?.config as InterstitialAdConfig | undefined, [adPools]);
+
     const surveyAndAdCards = useMemo(() => {
         const elements: JSX.Element[] = [];
         surveys.forEach((survey, index) => {
@@ -259,7 +276,7 @@ export default function DashboardPage() {
                     onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)}
                     className={cn(
                         "overflow-hidden flex flex-col group transition-all duration-300",
-                        isDisabled && !isLocked ? "opacity-60" : "cursor-pointer", // Removed pointer-events-none to allow click for interstitial
+                        isDisabled && !isLocked ? "opacity-60" : "cursor-pointer",
                         isLocked ? "border-dashed" : "hover:shadow-lg hover:border-primary",
                         isWatched && "border-green-500"
                     )}>
@@ -302,8 +319,11 @@ export default function DashboardPage() {
             );
 
             // Inject native ad after every 3 videos
-            if ((index + 1) % 3 === 0 && nativeAd) {
-                elements.push(<div key={`native-ad-${index}`} className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><NativeAd ad={nativeAd} /></div>);
+            if ((index + 1) % 3 === 0) {
+                const nativeAd = getRandomAd(AdType.Native)?.config as NativeAdConfig | undefined;
+                if (nativeAd) {
+                    elements.push(<div key={`native-ad-${index}`} className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><NativeAd ad={nativeAd} /></div>);
+                }
             }
             // Inject banner ad after 7 videos
             if (index === 7 && bannerAd) {
@@ -311,7 +331,7 @@ export default function DashboardPage() {
             }
         });
         return elements;
-    }, [surveys, watchedSurveyIds, surveyLimit, nativeAd, bannerAd, handleSurveyClick]);
+    }, [surveys, watchedSurveyIds, surveyLimit, adPools, handleSurveyClick, bannerAd]);
 
 
     return (
