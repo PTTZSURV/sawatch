@@ -43,48 +43,6 @@ function getYouTubeID(url: string): string | null {
     return (match && match[2].length === 11) ? match[2] : null;
 }
 
-function InstallPWAButton() {
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
-
-  useEffect(() => {
-    const handleBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    };
-  }, []);
-
-  const handleInstallClick = () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      installPrompt.userChoice.then((choiceResult: { outcome: string }) => {
-        if (choiceResult.outcome === 'accepted') {
-          console.log('User accepted the install prompt');
-        } else {
-          console.log('User dismissed the install prompt');
-        }
-        setInstallPrompt(null);
-      });
-    }
-  };
-
-  if (!installPrompt) {
-    return null;
-  }
-
-  return (
-    <Button onClick={handleInstallClick} variant="outline">
-      <Download className="mr-2 h-4 w-4" />
-      Install App
-    </Button>
-  );
-}
-
 export default function DashboardPage() {
     const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings, redeemPoints } = useUser();
     const router = useRouter();
@@ -264,7 +222,6 @@ export default function DashboardPage() {
             <div className="flex flex-wrap gap-4 justify-between items-center">
                 <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
                 <div className="flex gap-2">
-                    <InstallPWAButton />
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                         <DialogTrigger asChild>
                             <Button className="bg-accent text-accent-foreground hover:bg-accent/90">Withdraw Earnings</Button>
@@ -472,13 +429,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-
-    
-
-
-
-    
-
-
-
-
