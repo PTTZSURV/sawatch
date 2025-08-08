@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Home, Tv, Shield, LogOut, Wallet, Gift } from 'lucide-react';
 import { Button } from './ui/button';
 import { useUser } from '@/contexts/UserContext';
+import { InstallPWA } from './InstallPWA';
 
 const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -43,7 +44,8 @@ export function DashboardSidebar() {
                     </Link>
                 ))}
             </nav>
-            <div>
+            <div className="flex flex-col gap-2">
+                <InstallPWA />
                 <Button variant="ghost" className="w-full justify-start" onClick={handleLogout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     Logout

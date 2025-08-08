@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
   keywords: ['PesaWatch', 'earn money online', 'Kenya', 'M-PESA', 'watch videos for money', 'paid surveys', 'online jobs Kenya'],
   authors: [{ name: 'PesaWatch' }],
+  manifest: "/manifest.json",
   openGraph: {
     title: 'PesaWatch - Earn Money Watching Videos in Kenya',
     description: 'Join PesaWatch to earn real cash by watching videos and completing simple surveys. Get paid through M-PESA. Simple, fast, and rewarding.',
