@@ -71,6 +71,22 @@ export default function RootLayout({
             });
           `}
         </Script>
+         <Script
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtag/js?id=AW-17421480849"
+        />
+        <Script
+          id="gtag-init"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'AW-17421480849');
+            `,
+          }}
+        />
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
         <ToastProvider>
@@ -83,5 +99,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-    
