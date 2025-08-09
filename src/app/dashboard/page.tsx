@@ -60,6 +60,7 @@ export default function DashboardPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [currentNotification, setCurrentNotification] = useState<Notification | null>(null);
     const [ads, setAds] = useState<Ad[]>([]);
+    const [adsEnabled, setAdsEnabled] = useState(true);
     const [showInterstitial, setShowInterstitial] = useState(false);
     const [targetSurveyId, setTargetSurveyId] = useState<string | null>(null);
 
@@ -81,7 +82,14 @@ export default function DashboardPage() {
                 const adsData = await adsRes.json();
                 
                 setPlans(plansData.surveyPlans);
-                setAds(adsData.ads.filter((ad: Ad) => ad.config.enabled)); // Only use enabled ads
+                setAdsEnabled(adsData.adsEnabled);
+
+                if (adsData.adsEnabled) {
+                    setAds(adsData.ads.filter((ad: Ad) => ad.config.enabled));
+                } else {
+                    setAds([]);
+                }
+
 
                 const today = new Date().toISOString().split('T')[0];
                 const storedSurveysData = localStorage.getItem('dailySurveys');
@@ -139,6 +147,7 @@ export default function DashboardPage() {
     
     // Memoize ads by type for easier access
     const adPools = useMemo(() => {
+        if (!adsEnabled) return {};
         const pools: { [key in AdType]?: Ad[] } = {};
         for (const ad of ads) {
             if (!pools[ad.type]) {
@@ -147,7 +156,7 @@ export default function DashboardPage() {
             pools[ad.type]?.push(ad);
         }
         return pools;
-    }, [ads]);
+    }, [ads, adsEnabled]);
 
     const { surveyLimit, minWithdrawal } = useMemo(() => {
         const currentPlan = plans.find(p => p.planName === plan);
@@ -188,7 +197,7 @@ export default function DashboardPage() {
             router.push('/dashboard/upgrade');
         } else if (!isDisabled) {
             const interstitialAds = adPools[AdType.Interstitial];
-            if (interstitialAds && interstitialAds.length > 0) {
+            if (adsEnabled && interstitialAds && interstitialAds.length > 0) {
                 setTargetSurveyId(surveyId);
                 setShowInterstitial(true); // The AdInterstitial component will handle selecting a random ad
             } else {
@@ -254,6 +263,7 @@ export default function DashboardPage() {
     };
     
     const getRandomAd = (type: AdType): Ad | undefined => {
+        if (!adsEnabled) return undefined;
         const pool = adPools[type];
         if (!pool || pool.length === 0) return undefined;
         return pool[Math.floor(Math.random() * pool.length)];
@@ -319,24 +329,24 @@ export default function DashboardPage() {
             );
 
             // Inject native ad after every 3 videos
-            if ((index + 1) % 3 === 0) {
+            if (adsEnabled && (index + 1) % 3 === 0) {
                 const nativeAd = getRandomAd(AdType.Native)?.config as NativeAdConfig | undefined;
                 if (nativeAd) {
                     elements.push(<div key={`native-ad-${index}`} className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><NativeAd ad={nativeAd} /></div>);
                 }
             }
             // Inject banner ad after 7 videos
-            if (index === 7 && bannerAd) {
+            if (adsEnabled && index === 7 && bannerAd) {
                  elements.push(<div key="banner-ad" className="sm:col-span-2 lg:col-span-3 xl:col-span-4"><AdBanner ad={bannerAd} /></div>);
             }
         });
         return elements;
-    }, [surveys, watchedSurveyIds, surveyLimit, adPools, handleSurveyClick, bannerAd]);
+    }, [surveys, watchedSurveyIds, surveyLimit, adPools, handleSurveyClick, bannerAd, adsEnabled]);
 
 
     return (
         <div className="space-y-8">
-            {showInterstitial && interstitialAd && (
+            {adsEnabled && showInterstitial && interstitialAd && (
                 <AdInterstitial ad={interstitialAd} onClose={handleInterstitialClose} />
             )}
             <div className="flex flex-wrap gap-4 justify-between items-center">
