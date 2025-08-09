@@ -60,7 +60,7 @@ export default function DashboardPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [currentNotification, setCurrentNotification] = useState<Notification | null>(null);
     const [ads, setAds] = useState<Ad[]>([]);
-    const [adsEnabled, setAdsEnabled] = useState(true);
+    const [adsEnabled, setAdsEnabled] = useState(false);
     const [showInterstitial, setShowInterstitial] = useState(false);
     const [targetSurveyId, setTargetSurveyId] = useState<string | null>(null);
 
@@ -506,3 +506,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
