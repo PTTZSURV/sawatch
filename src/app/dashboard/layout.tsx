@@ -47,17 +47,18 @@ export default function DashboardLayout({
       {/* Event snippet for Page view conversion page */}
       <Script
         id="gtag-conversion"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
+        strategy="lazyOnload"
+      >
+        {`
+          if(typeof gtag === 'function') {
             gtag('event', 'conversion', {
                 'send_to': 'AW-17421480849/PR-TCJ_E3vwaEJHnmvNA',
                 'value': 1.0,
                 'currency': 'USD'
             });
-          `,
-        }}
-      />
+          }
+        `}
+      </Script>
       <div className="flex min-h-screen w-full bg-muted/40">
         <aside className="hidden md:block w-64 flex-shrink-0 border-r">
           <DashboardSidebar />
