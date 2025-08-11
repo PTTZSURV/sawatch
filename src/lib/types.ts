@@ -1,37 +1,4 @@
 
-
-export interface AdConfig {
-    enabled: boolean;
-    url: string;
-    imageUrl: string;
-    headline?: string;
-    body?: string;
-    cta?: string;
-}
-
-export interface NativeAdConfig extends AdConfig {
-    headline: string;
-    body: string;
-    cta: string;
-}
-
-export interface InterstitialAdConfig extends AdConfig {
-    countdown?: number; // seconds before the close button is enabled
-}
-
-export enum AdType {
-    Native = 'native',
-    Banner = 'banner',
-    Interstitial = 'interstitial',
-}
-
-export interface Ad {
-    id: string;
-    type: AdType;
-    config: AdConfig | NativeAdConfig | InterstitialAdConfig;
-}
-
-
 export interface Survey {
   surveyId: string;
   surveyCategory: string;
