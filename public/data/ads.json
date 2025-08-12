@@ -1,79 +1,85 @@
+
 {
-    "adsEnabled": true,
-    "ads": [
-        {
-            "id": "native-1",
-            "type": "native",
-            "config": {
-                "enabled": true,
-                "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
-                "imageUrl": "https://img.youtube.com/vi/vvr7R835juI/mqdefault.jpg",
-                "headline": "Surveyiss App",
-                "body": "Surveyiss is the ultimate app for earning rewards by sharing your opinions!",
-                "cta": "Install"
-            }
-        },
-        {
-            "id": "native-2",
-            "type": "native",
-            "config": {
-                "enabled": true,
-                "url": "https://play.google.com/store/apps/details?id=com.whatsapp",
-                "imageUrl": "https://placehold.co/600x400.png",
-                "headline": "WhatsApp Messenger",
-                "body": "Simple. Secure. Reliable messaging. With WhatsApp, you'll get fast, simple, secure messaging and calling for free, available on phones all over the world.",
-                "cta": "Download Now"
-            }
-        },
-        {
-            "id": "banner-1",
-            "type": "banner",
-            "config": {
-                "enabled": true,
-                "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
-                "imageUrl": "https://placehold.co/1200x200.png",
-                "headline": "Earn with Surveyiss!",
-                "body": "Your opinion matters. Get paid for it. Download the app now.",
-                "cta": "Install"
-            }
-        },
-        {
-            "id": "banner-2",
-            "type": "banner",
-            "config": {
-                "enabled": true,
-                "url": "https://www.google.com",
-                "imageUrl": "https://placehold.co/1200x200.png",
-                "headline": "Explore with Google",
-                "body": "Search the world's information, including webpages, images, videos and more.",
-                "cta": "Search Now"
-            }
-        },
-        {
-            "id": "interstitial-1",
-            "type": "interstitial",
-            "config": {
-                "enabled": true,
-                "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss",
-                "imageUrl": "https://placehold.co/400x600.png",
-                "headline": "You've Unlocked a Video!",
-                "body": "This ad supports our platform. Thanks for watching!",
-                "cta": "Install Now",
-                "countdown": 5
-            }
-        },
-        {
-            "id": "interstitial-2",
-            "type": "interstitial",
-            "config": {
-                "enabled": true,
-                "url": "https://www.youtube.com",
-                "imageUrl": "https://placehold.co/400x600.png",
-                "headline": "Watch on YouTube",
-                "body": "Enjoy the videos and music you love, upload original content, and share it all with friends, family, and the world on YouTube.",
-                "cta": "Visit YouTube",
-                "countdown": 3
-            }
-        }
-    ]
+  "adsEnabled": true,
+  "ads": [
+    {
+      "type": "native",
+      "id": "native-1",
+      "creative": {
+        "imageUrl": "https://img.youtube.com/vi/vvr7R835juI/mqdefault.jpg",
+        "headline": "Surveyiss App",
+        "body": "Surveyiss is the ultimate app for earning rewards by sharing your opinions!",
+        "cta": "Install",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+      }
+    },
+    {
+      "type": "native",
+      "id": "native-2",
+      "creative": {
+        "imageUrl": "https://placehold.co/600x400.png",
+        "headline": "New Shopping App",
+        "body": "Get the best deals on your favorite brands. Download now!",
+        "cta": "Shop Now",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+      }
+    },
+     {
+      "type": "native",
+      "id": "native-3",
+      "creative": {
+        "imageUrl": "https://placehold.co/600x400.png",
+        "headline": "Learn a New Skill",
+        "body": "Master a new skill in weeks with our online courses.",
+        "cta": "Enroll Today",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+      }
+    },
+    {
+      "type": "banner",
+      "id": "banner-1",
+      "creative": {
+        "imageUrl": "https://placehold.co/128x128.png",
+        "headline": "Surveyiss App",
+        "body": "The ultimate app for earning rewards!",
+        "cta": "Install",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+      }
+    },
+     {
+      "type": "banner",
+      "id": "banner-2",
+      "creative": {
+        "imageUrl": "https://placehold.co/128x128.png",
+        "headline": "Big Discounts!",
+        "body": "Get 50% off on all items this weekend.",
+        "cta": "Get Deal",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+      }
+    },
+    {
+      "type": "interstitial",
+      "id": "interstitial-1",
+      "creative": {
+        "imageUrl": "https://placehold.co/500x300.png",
+        "headline": "Surveyiss App",
+        "body": "Your opinion matters! Earn cash for taking short surveys.",
+        "cta": "Install Now",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+      }
+    },
+     {
+      "type": "interstitial",
+      "id": "interstitial-2",
+      "creative": {
+        "imageUrl": "https://placehold.co/500x300.png",
+        "headline": "Don't Miss Out!",
+        "body": "Limited time offer on our premium plan. Upgrade today!",
+        "cta": "Upgrade",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+      }
+    }
+  ]
 }
+
+    

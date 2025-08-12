@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, Fragment } from 'react';
 import { useUser } from '@/contexts/UserContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,7 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
-import { Survey, Plan } from '@/lib/types';
+import { Survey, Plan, Ad } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -27,6 +27,10 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NotificationCard } from '@/components/NotificationCard';
 import Image from 'next/image';
 import { subDays, format } from 'date-fns';
+import { NativeAd } from '@/components/NativeAd';
+import { AdBanner } from '@/components/AdBanner';
+import { AdInterstitial } from '@/components/AdInterstitial';
+
 
 interface Notification {
     name: string;
@@ -57,20 +61,32 @@ export default function DashboardPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [currentNotification, setCurrentNotification] = useState<Notification | null>(null);
 
+    const [ads, setAds] = useState<Ad[]>([]);
+    const [adsEnabled, setAdsEnabled] = useState(false);
+    const [showInterstitial, setShowInterstitial] = useState(false);
+    const [interstitialAd, setInterstitialAd] = useState<Ad | null>(null);
+    const [targetSurveyId, setTargetSurveyId] = useState<string | null>(null);
+
+
     useEffect(() => {
         const fetchSurveysAndPlans = async () => {
             setIsLoadingSurveys(true);
             try {
-                const [surveysRes, plansRes] = await Promise.all([
+                const [surveysRes, plansRes, adsRes] = await Promise.all([
                     fetch('/data/surveys.json'),
                     fetch('/data/plans.json'),
+                    fetch('/data/ads.json'),
                 ]);
                 if (!surveysRes.ok) throw new Error('Failed to fetch surveys');
                 if (!plansRes.ok) throw new Error('Failed to fetch plans');
+                if (!adsRes.ok) throw new Error('Failed to fetch ads');
 
                 const surveysData = await surveysRes.json();
                 const plansData = await plansRes.json();
+                const adsData = await adsRes.json();
                 
+                setAdsEnabled(adsData.adsEnabled);
+                setAds(adsData.ads);
                 setPlans(plansData.surveyPlans);
 
                 const today = new Date().toISOString().split('T')[0];
@@ -135,6 +151,18 @@ export default function DashboardPage() {
         };
     }, [plan, plans]);
 
+    const { nativeAds, bannerAd, interstitialAds } = useMemo(() => {
+        if (!adsEnabled) return { nativeAds: [], bannerAd: null, interstitialAds: [] };
+        const native = ads.filter(ad => ad.type === 'native');
+        const banners = ads.filter(ad => ad.type === 'banner');
+        const interstitials = ads.filter(ad => ad.type === 'interstitial');
+        return {
+            nativeAds: native,
+            bannerAd: banners.length > 0 ? banners[Math.floor(Math.random() * banners.length)] : null,
+            interstitialAds: interstitials,
+        };
+    }, [ads, adsEnabled]);
+
 
     const referralChartData = useMemo(() => {
         const data: { [key: string]: number } = {};
@@ -159,13 +187,30 @@ export default function DashboardPage() {
 
 
     const handleSurveyClick = (e: React.MouseEvent, isDisabled: boolean, isLocked: boolean, surveyId: string) => {
-        if(isDisabled && !isLocked) return;
         e.preventDefault();
-
+        if(isDisabled && !isLocked) return;
+        
         if (isLocked) {
             router.push('/dashboard/upgrade');
-        } else if (!isDisabled) {
-            router.push(`/dashboard/survey/${surveyId}`);
+            return;
+        } 
+        
+        if (!isDisabled) {
+            if (adsEnabled && interstitialAds.length > 0) {
+                const randomInterstitial = interstitialAds[Math.floor(Math.random() * interstitialAds.length)];
+                setInterstitialAd(randomInterstitial);
+                setTargetSurveyId(surveyId);
+                setShowInterstitial(true);
+            } else {
+                router.push(`/dashboard/survey/${surveyId}`);
+            }
+        }
+    };
+    
+    const handleInterstitialClose = () => {
+        setShowInterstitial(false);
+        if (targetSurveyId) {
+            router.push(`/dashboard/survey/${targetSurveyId}`);
         }
     };
 
@@ -217,16 +262,18 @@ export default function DashboardPage() {
         });
     };
     
-    const surveyCards = useMemo(() => {
-        return surveys.map((survey) => {
-             const isWatched = watchedSurveyIds?.includes(survey.surveyId);
+    const surveyAndAdCards = useMemo(() => {
+        const items: JSX.Element[] = [];
+
+        surveys.forEach((survey, index) => {
+            const isWatched = watchedSurveyIds?.includes(survey.surveyId);
             const isLocked = surveys.indexOf(survey) >= surveyLimit && !isWatched;
             const isDisabled = isWatched || isLocked;
             const videoId = getYouTubeID(survey.surveyVideoUrl);
             const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : 'https://placehold.co/320x180.png';
 
-            return (
-                <Card key={survey.surveyId}
+            const surveyCard = (
+                 <Card key={survey.surveyId}
                     onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)}
                     className={cn(
                         "overflow-hidden flex flex-col group transition-all duration-300",
@@ -271,12 +318,31 @@ export default function DashboardPage() {
                     </CardContent>
                 </Card>
             );
+            
+            items.push(surveyCard);
+
+            // Inject native ad after every 3 videos
+            if (adsEnabled && nativeAds.length > 0 && (index + 1) % 3 === 0) {
+                 const randomNativeAd = nativeAds[Math.floor(Math.random() * nativeAds.length)];
+                 items.push(
+                    <div key={`native-ad-${index}`} className="sm:col-span-2 lg:col-span-3 xl:col-span-4">
+                        <NativeAd ad={randomNativeAd} />
+                    </div>
+                 );
+            }
         });
-    }, [surveys, watchedSurveyIds, surveyLimit, handleSurveyClick]);
+
+        return items;
+
+    }, [surveys, watchedSurveyIds, surveyLimit, handleSurveyClick, adsEnabled, nativeAds]);
 
 
     return (
         <div className="space-y-8">
+            {adsEnabled && showInterstitial && interstitialAd && (
+                <AdInterstitial ad={interstitialAd} onClose={handleInterstitialClose} />
+            )}
+            
             <div className="flex flex-wrap gap-4 justify-between items-center">
                 <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
                 <div className="flex gap-2">
@@ -428,9 +494,14 @@ export default function DashboardPage() {
                 </div>
             ) : (
                 <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {surveyCards}
+                    {surveyAndAdCards}
                 </div>
+            )}
+             {adsEnabled && bannerAd && (
+                <AdBanner ad={bannerAd} />
             )}
         </div>
     );
 }
+
+    
