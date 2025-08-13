@@ -73,7 +73,7 @@ export default function RootLayout({
         </Script>
          <Script
           strategy="afterInteractive"
-          src="https://www.googletagmanager.com/gtag/js?id=AW-17421480849"
+          src="https://www.googletagmanager.com/gtag/js?id=AW-17454971645"
         />
         <Script
           id="gtag-init"
@@ -83,7 +83,7 @@ export default function RootLayout({
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', 'AW-17421480849');
+              gtag('config', 'AW-17454971645');
             `,
           }}
         />

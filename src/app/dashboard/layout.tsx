@@ -52,7 +52,7 @@ export default function DashboardLayout({
         {`
           if(typeof gtag === 'function') {
             gtag('event', 'conversion', {
-                'send_to': 'AW-17421480849/PR-TCJ_E3vwaEJHnmvNA',
+                'send_to': 'AW-17454971645/PR-TCJ_E3vwaEJHnmvNA',
                 'value': 1.0,
                 'currency': 'USD'
             });
