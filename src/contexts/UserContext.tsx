@@ -63,19 +63,20 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const fetchUserData = useCallback(async (uid: string) => {
         if (!firestore) return;
         const userDocRef = doc(firestore, 'users', uid);
-        try {
-            const userDoc = await getDoc(userDocRef);
+        
+        getDoc(userDocRef).then(userDoc => {
             if (userDoc.exists()) {
                 const userData = userDoc.data() as User;
                 const today = new Date().toISOString().split('T')[0];
                 if (userData.lastLoginDate !== today) {
                     userData.todaysEarnings = 0;
                     userData.lastLoginDate = today;
-                    updateDoc(userDocRef, { todaysEarnings: 0, lastLoginDate: today }).catch(error => {
+                    const updateData = { todaysEarnings: 0, lastLoginDate: today };
+                    updateDoc(userDocRef, updateData).catch(error => {
                         const permissionError = new FirestorePermissionError({
                             path: userDocRef.path,
                             operation: 'update',
-                            requestResourceData: { todaysEarnings: 0, lastLoginDate: today },
+                            requestResourceData: updateData,
                         });
                         errorEmitter.emit('permission-error', permissionError);
                     });
@@ -84,14 +85,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             } else {
                 console.log("User document doesn't exist yet.");
             }
-        } catch (error) {
-             const permissionError = new FirestorePermissionError({
+        }).catch(error => {
+            const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'get',
             });
             errorEmitter.emit('permission-error', permissionError);
             console.error("Failed to fetch user data:", error);
-        }
+        });
     }, [firestore]);
 
 
@@ -176,10 +177,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         if (user && firestore) {
             const userDocRef = doc(firestore, 'users', user.id);
             
-            // Optimistically update local state
             setUser(prevUser => prevUser ? { ...prevUser, ...updatedData } : null);
 
-            // Non-blocking write to Firestore with error handling
             updateDoc(userDocRef, updatedData).catch(error => {
                 const permissionError = new FirestorePermissionError({
                     path: userDocRef.path,
@@ -187,7 +186,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                     requestResourceData: updatedData,
                 });
                 errorEmitter.emit('permission-error', permissionError);
-                // Optional: Revert optimistic update on error
                 console.error("Failed to update user data in Firestore. Reverting local state.");
                 fetchUserData(user.id); 
             });
@@ -210,24 +208,24 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const newBalance = (user.balance || 0) + amount;
         const newTodaysEarnings = (user.todaysEarnings || 0) + amount;
         updateUserAndState({ balance: newBalance, todaysEarnings: newTodaysEarnings });
-    }, [user]);
+    }, [user, updateUserAndState]);
     
     const addPoints = useCallback((amount: number) => {
         if (!user) return;
         const newPoints = (user.points || 0) + amount;
         updateUserAndState({ points: newPoints });
-    }, [user]);
+    }, [user, updateUserAndState]);
     
     const addWatchedSurvey = useCallback((surveyId: string) => {
         if (!user) return;
         const newWatchedIds = [...new Set([...(user.watchedSurveyIds || []), surveyId])];
         updateUserAndState({ watchedSurveyIds: newWatchedIds });
-    }, [user]);
+    }, [user, updateUserAndState]);
 
     const setPlan = useCallback((plan: string) => {
        if (!user) return;
         updateUserAndState({ plan });
-    }, [user]);
+    }, [user, updateUserAndState]);
 
     const withdraw = useCallback((amount: number) => {
         if (user && user.balance >= amount) {
@@ -238,7 +236,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                  watchedSurveyIds: [],
              });
         }
-    }, [user]);
+    }, [user, updateUserAndState]);
 
     const withdrawReferrals = useCallback(() => {
         if (user && user.referralEarnings && user.referralEarnings > 0) {
@@ -249,7 +247,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 referralEarnings: 0,
             });
         }
-    }, [user]);
+    }, [user, updateUserAndState]);
 
     const redeemPoints = useCallback(() => {
         if (user && user.points > 0) {
@@ -259,7 +257,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 points: 0,
             });
         }
-    }, [user]);
+    }, [user, updateUserAndState]);
 
     const incrementInviteCount = useCallback(() => {
         if (user) {
@@ -270,7 +268,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 description: `You now have ${newCount} invite(s).`
             });
         }
-    }, [user, toast]);
+    }, [user, toast, updateUserAndState]);
 
     const value: UserContextType = {
         user,
