@@ -10,22 +10,22 @@ import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const segments = [
-    { value: "1000", color: "#FFC700" }, 
-    { value: "300", color: "#F978D4" }, 
-    { value: "500", color: "#F9A03F" }, 
-    { value: "150", color: "#F48037" }, 
+    { value: "1000", color: "#2EADD3" },
+    { value: "300", color: "#EC407A" },
+    { value: "500", color: "#F9A03F" },
+    { value: "150", color: "#FFC700" },
     { value: "2500", color: "#F15B28" },
-    { value: "800", color: "#E53935" }, 
-    { value: "5000", color: "#4CAF50" }, 
-    { value: "100", color: "#F4806C" }, 
-    { value: "200", color: "#FDEB3B" }, 
-    { value: "1500", color: "#B39DDB" },
-    { value: "600", color: "#29B6F6" }, 
-    { value: "250", color: "#EC407A" }, 
-    { value: "4000", color: "#8BC34A" }, 
-    { value: "700", color: "#FFB300" }, 
-    { value: "2000", color: "#9C27B0" }, 
-    { value: "400", color: "#26A69A" }  
+    { value: "800", color: "#E53935" },
+    { value: "5000", color: "#4CAF50" },
+    { value: "100",  color: "#B39DDB" },
+    { value: "200", color: "#29B6F6" },
+    { value: "1500", color: "#F978D4" },
+    { value: "600", color: "#F48037" },
+    { value: "250", color: "#FDEB3B" },
+    { value: "4000", color: "#8BC34A" },
+    { value: "700", color: "#FFB300" },
+    { value: "2000", color: "#9C27B0" },
+    { value: "400", color: "#26A69A" }
 ];
 
 const segmentCount = segments.length;
@@ -59,7 +59,8 @@ export default function SpinPage() {
     setPrize(actualPrize);
     
     const randomSpins = Math.floor(Math.random() * 6) + 5; 
-    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle);
+    // Adjust rotation to center the pointer on the text
+    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle) - (segmentAngle / 2);
     
     setRotation(targetRotation);
     
@@ -137,8 +138,8 @@ export default function SpinPage() {
                         
                         const textAngle = startAngle + segmentAngle / 2;
                         const textPos = {
-                            x: 100 + 60 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 60 * Math.sin(Math.PI * textAngle / 180)
+                            x: 100 + 70 * Math.cos(Math.PI * textAngle / 180),
+                            y: 100 + 70 * Math.sin(Math.PI * textAngle / 180)
                         };
                         
                         return (
@@ -149,7 +150,7 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
+                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
                                     className="text-xs font-bold"
                                     fill="#FFFFFF"
                                 >
@@ -195,5 +196,3 @@ export default function SpinPage() {
     </div>
   );
 }
-
-    
