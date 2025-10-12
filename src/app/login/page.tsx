@@ -18,7 +18,7 @@ import { Logo } from '@/components/Logo';
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { login, signup, isAuthenticated, isLoaded } = useUser();
+    const { login, signup, isAuthenticated, isUserLoading } = useUser();
     const { toast } = useToast();
     
     const [isLoading, setIsLoading] = useState(false);
@@ -75,11 +75,11 @@ export default function AuthPage() {
         }
     };
 
-    if (isLoaded && isAuthenticated) {
+    if (isUserLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
                 <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-2">Redirecting...</p>
+                <p className="ml-2">Loading...</p>
             </div>
         );
     }

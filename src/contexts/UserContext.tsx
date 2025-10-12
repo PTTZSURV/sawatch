@@ -16,7 +16,7 @@ interface UserContextType {
     user: User | null;
     firebaseUser: FirebaseAuthUser | null;
     isAuthenticated: boolean;
-    isLoaded: boolean;
+    isUserLoading: boolean;
     login: (email: string, password?: string) => Promise<boolean>;
     logout: () => void;
     signup: (name: string, email: string, referralCode?: string) => Promise<boolean>;
@@ -83,8 +83,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 }
             } else {
                 console.log("User document doesn't exist yet.");
-                 // This can happen if signup fails to write the doc.
-                 // Setting user to null might trigger a re-login/signup flow.
                  setUser(null);
             }
         }).catch(error => {
@@ -98,36 +96,35 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
 
     useEffect(() => {
-        if (!isUserLoading) {
-            if (firebaseUser) {
-                fetchUserData(firebaseUser.uid);
-            } else {
-                setUser(null);
-            }
+        if (!isUserLoading && firebaseUser) {
+            fetchUserData(firebaseUser.uid);
+        } else if (!isUserLoading && !firebaseUser) {
+            setUser(null);
         }
     }, [firebaseUser, isUserLoading, fetchUserData]);
     
      useEffect(() => {
-        if (!isUserLoading) {
-            const path = window.location.pathname;
-            if (firebaseUser) { // Authenticated
-                 if (user === null && path !== '/login' && path !== '/home' && path !== '/') {
-                    // Still fetching user data, but firebase user exists. Avoid redirect loops.
-                    return;
-                }
-                if (user?.isFirstLogin) {
-                    if (path !== '/spin') router.replace('/spin');
-                } else if (user && !user.isPhoneVerified) {
-                    if (path !== '/verify') router.replace('/verify');
-                } else if(user && path !== '/dashboard' && !path.startsWith('/dashboard/')) {
+        if (isUserLoading || (firebaseUser && !user)) {
+            // Still loading auth state or user profile data
+            return;
+        }
+
+        const path = window.location.pathname;
+
+        if (firebaseUser && user) { // Authenticated and user profile loaded
+            if (user.isFirstLogin) {
+                if (path !== '/spin') router.replace('/spin');
+            } else if (!user.isPhoneVerified) {
+                if (path !== '/verify') router.replace('/verify');
+            } else {
+                if (path === '/login' || path === '/spin' || path === '/verify' || path === '/home' || path === '/') {
                     router.replace('/dashboard');
                 }
-            } else {
-                // Not authenticated
-                const allowedPaths = ['/login', '/home', '/'];
-                if (!allowedPaths.includes(path) && !path.startsWith('/referral')) {
-                     router.replace('/login');
-                }
+            }
+        } else { // Not authenticated
+            const allowedPaths = ['/login', '/home', '/'];
+            if (!allowedPaths.includes(path) && !path.startsWith('/referral')) {
+                router.replace('/login');
             }
         }
     }, [isUserLoading, firebaseUser, user, router]);
@@ -136,7 +133,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const login = async (email: string, password?: string) => {
         if (!auth) return false;
         try {
-            signInAnonymously(auth);
+            await signInAnonymously(auth);
             return true;
         } catch (error) {
             console.error("Login failed:", error);
@@ -299,7 +296,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         user,
         firebaseUser,
         isAuthenticated: !!firebaseUser,
-        isLoaded: !isUserLoading,
+        isUserLoading: isUserLoading,
         login,
         logout,
         signup,
@@ -310,6 +307,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         addBalance,
         addPoints,
         addWatchedSurvey,
+,
         setPlan,
         withdraw,
         withdrawReferrals,

@@ -18,17 +18,17 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated, isLoaded } = useUser();
+  const { user, isAuthenticated, isUserLoading } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (isLoaded && (!isAuthenticated || !user)) {
+    if (!isUserLoading && (!isAuthenticated || !user)) {
       router.replace('/login');
     }
-  }, [isLoaded, isAuthenticated, user, router]);
+  }, [isUserLoading, isAuthenticated, user, router]);
 
 
-  if (!isLoaded || !user) {
+  if (isUserLoading || !user) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Loader2 className="h-8 w-8 animate-spin" />

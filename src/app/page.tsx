@@ -18,28 +18,26 @@ export default function SplashPage() {
   const [screenIndex, setScreenIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const router = useRouter();
-  const { isAuthenticated, isLoaded } = useUser();
+  const { isUserLoading } = useUser();
 
   useEffect(() => {
-    if (isLoaded && !isAuthenticated) {
-        if (screenIndex < splashScreens.length - 1) {
-          const timer = setTimeout(() => {
-            setVisible(false);
-            setTimeout(() => {
-              setScreenIndex((prevIndex) => prevIndex + 1);
-              setVisible(true);
-            }, 500); // fade out duration
-          }, 2500); // stay duration
-          return () => clearTimeout(timer);
-        }
+    if (screenIndex < splashScreens.length - 1) {
+      const timer = setTimeout(() => {
+        setVisible(false);
+        setTimeout(() => {
+          setScreenIndex((prevIndex) => prevIndex + 1);
+          setVisible(true);
+        }, 500); // fade out duration
+      }, 2500); // stay duration
+      return () => clearTimeout(timer);
     }
-  }, [screenIndex, isLoaded, isAuthenticated]);
+  }, [screenIndex]);
 
   const handleGetStarted = () => {
     router.push('/home');
   };
 
-  if (!isLoaded || (isLoaded && isAuthenticated)) {
+  if (isUserLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4">
         <Loader2 className="h-8 w-8 animate-spin" />
