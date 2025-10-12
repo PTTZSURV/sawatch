@@ -150,7 +150,7 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
+                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
                                     className="text-sm font-bold"
                                     fill="#FFFFFF"
                                 >
