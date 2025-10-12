@@ -89,6 +89,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setIsPhoneVerified(false);
         if (typeof window !== 'undefined') {
             localStorage.removeItem('loggedInUserId');
+            localStorage.removeItem('temp_users');
+            localStorage.removeItem('usedMpesaCodes');
+            localStorage.removeItem('dailySurveys');
         }
     }, []);
 
