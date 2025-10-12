@@ -89,6 +89,7 @@ export default function VerifyPage() {
                         description: "This M-PESA message has already been used.",
                         variant: 'destructive',
                     });
+                    setIsLoading(false);
                     return;
                 }
 
