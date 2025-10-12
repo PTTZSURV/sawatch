@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -19,7 +18,7 @@ import { Logo } from '@/components/Logo';
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { login, signup, isAuthenticated } = useUser();
+    const { login, signup, isAuthenticated, isLoaded } = useUser();
     const { toast } = useToast();
     
     const [isLoading, setIsLoading] = useState(false);
@@ -54,7 +53,6 @@ export default function AuthPage() {
             setError("Invalid email or password. Please try again.");
             setIsLoading(false);
         }
-        // Redirection is handled by UserContext
     };
 
      const handleSignup = async (e: React.FormEvent) => {
@@ -74,14 +72,14 @@ export default function AuthPage() {
                     description: "Your referrer has been awarded Ksh 30. Thank you!"
                 });
             }
-            // Redirection is handled by UserContext
         }
     };
 
-    if (isAuthenticated) {
+    if (isLoaded && isAuthenticated) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
                 <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-2">Redirecting...</p>
             </div>
         );
     }

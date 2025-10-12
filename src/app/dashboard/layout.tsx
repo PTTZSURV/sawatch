@@ -1,5 +1,4 @@
 
-
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -19,10 +18,17 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated, isLoaded, isPhoneVerified } = useUser();
+  const { user, isAuthenticated, isLoaded } = useUser();
   const router = useRouter();
 
-  if (!isLoaded || !isAuthenticated || !isPhoneVerified) {
+  useEffect(() => {
+    if (isLoaded && (!isAuthenticated || !user)) {
+      router.replace('/login');
+    }
+  }, [isLoaded, isAuthenticated, user, router]);
+
+
+  if (!isLoaded || !user) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Loader2 className="h-8 w-8 animate-spin" />

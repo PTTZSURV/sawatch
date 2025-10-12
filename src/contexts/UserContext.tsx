@@ -48,7 +48,6 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export const UserProvider = ({ children }: { children: ReactNode }) => {
     const { auth, firestore, user: firebaseUser, isUserLoading } = useFirebase();
     const [user, setUser] = useState<User | null>(null);
-    const [isLoaded, setIsLoaded] = useState(false);
     const { toast } = useToast();
     const router = useRouter();
 
@@ -69,10 +68,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 const userData = userDoc.data() as User;
                 const today = new Date().toISOString().split('T')[0];
                 if (userData.lastLoginDate !== today) {
-                    userData.todaysEarnings = 0;
-                    userData.lastLoginDate = today;
                     const updateData = { todaysEarnings: 0, lastLoginDate: today };
-                    updateDoc(userDocRef, updateData).catch(error => {
+                     updateDoc(userDocRef, updateData).catch(error => {
                         const permissionError = new FirestorePermissionError({
                             path: userDocRef.path,
                             operation: 'update',
@@ -80,10 +77,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                         });
                         errorEmitter.emit('permission-error', permissionError);
                     });
+                     setUser(prevUser => prevUser ? { ...prevUser, ...updateData } : { ...userData, ...updateData });
+                } else {
+                    setUser(userData);
                 }
-                setUser(userData);
             } else {
                 console.log("User document doesn't exist yet.");
+                 // This can happen if signup fails to write the doc.
+                 // Setting user to null might trigger a re-login/signup flow.
+                 setUser(null);
             }
         }).catch(error => {
             const permissionError = new FirestorePermissionError({
@@ -96,45 +98,45 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
 
     useEffect(() => {
-        if (!isUserLoading && firebaseUser) {
-            fetchUserData(firebaseUser.uid).finally(() => setIsLoaded(true));
-        } else if (!isUserLoading && !firebaseUser) {
-            setUser(null);
-            setIsLoaded(true);
+        if (!isUserLoading) {
+            if (firebaseUser) {
+                fetchUserData(firebaseUser.uid);
+            } else {
+                setUser(null);
+            }
         }
     }, [firebaseUser, isUserLoading, fetchUserData]);
     
      useEffect(() => {
-        if (isLoaded) {
+        if (!isUserLoading) {
+            const path = window.location.pathname;
             if (firebaseUser) { // Authenticated
-                 if (user?.isFirstLogin) {
-                    router.replace('/spin');
+                 if (user === null && path !== '/login' && path !== '/home' && path !== '/') {
+                    // Still fetching user data, but firebase user exists. Avoid redirect loops.
+                    return;
+                }
+                if (user?.isFirstLogin) {
+                    if (path !== '/spin') router.replace('/spin');
                 } else if (user && !user.isPhoneVerified) {
-                    router.replace('/verify');
-                } else if(user) {
-                    // This is the default state for a fully authenticated and verified user.
-                    // No redirect needed if they are already in the dashboard area.
-                    // Or redirect to dashboard if they land elsewhere.
-                    if(!window.location.pathname.startsWith('/dashboard')) {
-                        router.replace('/dashboard');
-                    }
+                    if (path !== '/verify') router.replace('/verify');
+                } else if(user && path !== '/dashboard' && !path.startsWith('/dashboard/')) {
+                    router.replace('/dashboard');
                 }
             } else {
                 // Not authenticated
-                const allowedPaths = ['/login', '/home', '/spin', '/verify'];
-                if (!allowedPaths.some(p => window.location.pathname.startsWith(p)) && window.location.pathname !== '/') {
+                const allowedPaths = ['/login', '/home', '/'];
+                if (!allowedPaths.includes(path) && !path.startsWith('/referral')) {
                      router.replace('/login');
                 }
             }
         }
-    }, [isLoaded, firebaseUser, user, router]);
+    }, [isUserLoading, firebaseUser, user, router]);
 
 
     const login = async (email: string, password?: string) => {
         if (!auth) return false;
         try {
             signInAnonymously(auth);
-            // Fetching user data is now handled by the useEffect listening to firebaseUser
             return true;
         } catch (error) {
             console.error("Login failed:", error);
@@ -188,7 +190,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 console.log(`User signed up with referral code: ${referralCode}. Rewarding referrer would need a backend process.`);
             }
             
-            // Setting the user state directly to avoid waiting for the next fetch cycle
             setUser(newUser);
             return true;
         } catch (error) {
@@ -298,7 +299,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         user,
         firebaseUser,
         isAuthenticated: !!firebaseUser,
-        isLoaded,
+        isLoaded: !isUserLoading,
         login,
         logout,
         signup,
@@ -325,7 +326,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         whatsappInviteCount: user?.whatsappInviteCount,
     };
 
-    if (!isLoaded) {
+    if (isUserLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-background">
                 <Loader2 className="h-8 w-8 animate-spin" />

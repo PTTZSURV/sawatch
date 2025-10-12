@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -22,7 +21,6 @@ export default function SplashPage() {
   const { isAuthenticated, isLoaded } = useUser();
 
   useEffect(() => {
-    // Redirection is now handled by the UserContext
     if (isLoaded && !isAuthenticated) {
         if (screenIndex < splashScreens.length - 1) {
           const timer = setTimeout(() => {
@@ -41,8 +39,7 @@ export default function SplashPage() {
     router.push('/home');
   };
 
-  // If loading or authenticated, show a loader while UserContext handles redirection.
-  if (!isLoaded || isAuthenticated) {
+  if (!isLoaded || (isLoaded && isAuthenticated)) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4">
         <Loader2 className="h-8 w-8 animate-spin" />
