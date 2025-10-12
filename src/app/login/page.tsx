@@ -19,7 +19,7 @@ import { Logo } from '@/components/Logo';
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { login, signup, isAuthenticated, isFirstLogin, isPhoneVerified } = useUser();
+    const { login, signup, isAuthenticated } = useUser();
     const { toast } = useToast();
     
     const [isLoading, setIsLoading] = useState(false);
@@ -43,18 +43,6 @@ export default function AuthPage() {
         }
     }, [searchParams]);
 
-    useEffect(() => {
-        if(isAuthenticated) {
-             if (isFirstLogin) {
-                router.push('/spin');
-             } else if (!isPhoneVerified) {
-                router.push('/verify');
-            } else {
-                router.push('/dashboard');
-            }
-        }
-    }, [isAuthenticated, isFirstLogin, isPhoneVerified, router]);
-
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
@@ -66,6 +54,7 @@ export default function AuthPage() {
             setError("Invalid email or password. Please try again.");
             setIsLoading(false);
         }
+        // Redirection is handled by UserContext
     };
 
      const handleSignup = async (e: React.FormEvent) => {
@@ -85,8 +74,17 @@ export default function AuthPage() {
                     description: "Your referrer has been awarded Ksh 30. Thank you!"
                 });
             }
+            // Redirection is handled by UserContext
         }
     };
+
+    if (isAuthenticated) {
+        return (
+            <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        );
+    }
 
 
   return (

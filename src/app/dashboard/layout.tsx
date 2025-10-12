@@ -22,19 +22,6 @@ export default function DashboardLayout({
   const { user, isAuthenticated, isLoaded, isPhoneVerified } = useUser();
   const router = useRouter();
 
-  useEffect(() => {
-    if (isLoaded) {
-      const timer = setTimeout(() => {
-          if (!isAuthenticated) {
-              router.push('/login');
-          } else if (user && !isPhoneVerified) {
-              router.push('/verify');
-          }
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [isAuthenticated, router, isLoaded, user, isPhoneVerified]);
-
   if (!isLoaded || !isAuthenticated || !isPhoneVerified) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">

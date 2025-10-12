@@ -19,34 +19,21 @@ export default function SplashPage() {
   const [screenIndex, setScreenIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const router = useRouter();
-  const { isAuthenticated, isLoaded, isFirstLogin, isPhoneVerified } = useUser();
+  const { isAuthenticated, isLoaded } = useUser();
 
   useEffect(() => {
-    if (isLoaded) {
-      if (isAuthenticated) {
-        if (isFirstLogin) {
-            router.replace('/spin');
-        } else if (!isPhoneVerified) {
-            router.replace('/verify');
-        } else {
-            router.replace('/dashboard');
+    // Redirection is now handled by the UserContext
+    if (isLoaded && !isAuthenticated) {
+        if (screenIndex < splashScreens.length - 1) {
+          const timer = setTimeout(() => {
+            setVisible(false);
+            setTimeout(() => {
+              setScreenIndex((prevIndex) => prevIndex + 1);
+              setVisible(true);
+            }, 500); // fade out duration
+          }, 2500); // stay duration
+          return () => clearTimeout(timer);
         }
-      }
-    }
-  }, [isLoaded, isAuthenticated, isFirstLogin, isPhoneVerified, router]);
-
-  useEffect(() => {
-    if (!isLoaded || isAuthenticated) return; // Don't run splash screen if loading or authenticated
-
-    if (screenIndex < splashScreens.length - 1) {
-      const timer = setTimeout(() => {
-        setVisible(false);
-        setTimeout(() => {
-          setScreenIndex((prevIndex) => prevIndex + 1);
-          setVisible(true);
-        }, 500); // fade out duration
-      }, 2500); // stay duration
-      return () => clearTimeout(timer);
     }
   }, [screenIndex, isLoaded, isAuthenticated]);
 
@@ -54,7 +41,7 @@ export default function SplashPage() {
     router.push('/home');
   };
 
-  // If loading or authenticated, show a loader while redirecting.
+  // If loading or authenticated, show a loader while UserContext handles redirection.
   if (!isLoaded || isAuthenticated) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4">

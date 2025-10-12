@@ -2,11 +2,12 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { User as FirebaseAuthUser, signInAnonymously, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, collection, addDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { useFirebase } from '@/firebase';
-import { User, Referral, Plan } from '@/lib/types';
+import { User, Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -49,16 +50,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
     const { toast } = useToast();
+    const router = useRouter();
 
     const logout = useCallback(() => {
         if (!auth) return;
         signOut(auth);
         setUser(null);
-        localStorage.removeItem('loggedInUserId');
-        localStorage.removeItem('temp_users');
-        localStorage.removeItem('usedMpesaCodes');
-        localStorage.removeItem('dailySurveys');
-    }, [auth]);
+        localStorage.clear();
+        router.push('/home');
+    }, [auth, router]);
 
     const fetchUserData = useCallback(async (uid: string) => {
         if (!firestore) return;
@@ -91,7 +91,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 operation: 'get',
             });
             errorEmitter.emit('permission-error', permissionError);
-            console.error("Failed to fetch user data:", error);
         });
     }, [firestore]);
 
@@ -104,6 +103,31 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             setIsLoaded(true);
         }
     }, [firebaseUser, isUserLoading, fetchUserData]);
+    
+     useEffect(() => {
+        if (isLoaded) {
+            if (firebaseUser) { // Authenticated
+                 if (user?.isFirstLogin) {
+                    router.replace('/spin');
+                } else if (user && !user.isPhoneVerified) {
+                    router.replace('/verify');
+                } else if(user) {
+                    // This is the default state for a fully authenticated and verified user.
+                    // No redirect needed if they are already in the dashboard area.
+                    // Or redirect to dashboard if they land elsewhere.
+                    if(!window.location.pathname.startsWith('/dashboard')) {
+                        router.replace('/dashboard');
+                    }
+                }
+            } else {
+                // Not authenticated
+                const allowedPaths = ['/login', '/home', '/spin', '/verify'];
+                if (!allowedPaths.some(p => window.location.pathname.startsWith(p)) && window.location.pathname !== '/') {
+                     router.replace('/login');
+                }
+            }
+        }
+    }, [isLoaded, firebaseUser, user, router]);
 
 
     const login = async (email: string, password?: string) => {
@@ -111,7 +135,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         try {
             const userCredential = await signInAnonymously(auth);
             const fbUser = userCredential.user;
-            await fetchUserData(fbUser.uid);
+            // Fetching user data is now handled by the useEffect listening to firebaseUser
             return true;
         } catch (error) {
             console.error("Login failed:", error);
@@ -164,7 +188,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             if (referralCode) {
                 console.log(`User signed up with referral code: ${referralCode}. Rewarding referrer would need a backend process.`);
             }
-
+            
+            // Setting the user state directly to avoid waiting for the next fetch cycle
             setUser(newUser);
             return true;
         } catch (error) {
