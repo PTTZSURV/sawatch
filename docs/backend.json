@@ -1,0 +1,401 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the PesaWatch application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "The unique referral code assigned to the user."
+        },
+        "totalBalance": {
+          "type": "number",
+          "description": "The user's total balance in Kshs."
+        },
+        "loyaltyPoints": {
+          "type": "number",
+          "description": "The user's loyalty points balance."
+        },
+        "currentPlanId": {
+          "type": "string",
+          "description": "Reference to the SurveyPlan. (Relationship: UserProfile 1:1 SurveyPlan)"
+        },
+        "referredById": {
+          "type": "string",
+          "description": "Reference to the UserProfile who referred this user. Null if the user signed up without a referral. (Relationship: UserProfile 1:N UserProfile)"
+        },
+        "mpesaNumber": {
+          "type": "string",
+          "description": "The user's M-PESA number."
+        }
+      },
+      "required": [
+        "id",
+        "referralCode",
+        "totalBalance",
+        "loyaltyPoints",
+        "currentPlanId"
+      ]
+    },
+    "Survey": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Survey",
+      "type": "object",
+      "description": "Represents a survey available to users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the survey."
+        },
+        "surveyCategory": {
+          "type": "string",
+          "description": "The category of the survey."
+        },
+        "surveyPaid": {
+          "type": "boolean",
+          "description": "Indicates if the survey is paid (premium)."
+        },
+        "surveyAmount": {
+          "type": "number",
+          "description": "The amount awarded for completing the survey."
+        }
+      },
+      "required": [
+        "id",
+        "surveyCategory",
+        "surveyPaid",
+        "surveyAmount"
+      ]
+    },
+    "SurveyQuestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SurveyQuestion",
+      "type": "object",
+      "description": "Represents a question within a survey.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the survey question."
+        },
+        "surveyId": {
+          "type": "string",
+          "description": "Reference to Survey. (Relationship: Survey 1:N SurveyQuestion)"
+        },
+        "surveyQuestion": {
+          "type": "string",
+          "description": "The text of the survey question."
+        },
+        "surveyType": {
+          "type": "number",
+          "description": "The type of survey question (e.g., multiple choice, text)."
+        },
+        "surveyAnswers": {
+          "type": "array",
+          "description": "Possible answers for the survey question.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "surveyId",
+        "surveyQuestion",
+        "surveyType",
+        "surveyAnswers"
+      ]
+    },
+    "SurveyPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SurveyPlan",
+      "type": "object",
+      "description": "Represents a survey plan (e.g., Free Account, Business Basic).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the survey plan."
+        },
+        "planName": {
+          "type": "string",
+          "description": "The name of the survey plan."
+        },
+        "dailySurvey": {
+          "type": "number",
+          "description": "The number of surveys available per day."
+        },
+        "monthlyIncome": {
+          "type": "number",
+          "description": "The potential monthly income from the plan."
+        },
+        "dailyIncome": {
+          "type": "number",
+          "description": "The potential daily income from the plan."
+        },
+        "minimumWithdrawal": {
+          "type": "number",
+          "description": "The minimum withdrawal amount for the plan."
+        },
+        "earningPerSurvey": {
+          "type": "string",
+          "description": "The earning range per survey for the plan."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the survey plan."
+        }
+      },
+      "required": [
+        "id",
+        "planName",
+        "dailySurvey",
+        "monthlyIncome",
+        "dailyIncome",
+        "minimumWithdrawal",
+        "earningPerSurvey",
+        "price"
+      ]
+    },
+    "Referral": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Referral",
+      "type": "object",
+      "description": "Represents a referral relationship between two users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the referral."
+        },
+        "referrerId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who initiated the referral. (Relationship: UserProfile 1:N Referral)"
+        },
+        "referredId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who was referred. (Relationship: UserProfile 1:N Referral)"
+        },
+        "referralDate": {
+          "type": "string",
+          "description": "The date and time when the referral occurred.",
+          "format": "date-time"
+        },
+        "whatsappInviteCount": {
+          "type": "number",
+          "description": "The number of people invited to a WhatsApp group by the user, as a condition for withdrawal."
+        },
+        "referralStatus": {
+          "type": "string",
+          "description": "status of the refferal, could be (pending, confirmed, rejected)."
+        }
+      },
+      "required": [
+        "id",
+        "referrerId",
+        "referredId",
+        "referralDate",
+        "whatsappInviteCount"
+      ]
+    },
+    "MpesaPaymentDetails": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MpesaPaymentDetails",
+      "type": "object",
+      "description": "Represents the M-PESA payment details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the M-PESA payment details."
+        },
+        "tillName": {
+          "type": "string",
+          "description": "The name of the till."
+        },
+        "tillNumber": {
+          "type": "number",
+          "description": "The till number."
+        }
+      },
+      "required": [
+        "id",
+        "tillName",
+        "tillNumber"
+      ]
+    },
+    "WithdrawalRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WithdrawalRequest",
+      "type": "object",
+      "description": "Represents a user's request to withdraw funds.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the withdrawal request."
+        },
+        "userProfileId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who made the request. (Relationship: UserProfile 1:N WithdrawalRequest)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount requested for withdrawal."
+        },
+        "requestDate": {
+          "type": "string",
+          "description": "The date and time when the withdrawal request was made.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the withdrawal request (e.g., pending, approved, rejected)."
+        }
+      },
+      "required": [
+        "id",
+        "userProfileId",
+        "amount",
+        "requestDate",
+        "status"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userProfiles/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information.  Documents are named after the user's unique Firebase Auth ID. This structure ensures path-based ownership for private user data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/surveys/{surveyId}",
+        "definition": {
+          "entityName": "Survey",
+          "schema": {
+            "$ref": "#/backend/entities/Survey"
+          },
+          "description": "Stores survey information.",
+          "params": [
+            {
+              "name": "surveyId",
+              "description": "The unique ID of the survey."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/surveys/{surveyId}/surveyQuestions/{surveyQuestionId}",
+        "definition": {
+          "entityName": "SurveyQuestion",
+          "schema": {
+            "$ref": "#/backend/entities/SurveyQuestion"
+          },
+          "description": "Stores individual questions for a survey.",
+          "params": [
+            {
+              "name": "surveyId",
+              "description": "The unique ID of the parent survey."
+            },
+            {
+              "name": "surveyQuestionId",
+              "description": "The unique ID of the survey question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/surveyPlans/{surveyPlanId}",
+        "definition": {
+          "entityName": "SurveyPlan",
+          "schema": {
+            "$ref": "#/backend/entities/SurveyPlan"
+          },
+          "description": "Stores information about available survey plans (e.g., Free Account, Business Basic).",
+          "params": [
+            {
+              "name": "surveyPlanId",
+              "description": "The unique ID of the survey plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/referrals/{referralId}",
+        "definition": {
+          "entityName": "Referral",
+          "schema": {
+            "$ref": "#/backend/entities/Referral"
+          },
+          "description": "Stores referral information for each user. Includes denormalized referrerId and referredId for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user who is the parent of this referral."
+            },
+            {
+              "name": "referralId",
+              "description": "The unique ID of the referral."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/mpesaPaymentDetails/{mpesaPaymentDetailsId}",
+        "definition": {
+          "entityName": "MpesaPaymentDetails",
+          "schema": {
+            "$ref": "#/backend/entities/MpesaPaymentDetails"
+          },
+          "description": "Stores M-PESA payment details.",
+          "params": [
+            {
+              "name": "mpesaPaymentDetailsId",
+              "description": "The unique ID of the mpesaPaymentDetails."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{userId}/withdrawalRequests/{withdrawalRequestId}",
+        "definition": {
+          "entityName": "WithdrawalRequest",
+          "schema": {
+            "$ref": "#/backend/entities/WithdrawalRequest"
+          },
+          "description": "Stores withdrawal requests made by users.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user making the withdrawal request."
+            },
+            {
+              "name": "withdrawalRequestId",
+              "description": "The unique ID of the withdrawal request."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the PesaWatch application's core features, including user profiles, surveys, referrals, and withdrawal requests, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs.  This design prioritizes security, scalability, and ease of debugging.\n\n**Authorization Independence and QAPs**: Authorization Independence is achieved through denormalization. The `Referral` documents, stored within each user's `userProfiles` document, contain the `referrerId` and `referredId`, removing the need for `get()` calls in security rules. This ensures that referral relationships can be created and managed atomically, without relying on hierarchical data access.\n\nThe design facilitates secure `list` operations (QAPs) by segregating data based on ownership and access needs. User profiles are stored under `/userProfiles/{userId}`, ensuring that only the authenticated user can access their own profile data. Surveys and SurveyPlans are stored in top-level collections with appropriate security rules to control access and modification.\n\nThe structure is designed for clarity and predictability by using standard naming conventions and explicit state modeling. For instance, the `status` field in `WithdrawalRequest` clearly indicates the state of the withdrawal, instead of inferring it from multiple timestamps or booleans."
+  }
+}

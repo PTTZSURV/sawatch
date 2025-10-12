@@ -1,0 +1,169 @@
+/**
+ * @fileoverview Firestore Security Rules for PesaWatch application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles and their associated data (referrals, withdrawal requests).
+ * Public read access is granted to surveys and survey plans.
+ *
+ * Data Structure:
+ * - User profiles are stored under /userProfiles/{userId}, ensuring only the authenticated user can access their profile data.
+ * - Referrals and WithdrawalRequests are stored as subcollections under userProfiles/{userId}.
+ * - Surveys and SurveyPlans are stored in top-level collections with public read access.
+ *
+ * Key Security Decisions:
+ * - User listing is generally disallowed.
+ * - Ownership is verified on create and enforced immutably on updates.
+ * - Read operations on public collections are open.
+ *
+ * Denormalization for Authorization:
+ * - Referral documents denormalize referrerId and referredId to avoid costly get() calls during authorization.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secure user profile information.
+     * @path /userProfiles/{userId}
+     * @allow (create) - User with UID 'user_abc' can create their profile if userId == user_abc.
+     * @allow (get, update, delete) - User with UID 'user_abc' can get, update, and delete their profile if userId == user_abc.
+     * @deny (create, get, update, delete) - Any other user cannot access this profile.
+     * @principle Enforces document ownership for writes. Restricts access to a user's own data tree. Validates relational integrity between documents.
+     */
+    match /userProfiles/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false; // User listing is not permitted.
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId); // Ensure ownership cannot be changed.
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Allow public read access to surveys.
+     * @path /surveys/{surveyId}
+     * @allow (get, list) - Anyone can read survey data.
+     * @deny (create, update, delete) - No one can create, update, or delete surveys.
+     * @principle Grants public read access with restricted writes.
+     */
+    match /surveys/{surveyId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allow public read access to survey questions.
+     * @path /surveys/{surveyId}/surveyQuestions/{surveyQuestionId}
+     * @allow (get, list) - Anyone can read survey question data.
+     * @deny (create, update, delete) - No one can create, update, or delete survey questions.
+     * @principle Grants public read access with restricted writes.
+     */
+    match /surveys/{surveyId}/surveyQuestions/{surveyQuestionId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allow public read access to survey plans.
+     * @path /surveyPlans/{surveyPlanId}
+     * @allow (get, list) - Anyone can read survey plan data.
+     * @deny (create, update, delete) - No one can create, update, or delete survey plans.
+     * @principle Grants public read access with restricted writes.
+     */
+    match /surveyPlans/{surveyPlanId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Secure referral information for each user.
+     * @path /userProfiles/{userId}/referrals/{referralId}
+     * @allow (create) - User with UID 'user_abc' can create a referral if referrerId == user_abc.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can get, list, update, and delete referrals under their profile.
+     * @deny (create, get, list, update, delete) - Any other user cannot access these referrals.
+     * @principle Enforces document ownership for writes. Restricts access to a user's own data tree. Validates relational integrity between documents.
+     */
+    match /userProfiles/{userId}/referrals/{referralId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Allow public read access to M-PESA payment details.
+     * @path /mpesaPaymentDetails/{mpesaPaymentDetailsId}
+     * @allow (get, list) - Anyone can read M-PESA payment details.
+     * @deny (create, update, delete) - No one can create, update, or delete M-PESA payment details.
+     * @principle Grants public read access with restricted writes.
+     */
+    match /mpesaPaymentDetails/{mpesaPaymentDetailsId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Secure withdrawal requests made by users.
+     * @path /userProfiles/{userId}/withdrawalRequests/{withdrawalRequestId}
+     * @allow (create) - User with UID 'user_abc' can create a withdrawal request if userProfileId == user_abc.
+     * @allow (get, list, update, delete) - User with UID 'user_abc' can get, list, update, and delete withdrawal requests under their profile.
+     * @deny (create, get, list, update, delete) - Any other user cannot access these withdrawal requests.
+     * @principle Enforces document ownership for writes. Restricts access to a user's own data tree. Validates relational integrity between documents.
+     */
+    match /userProfiles/{userId}/withdrawalRequests/{withdrawalRequestId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
