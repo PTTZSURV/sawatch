@@ -32,6 +32,7 @@ export interface User {
   plan: string;
   watchedSurveyIds: string[];
   isFirstLogin: boolean;
+  isPhoneVerified: boolean;
   referralCode: string;
   referredByCode?: string;
   referralEarnings: number;
@@ -71,6 +72,7 @@ export const defaultUsers: User[] = [
         plan: 'Business Basic',
         watchedSurveyIds: ['1'],
         isFirstLogin: false,
+        isPhoneVerified: true,
         referralCode: 'JOHN123',
         referralEarnings: 30,
         referrals: [

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -18,19 +19,21 @@ export default function SplashPage() {
   const [screenIndex, setScreenIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const router = useRouter();
-  const { isAuthenticated, isLoaded, isFirstLogin } = useUser();
+  const { isAuthenticated, isLoaded, isFirstLogin, isPhoneVerified } = useUser();
 
   useEffect(() => {
     if (isLoaded) {
       if (isAuthenticated) {
         if (isFirstLogin) {
             router.replace('/spin');
+        } else if (!isPhoneVerified) {
+            router.replace('/verify');
         } else {
             router.replace('/dashboard');
         }
       }
     }
-  }, [isLoaded, isAuthenticated, isFirstLogin, router]);
+  }, [isLoaded, isAuthenticated, isFirstLogin, isPhoneVerified, router]);
 
   useEffect(() => {
     if (!isLoaded || isAuthenticated) return; // Don't run splash screen if loading or authenticated

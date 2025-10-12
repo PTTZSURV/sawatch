@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -18,7 +19,7 @@ import { Logo } from '@/components/Logo';
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { login, signup, isAuthenticated, isFirstLogin } = useUser();
+    const { login, signup, isAuthenticated, isFirstLogin, isPhoneVerified } = useUser();
     const { toast } = useToast();
     
     const [isLoading, setIsLoading] = useState(false);
@@ -46,11 +47,13 @@ export default function AuthPage() {
         if(isAuthenticated) {
              if (isFirstLogin) {
                 router.push('/spin');
+             } else if (!isPhoneVerified) {
+                router.push('/verify');
             } else {
                 router.push('/dashboard');
             }
         }
-    }, [isAuthenticated, isFirstLogin, router]);
+    }, [isAuthenticated, isFirstLogin, isPhoneVerified, router]);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();

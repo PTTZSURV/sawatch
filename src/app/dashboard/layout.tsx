@@ -1,4 +1,5 @@
 
+
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -18,22 +19,23 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { isAuthenticated, isLoaded } = useUser();
+  const { user, isAuthenticated, isLoaded, isPhoneVerified } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    // A timeout to prevent flash of redirecting message on fast loads
     if (isLoaded) {
       const timer = setTimeout(() => {
           if (!isAuthenticated) {
               router.push('/login');
+          } else if (user && !isPhoneVerified) {
+              router.push('/verify');
           }
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [isAuthenticated, router, isLoaded]);
+  }, [isAuthenticated, router, isLoaded, user, isPhoneVerified]);
 
-  if (!isLoaded || !isAuthenticated) {
+  if (!isLoaded || !isAuthenticated || !isPhoneVerified) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Loader2 className="h-8 w-8 animate-spin" />

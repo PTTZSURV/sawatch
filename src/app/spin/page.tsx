@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -63,7 +64,7 @@ export default function SpinPage() {
 
   const handleClaim = () => {
     completeFirstLogin();
-    router.replace('/dashboard');
+    router.replace('/verify');
   };
 
   if (!isLoaded || !isAuthenticated || !user || isFirstLogin === false) {
@@ -150,7 +151,7 @@ export default function SpinPage() {
         
         {spun && (
           <Button size="lg" onClick={handleClaim} className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-            Claim & Go to Dashboard
+            Proceed to Verification
           </Button>
         )}
       </div>

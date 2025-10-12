@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
@@ -15,6 +16,8 @@ interface UserContextType {
   signup: (name: string, email: string, referralCode?: string) => Promise<boolean>;
   isFirstLogin: boolean;
   completeFirstLogin: () => void;
+  verifyPhone: () => void;
+  isPhoneVerified: boolean;
   addBalance: (amount: number) => void;
   addPoints: (amount: number) => void;
   addWatchedSurvey: (surveyId: string) => void;
@@ -76,12 +79,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [isFirstLogin, setIsFirstLogin] = useState(false);
+    const [isPhoneVerified, setIsPhoneVerified] = useState(false);
     const [isLoaded, setIsLoaded] = useState(false);
 
     const logout = useCallback(() => {
         setUser(null);
         setIsAuthenticated(false);
         setIsFirstLogin(false);
+        setIsPhoneVerified(false);
         if (typeof window !== 'undefined') {
             localStorage.removeItem('loggedInUserId');
         }
@@ -108,6 +113,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                         setUser(loggedInUser);
                         setIsAuthenticated(true);
                         setIsFirstLogin(loggedInUser.isFirstLogin);
+                        setIsPhoneVerified(loggedInUser.isPhoneVerified);
                     } else {
                         // User ID was stored but user not found, clear session
                         logout();
@@ -150,6 +156,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             setUser(existingUser);
             setIsAuthenticated(true);
             setIsFirstLogin(existingUser.isFirstLogin);
+            setIsPhoneVerified(existingUser.isPhoneVerified);
             localStorage.setItem('loggedInUserId', existingUser.id);
             return true;
         }
@@ -179,6 +186,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             plan: 'Free Account',
             watchedSurveyIds: [],
             isFirstLogin: true,
+            isPhoneVerified: false,
             referralCode: generateReferralCode(name),
             referralEarnings: 0,
             referrals: [],
@@ -220,6 +228,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         updateUserAndState(newUser);
         setIsAuthenticated(true);
         setIsFirstLogin(true);
+        setIsPhoneVerified(false);
         localStorage.setItem('loggedInUserId', newUser.id);
     
         return true;
@@ -230,6 +239,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       const updatedUser = { ...user, isFirstLogin: false };
       updateUserAndState(updatedUser);
       setIsFirstLogin(false);
+    };
+
+    const verifyPhone = () => {
+      if(!user) return;
+      const updatedUser = { ...user, isPhoneVerified: true };
+      updateUserAndState(updatedUser);
+      setIsPhoneVerified(true);
     };
 
     const addBalance = useCallback((amount: number) => {
@@ -329,6 +345,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         signup,
         isFirstLogin,
         completeFirstLogin,
+        verifyPhone,
+        isPhoneVerified,
         addBalance,
         addPoints,
         addWatchedSurvey,
