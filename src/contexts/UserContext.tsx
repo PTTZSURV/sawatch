@@ -63,20 +63,34 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const fetchUserData = useCallback(async (uid: string) => {
         if (!firestore) return;
         const userDocRef = doc(firestore, 'users', uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-            const userData = userDoc.data() as User;
-            const today = new Date().toISOString().split('T')[0];
-            if (userData.lastLoginDate !== today) {
-                userData.todaysEarnings = 0;
-                userData.lastLoginDate = today;
-                await updateDoc(userDocRef, { todaysEarnings: 0, lastLoginDate: today });
+        try {
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+                const userData = userDoc.data() as User;
+                const today = new Date().toISOString().split('T')[0];
+                if (userData.lastLoginDate !== today) {
+                    userData.todaysEarnings = 0;
+                    userData.lastLoginDate = today;
+                    updateDoc(userDocRef, { todaysEarnings: 0, lastLoginDate: today }).catch(error => {
+                        const permissionError = new FirestorePermissionError({
+                            path: userDocRef.path,
+                            operation: 'update',
+                            requestResourceData: { todaysEarnings: 0, lastLoginDate: today },
+                        });
+                        errorEmitter.emit('permission-error', permissionError);
+                    });
+                }
+                setUser(userData);
+            } else {
+                console.log("User document doesn't exist yet.");
             }
-            setUser(userData);
-        } else {
-            // This case might happen if auth succeeds but Firestore doc creation fails.
-            // Or if it's a new sign-up.
-            console.log("User document doesn't exist yet.");
+        } catch (error) {
+             const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'get',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            console.error("Failed to fetch user data:", error);
         }
     }, [firestore]);
 
@@ -94,8 +108,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const login = async (email: string, password?: string) => {
         if (!auth) return false;
         try {
-            // For this app, we are using email as a de-facto username and logging in anonymously
-            // In a real app, you would use signInWithEmailAndPassword
             const userCredential = await signInAnonymously(auth);
             const fbUser = userCredential.user;
             await fetchUserData(fbUser.uid);
@@ -139,7 +151,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
             const userDocRef = doc(firestore, 'users', firebaseUser.uid);
             
-            // Non-blocking write with error handling
             setDoc(userDocRef, newUser).catch(error => {
                 const permissionError = new FirestorePermissionError({
                     path: userDocRef.path,
@@ -161,11 +172,25 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         }
     };
     
-    const updateUserAndState = async (updatedUser: Partial<User>) => {
+    const updateUserAndState = (updatedData: Partial<User>) => {
         if (user && firestore) {
             const userDocRef = doc(firestore, 'users', user.id);
-            await updateDoc(userDocRef, updatedUser);
-            setUser(prevUser => prevUser ? { ...prevUser, ...updatedUser } : null);
+            
+            // Optimistically update local state
+            setUser(prevUser => prevUser ? { ...prevUser, ...updatedData } : null);
+
+            // Non-blocking write to Firestore with error handling
+            updateDoc(userDocRef, updatedData).catch(error => {
+                const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'update',
+                    requestResourceData: updatedData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+                // Optional: Revert optimistic update on error
+                console.error("Failed to update user data in Firestore. Reverting local state.");
+                fetchUserData(user.id); 
+            });
         }
     };
 
@@ -218,7 +243,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const withdrawReferrals = useCallback(() => {
         if (user && user.referralEarnings && user.referralEarnings > 0) {
             const referralAmount = user.referralEarnings;
-            const newBalance = user.balance + referralAmount;
+            const newBalance = (user.balance || 0) + referralAmount;
             updateUserAndState({
                 balance: newBalance,
                 referralEarnings: 0,
@@ -228,7 +253,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
     const redeemPoints = useCallback(() => {
         if (user && user.points > 0) {
-            const newBalance = user.balance + user.points;
+            const newBalance = (user.balance || 0) + user.points;
             updateUserAndState({
                 balance: newBalance,
                 points: 0,
