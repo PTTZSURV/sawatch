@@ -149,7 +149,7 @@ export default function DashboardPage() {
         return {
             surveyLimit: currentPlan?.dailySurvey || 1,
             minWithdrawal: currentPlan?.minimumWithdrawal || 3000,
-            requiredInvites: 5, // As per requirement
+            requiredInvites: 5, // This is now for referral link shares
         };
     }, [plan, plans]);
 
@@ -243,7 +243,7 @@ export default function DashboardPage() {
         }
         
         if (!canWithdraw) {
-            setWithdrawalError(`You need at least ${requiredInvites} WhatsApp invites to withdraw. You have ${whatsappInviteCount || 0}.`);
+            setWithdrawalError(`You need at least ${requiredInvites} referral link shares to withdraw. You have ${whatsappInviteCount || 0}.`);
             setIsWithdrawing(false);
             return;
         }
@@ -372,7 +372,7 @@ export default function DashboardPage() {
                                     <Alert variant="destructive">
                                         <AlertCircle className="h-4 w-4" />
                                         <AlertDescription>
-                                            Withdrawal is locked. You need to invite at least {requiredInvites} people to a WhatsApp group. You have invited {whatsappInviteCount || 0}. Visit the "Refer & Earn" page.
+                                            Withdrawal is locked. You need to share your referral link at least {requiredInvites} times. You have {whatsappInviteCount || 0} shares. Visit the "Refer & Earn" page.
                                         </AlertDescription>
                                     </Alert>
                                 )}

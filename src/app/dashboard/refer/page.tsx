@@ -1,11 +1,10 @@
 
-
 'use client';
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Copy, UserPlus, Wallet, Gift, CheckCircle, XCircle } from 'lucide-react';
+import { Copy, UserPlus, Wallet, Gift, CheckCircle, XCircle, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/contexts/UserContext';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -29,12 +28,32 @@ export default function ReferPage() {
     const { data: referrals, isLoading: isLoadingReferrals } = useCollection<Referral>(referralsQuery);
 
     const referralLink = useMemo(() => `https://pesawatch.com/login?ref=${referralCode}`, [referralCode]);
-    const whatsappLink = useMemo(() => `https://chat.whatsapp.com/YOUR_GROUP_INVITE_LINK`, []); // Replace with your actual group link
 
     const copyToClipboard = (text: string) => {
         navigator.clipboard.writeText(text);
         toast({ title: "Copied!", description: `Link copied to clipboard.` });
     };
+
+    const handleShareClick = () => {
+        if ((whatsappInviteCount || 0) < requiredInvites) {
+            incrementInviteCount();
+        }
+
+        if (navigator.share) {
+            navigator.share({
+                title: 'Join PesaWatch and Earn!',
+                text: `I'm earning money on PesaWatch by watching videos. Join me using my referral link and get started!`,
+                url: referralLink,
+            }).catch((error) => console.error('Error sharing:', error));
+        } else {
+            copyToClipboard(referralLink);
+            toast({
+                title: "Sharing Not Supported",
+                description: "Your browser doesn't support direct sharing. The link has been copied to your clipboard instead.",
+            });
+        }
+    };
+
 
     const handleWithdrawReferrals = () => {
         if (referralEarnings && referralEarnings > 0) {
@@ -62,8 +81,8 @@ export default function ReferPage() {
 
              <Card className="bg-primary/5 border-primary/20">
                 <CardHeader>
-                    <CardTitle className="font-headline">Step 1: Invite Friends to WhatsApp</CardTitle>
-                    <CardDescription>You must invite {requiredInvites} people to our WhatsApp group to unlock withdrawals.</CardDescription>
+                    <CardTitle className="font-headline">Step 1: Share Your Link to Unlock Withdrawals</CardTitle>
+                    <CardDescription>You must share your referral link {requiredInvites} times to unlock withdrawals. Each click on the share button counts.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                      <div className="flex items-center gap-2">
@@ -72,34 +91,27 @@ export default function ReferPage() {
                         ) : (
                             <XCircle className="h-5 w-5 text-destructive" />
                         )}
-                        <span>{whatsappInviteCount || 0} / {requiredInvites} Invites Completed</span>
+                        <span>{whatsappInviteCount || 0} / {requiredInvites} Shares Completed</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Input readOnly value={whatsappLink} />
-                        <Button size="icon" variant="outline" onClick={() => copyToClipboard(whatsappLink)}>
-                            <Copy className="h-4 w-4" />
-                        </Button>
-                    </div>
-                     <Link href={whatsappLink} target="_blank">
-                        <Button className="w-full">Share WhatsApp Link</Button>
-                    </Link>
-                    <p className="text-xs text-muted-foreground text-center">Note: This is based on an honor system. Click below to confirm you've invited someone.</p>
-                     <Button variant="outline" className="w-full" onClick={incrementInviteCount}>I Invited Someone</Button>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline">Step 2: Refer Friends to PesaWatch</CardTitle>
-                    <CardDescription>Share your unique link. You'll earn Kshs 30 for every friend who signs up!</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
                     <div className="flex items-center gap-2">
                         <Input readOnly value={referralLink} />
                         <Button size="icon" variant="outline" onClick={() => copyToClipboard(referralLink)}>
                             <Copy className="h-4 w-4" />
                         </Button>
                     </div>
+                    <Button className="w-full" onClick={handleShareClick}>
+                        <Share2 className="mr-2" /> Share Referral Link
+                    </Button>
+                    <p className="text-xs text-muted-foreground text-center">Note: Your share count will increase each time you click the share button, up to {requiredInvites} times.</p>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">Step 2: Earn When Friends Sign Up</CardTitle>
+                    <CardDescription>Share your unique link. You'll earn Kshs 30 for every friend who signs up and verifies their account!</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                          <Card>
                             <CardHeader className="pb-2 flex flex-row items-center justify-between">
@@ -167,6 +179,3 @@ export default function ReferPage() {
         </div>
     );
 }
-
-
-    
