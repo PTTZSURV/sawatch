@@ -10,22 +10,22 @@ import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const segments = [
-    { value: "1000", color: "#FFC700" }, // Yellow
-    { value: "300", color: "#F978D4" }, // Pink
-    { value: "500", color: "#F9A03F" }, // Orange
-    { value: "150", color: "#F48037" }, // Light Orange
-    { value: "2500", color: "#F15B28" }, // Orange-Red
-    { value: "800", color: "#E53935" }, // Red
-    { value: "5000", color: "#4CAF50" }, // Green
-    { value: "100", color: "#F4806C" }, // Coral/Salmon
-    { value: "200", color: "#FDEB3B" }, // Bright Yellow
-    { value: "1500", color: "#B39DDB" }, // Light Purple
-    { value: "600", color: "#29B6F6" }, // Blue
-    { value: "250", color: "#EC407A" }, // Hot Pink/Magenta
-    { value: "4000", color: "#8BC34A" }, // Light Green
-    { value: "700", color: "#FFB300" }, // Orange-Yellow
-    { value: "2000", color: "#9C27B0" }, // Purple
-    { value: "400", color: "#26A69A" }  // Cyan/Turquoise
+    { value: "1000", color: "#FFC700" }, 
+    { value: "300", color: "#F978D4" }, 
+    { value: "500", color: "#F9A03F" }, 
+    { value: "150", color: "#F48037" }, 
+    { value: "2500", color: "#F15B28" },
+    { value: "800", color: "#E53935" }, 
+    { value: "5000", color: "#4CAF50" }, 
+    { value: "100", color: "#F4806C" }, 
+    { value: "200", color: "#FDEB3B" }, 
+    { value: "1500", color: "#B39DDB" },
+    { value: "600", color: "#29B6F6" }, 
+    { value: "250", color: "#EC407A" }, 
+    { value: "4000", color: "#8BC34A" }, 
+    { value: "700", color: "#FFB300" }, 
+    { value: "2000", color: "#9C27B0" }, 
+    { value: "400", color: "#26A69A" }  
 ];
 
 const segmentCount = segments.length;
@@ -58,9 +58,8 @@ export default function SpinPage() {
     const actualPrize = parseInt(segments[randomPrizeIndex].value, 10);
     setPrize(actualPrize);
     
-    // Calculate rotation to land on the prize. 5-10 full spins for effect.
     const randomSpins = Math.floor(Math.random() * 6) + 5; 
-    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle) - (segmentAngle / 2);
+    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle);
     
     setRotation(targetRotation);
     
@@ -72,7 +71,7 @@ export default function SpinPage() {
             title: "Congratulations!",
             description: `You've won Kshs ${actualPrize}!`,
         });
-    }, 6000); // Corresponds to animation duration
+    }, 6000); 
   };
 
   const handleClaim = () => {
@@ -97,7 +96,7 @@ export default function SpinPage() {
                 <PartyPopper className="h-10 w-10 text-primary" />
             </div>
         )}
-        <h1 className="text-3xl font-headline font-bold mb-2">
+        <h1 className="text-3xl font-headline font-bold mb-2 text-primary">
             {spun ? `You've Won Kshs ${prize}!` : "Spin for Your Welcome Bonus!"}
         </h1>
         <p className="text-muted-foreground mb-8">
@@ -106,18 +105,16 @@ export default function SpinPage() {
 
         {!spun ? (
           <div className="relative w-80 h-80 md:w-96 md:h-96 mx-auto my-8">
-            {/* Pointer */}
             <div 
                 className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 z-10 w-10 h-12"
                 style={{ filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.5))' }}
             >
                 <svg viewBox="0 0 40 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M20 48C20 48 40 31.6364 40 18.2727C40 4.90909 31.0457 0 20 0C8.9543 0 0 4.90909 0 18.2727C0 31.6364 20 48 20 48Z" fill="#FFC700"/>
+                    <path d="M20 48C20 48 40 31.6364 40 18.2727C40 4.90909 31.0457 0 20 0C8.9543 0 0 4.90909 0 18.2727C0 31.6364 20 48 20 48Z" fill="hsl(var(--primary))"/>
                 </svg>
             </div>
-            {/* Wheel */}
             <div 
-                className="relative w-full h-full rounded-full border-8 border-yellow-400 shadow-2xl"
+                className="relative w-full h-full rounded-full border-8 border-primary shadow-2xl"
                 style={{
                      transition: 'transform 6s cubic-bezier(0.2, 0.8, 0.2, 1)',
                      transform: `rotate(${rotation}deg)`
@@ -152,7 +149,7 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
+                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
                                     className="text-xs font-bold"
                                     fill="#FFFFFF"
                                 >
@@ -162,13 +159,12 @@ export default function SpinPage() {
                         );
                     })}
                 </svg>
-                {/* Center Spin button */}
                  <div 
-                    className="absolute inset-[35%] rounded-full flex items-center justify-center bg-[#4A90E2] cursor-pointer"
+                    className="absolute inset-[35%] rounded-full flex items-center justify-center bg-primary cursor-pointer"
                     style={{boxShadow: 'inset 0 0 10px rgba(0,0,0,0.3)'}}
                     onClick={handleSpin}
                  >
-                     <span className="text-lg font-bold text-white uppercase tracking-wider">
+                     <span className="text-lg font-bold text-primary-foreground uppercase tracking-wider">
                         SPIN
                     </span>
                 </div>
@@ -190,7 +186,7 @@ export default function SpinPage() {
             Proceed to Verification
           </Button>
         ) : (
-          <Button size="lg" onClick={handleSpin} disabled={spinning} className="w-full text-lg font-bold">
+          <Button size="lg" onClick={handleSpin} disabled={spinning} className="w-full text-lg font-bold bg-primary hover:bg-primary/90 text-primary-foreground">
             <RefreshCw className={cn('mr-2 h-5 w-5', spinning && 'animate-spin' )} />
             SPIN TO WIN
           </Button>
@@ -199,3 +195,5 @@ export default function SpinPage() {
     </div>
   );
 }
+
+    
