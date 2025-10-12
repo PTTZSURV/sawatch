@@ -59,11 +59,7 @@ export default function SpinPage() {
     setPrize(actualPrize);
     
     const randomSpins = Math.floor(Math.random() * 6) + 5;
-    // The target is the middle of the segment.
     const targetAngle = (randomPrizeIndex * segmentAngle) + (segmentAngle / 2);
-    // The final rotation is number of full spins + stopping at the target angle.
-    // The initial pointer position is at the top (pointing down, so -90 degrees from a standard SVG coordinate system starting at 3 o'clock). 
-    // We adjust by +90 to align with the top-down pointer.
     const targetRotation = (randomSpins * 360) - targetAngle + 90;
     
     setRotation(targetRotation);
@@ -142,8 +138,8 @@ export default function SpinPage() {
                         
                         const textAngle = startAngle + segmentAngle / 2;
                         const textPos = {
-                            x: 100 + 65 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
+                            x: 100 + 70 * Math.cos(Math.PI * textAngle / 180),
+                            y: 100 + 70 * Math.sin(Math.PI * textAngle / 180)
                         };
                         
                         return (
@@ -155,10 +151,10 @@ export default function SpinPage() {
                                     dy=".3em"
                                     textAnchor="middle"
                                     transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
-                                    className="text-base font-bold"
+                                    className="text-sm font-bold"
                                     fill="#FFFFFF"
                                 >
-                                    {segment.value}
+                                    Kshs {segment.value}
                                 </text>
                             </g>
                         );
@@ -187,7 +183,7 @@ export default function SpinPage() {
         )}
         
         {spun ? (
-          <Button size="lg" onClick={handleClaim} className="w-full text-lg font-bold">
+          <Button size="lg" onClick={handleClaim} className="w-full text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90">
             Proceed to Verification
           </Button>
         ) : (
@@ -200,6 +196,3 @@ export default function SpinPage() {
     </div>
   );
 }
-
-
-    
