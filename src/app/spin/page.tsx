@@ -137,8 +137,8 @@ export default function SpinPage() {
                         
                         const textAngle = startAngle + segmentAngle / 2;
                         const textPos = {
-                            x: 100 + 60 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 60 * Math.sin(Math.PI * textAngle / 180)
+                            x: 100 + 70 * Math.cos(Math.PI * textAngle / 180),
+                            y: 100 + 70 * Math.sin(Math.PI * textAngle / 180)
                         };
                         
                         return (
@@ -149,11 +149,11 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
-                                    className="text-xs font-bold"
+                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
+                                    className="text-lg font-bold"
                                     fill="#FFFFFF"
                                 >
-                                    {`Kshs ${segment.value}`}
+                                    {segment.value}
                                 </text>
                             </g>
                         );
