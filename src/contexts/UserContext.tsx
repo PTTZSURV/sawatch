@@ -133,8 +133,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const login = async (email: string, password?: string) => {
         if (!auth) return false;
         try {
-            const userCredential = await signInAnonymously(auth);
-            const fbUser = userCredential.user;
+            signInAnonymously(auth);
             // Fetching user data is now handled by the useEffect listening to firebaseUser
             return true;
         } catch (error) {
@@ -233,24 +232,24 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const newBalance = (user.balance || 0) + amount;
         const newTodaysEarnings = (user.todaysEarnings || 0) + amount;
         updateUserAndState({ balance: newBalance, todaysEarnings: newTodaysEarnings });
-    }, [user, updateUserAndState]);
+    }, [user]);
     
     const addPoints = useCallback((amount: number) => {
         if (!user) return;
         const newPoints = (user.points || 0) + amount;
         updateUserAndState({ points: newPoints });
-    }, [user, updateUserAndState]);
+    }, [user]);
     
     const addWatchedSurvey = useCallback((surveyId: string) => {
         if (!user) return;
         const newWatchedIds = [...new Set([...(user.watchedSurveyIds || []), surveyId])];
         updateUserAndState({ watchedSurveyIds: newWatchedIds });
-    }, [user, updateUserAndState]);
+    }, [user]);
 
     const setPlan = useCallback((plan: string) => {
        if (!user) return;
         updateUserAndState({ plan });
-    }, [user, updateUserAndState]);
+    }, [user]);
 
     const withdraw = useCallback((amount: number) => {
         if (user && user.balance >= amount) {
@@ -261,7 +260,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                  watchedSurveyIds: [],
              });
         }
-    }, [user, updateUserAndState]);
+    }, [user]);
 
     const withdrawReferrals = useCallback(() => {
         if (user && user.referralEarnings && user.referralEarnings > 0) {
@@ -272,7 +271,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 referralEarnings: 0,
             });
         }
-    }, [user, updateUserAndState]);
+    }, [user]);
 
     const redeemPoints = useCallback(() => {
         if (user && user.points > 0) {
@@ -282,7 +281,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 points: 0,
             });
         }
-    }, [user, updateUserAndState]);
+    }, [user]);
 
     const incrementInviteCount = useCallback(() => {
         if (user) {
@@ -293,7 +292,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 description: `You now have ${newCount} invite(s).`
             });
         }
-    }, [user, toast, updateUserAndState]);
+    }, [user, toast]);
 
     const value: UserContextType = {
         user,
