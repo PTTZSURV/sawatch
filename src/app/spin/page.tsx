@@ -141,8 +141,8 @@ export default function SpinPage() {
                         
                         const textAngle = startAngle + segmentAngle / 2;
                         const textPos = {
-                            x: 100 + 65 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
+                            x: 100 + 60 * Math.cos(Math.PI * textAngle / 180),
+                            y: 100 + 60 * Math.sin(Math.PI * textAngle / 180)
                         };
                         
                         return (
@@ -167,7 +167,7 @@ export default function SpinPage() {
                 </svg>
                 {/* Center Spin button */}
                  <div 
-                    className="absolute inset-[40%] rounded-full flex items-center justify-center bg-[#4A90E2] cursor-pointer"
+                    className="absolute inset-[35%] rounded-full flex items-center justify-center bg-[#4A90E2] cursor-pointer"
                     style={{boxShadow: 'inset 0 0 10px rgba(0,0,0,0.3)'}}
                     onClick={handleSpin}
                  >
@@ -202,4 +202,3 @@ export default function SpinPage() {
     </div>
   );
 }
-
