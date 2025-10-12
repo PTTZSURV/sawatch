@@ -14,6 +14,10 @@ const segmentColors = [
     "hsl(var(--secondary))",
 ];
 
+const segmentTextColors = {
+    "hsl(var(--primary))": "hsl(var(--primary-foreground))",
+    "hsl(var(--secondary))": "hsl(var(--secondary-foreground))",
+}
 
 const segmentCount = segments.length;
 const segmentAngle = 360 / segmentCount;
@@ -125,7 +129,7 @@ export default function SpinPage() {
                         };
 
                         const color = segmentColors[index % segmentColors.length];
-                        const textColor = color === "hsl(var(--primary))" ? 'hsl(var(--primary-foreground))' : 'hsl(var(--secondary-foreground))';
+                        const textColor = segmentTextColors[color as keyof typeof segmentTextColors];
 
                         return (
                             <g key={index}>
