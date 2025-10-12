@@ -1,23 +1,15 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const segments = ["450", "700", "500", "850", "600", "400", "900", "550", "750", "650", "800", "420", "720", "580", "880", "480"];
-const segmentColors = [
-    "hsl(var(--primary))", 
-    "hsl(var(--secondary))",
-];
-
-const segmentTextColors = {
-    "hsl(var(--primary))": "hsl(var(--primary-foreground))",
-    "hsl(var(--secondary))": "hsl(var(--secondary-foreground))",
-}
 
 const segmentCount = segments.length;
 const segmentAngle = 360 / segmentCount;
@@ -30,6 +22,27 @@ export default function SpinPage() {
   const [spun, setSpun] = useState(false);
   const [prize, setPrize] = useState(0);
   const [rotation, setRotation] = useState(0);
+  const [colors, setColors] = useState({
+      primary: '',
+      secondary: '',
+      primaryForeground: '',
+      secondaryForeground: '',
+      card: ''
+  });
+
+  useEffect(() => {
+    // This effect runs on the client side, where it can access computed styles
+    if (typeof window !== 'undefined') {
+      const computedStyle = getComputedStyle(document.documentElement);
+      setColors({
+        primary: `hsl(${computedStyle.getPropertyValue('--primary').trim()})`,
+        secondary: `hsl(${computedStyle.getPropertyValue('--secondary').trim()})`,
+        primaryForeground: `hsl(${computedStyle.getPropertyValue('--primary-foreground').trim()})`,
+        secondaryForeground: `hsl(${computedStyle.getPropertyValue('--secondary-foreground').trim()})`,
+        card: `hsl(${computedStyle.getPropertyValue('--card').trim()})`
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (isLoaded && !isAuthenticated) {
@@ -70,6 +83,8 @@ export default function SpinPage() {
     router.replace('/verify');
   };
 
+  const segmentColors = useMemo(() => [colors.primary, colors.secondary].filter(Boolean), [colors]);
+
   if (!isLoaded || !isAuthenticated || !user || isFirstLogin === false) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
@@ -100,55 +115,57 @@ export default function SpinPage() {
                 className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 z-10 w-12 h-16"
             >
                 <svg viewBox="0 0 52 70" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
-                    <path d="M26 70C26 70 52 45.4545 52 26.1364C52 6.81818 40.3594 0 26 0C11.6406 0 0 6.81818 0 26.1364C0 45.4545 26 70 26 70Z" fill="hsl(var(--primary))"/>
+                    <path d="M26 70C26 70 52 45.4545 52 26.1364C52 6.81818 40.3594 0 26 0C11.6406 0 0 6.81818 0 26.1364C0 45.4545 26 70 26 70Z" fill={colors.primary || 'hsl(var(--primary))'}/>
                 </svg>
             </div>
             <div className="relative w-full h-full rounded-full border-8 border-primary shadow-2xl bg-card" style={{
                  transition: 'transform 6s cubic-bezier(0.2, 0.8, 0.2, 1)',
                  transform: `rotate(${rotation}deg)`
              }}>
-                <svg viewBox="0 0 200 200" className="w-full h-full">
-                    {segments.map((segment, index) => {
-                        const startAngle = index * segmentAngle;
-                        const endAngle = (index + 1) * segmentAngle;
-                        const start = {
-                            x: 100 + 100 * Math.cos(Math.PI * startAngle / 180),
-                            y: 100 + 100 * Math.sin(Math.PI * startAngle / 180)
-                        };
-                        const end = {
-                            x: 100 + 100 * Math.cos(Math.PI * endAngle / 180),
-                            y: 100 + 100 * Math.sin(Math.PI * endAngle / 180)
-                        };
-                        const largeArcFlag = segmentAngle > 180 ? 1 : 0;
-                        const pathData = `M 100,100 L ${start.x},${start.y} A 100,100 0 ${largeArcFlag} 1 ${end.x},${end.y} Z`;
-                        
-                        const textAngle = startAngle + segmentAngle / 2;
-                        const textPos = {
-                             x: 100 + 65 * Math.cos(Math.PI * textAngle / 180),
-                             y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
-                        };
+                {segmentColors.length > 0 && colors.card && (
+                    <svg viewBox="0 0 200 200" className="w-full h-full">
+                        {segments.map((segment, index) => {
+                            const startAngle = index * segmentAngle;
+                            const endAngle = (index + 1) * segmentAngle;
+                            const start = {
+                                x: 100 + 100 * Math.cos(Math.PI * startAngle / 180),
+                                y: 100 + 100 * Math.sin(Math.PI * startAngle / 180)
+                            };
+                            const end = {
+                                x: 100 + 100 * Math.cos(Math.PI * endAngle / 180),
+                                y: 100 + 100 * Math.sin(Math.PI * endAngle / 180)
+                            };
+                            const largeArcFlag = segmentAngle > 180 ? 1 : 0;
+                            const pathData = `M 100,100 L ${start.x},${start.y} A 100,100 0 ${largeArcFlag} 1 ${end.x},${end.y} Z`;
+                            
+                            const textAngle = startAngle + segmentAngle / 2;
+                            const textPos = {
+                                x: 100 + 65 * Math.cos(Math.PI * textAngle / 180),
+                                y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
+                            };
 
-                        const color = segmentColors[index % segmentColors.length];
-                        const textColor = segmentTextColors[color as keyof typeof segmentTextColors];
+                            const color = segmentColors[index % segmentColors.length];
+                            const textColor = color === colors.primary ? colors.primaryForeground : colors.secondaryForeground;
 
-                        return (
-                            <g key={index}>
-                                <path d={pathData} fill={color} stroke="hsl(var(--card))" strokeWidth="1"/>
-                                <text
-                                    x={textPos.x}
-                                    y={textPos.y}
-                                    dy=".3em"
-                                    textAnchor="middle"
-                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
-                                    className="text-xs font-bold"
-                                    fill={textColor}
-                                >
-                                    {`Kshs ${segment}`}
-                                </text>
-                            </g>
-                        );
-                    })}
-                </svg>
+                            return (
+                                <g key={index}>
+                                    <path d={pathData} fill={color} stroke={colors.card} strokeWidth="1"/>
+                                    <text
+                                        x={textPos.x}
+                                        y={textPos.y}
+                                        dy=".3em"
+                                        textAnchor="middle"
+                                        transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
+                                        className="text-xs font-bold"
+                                        fill={textColor}
+                                    >
+                                        {`Kshs ${segment}`}
+                                    </text>
+                                </g>
+                            );
+                        })}
+                    </svg>
+                )}
                  <div 
                     className="absolute inset-8 rounded-full border-4 border-card flex items-center justify-center bg-accent"
                     style={{boxShadow: 'inset 0 0 10px rgba(0,0,0,0.5)'}}
@@ -175,8 +192,8 @@ export default function SpinPage() {
             Proceed to Verification
           </Button>
         ) : (
-          <Button size="lg" onClick={handleSpin} disabled={spinning} className="w-full text-lg font-bold">
-            <RefreshCw className={`mr-2 h-5 w-5 ${spinning ? 'animate-spin' : ''}`} />
+          <Button size="lg" onClick={handleSpin} disabled={spinning || segmentColors.length === 0} className="w-full text-lg font-bold">
+            <RefreshCw className={cn('mr-2 h-5 w-5', spinning && 'animate-spin' )} />
             Spin to Win
           </Button>
         )}
