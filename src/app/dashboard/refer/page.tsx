@@ -102,7 +102,6 @@ export default function ReferPage() {
                     <Button className="w-full" onClick={handleShareClick}>
                         <Share2 className="mr-2" /> Share Referral Link
                     </Button>
-                    <p className="text-xs text-muted-foreground text-center">Note: Your share count will increase each time you click the share button, up to {requiredInvites} times.</p>
                 </CardContent>
             </Card>
 
