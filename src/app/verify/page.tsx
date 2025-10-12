@@ -23,6 +23,9 @@ import {
 } from "@/components/ui/dialog";
 import { Logo } from '@/components/Logo';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 type PaymentDetails = {
     tillName: string;
@@ -40,6 +43,7 @@ export default function VerifyPage() {
     const [mpesaMessage, setMpesaMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
+    const [selectedCountry, setSelectedCountry] = useState('kenya');
 
     useEffect(() => {
         if (isLoaded) {
@@ -79,7 +83,7 @@ export default function VerifyPage() {
                 message: mpesaMessage,
                 planName: "Phone Verification",
                 planPrice: VERIFICATION_FEE,
-                tillName: paymentDetails.tillName,
+                tillName: "Victor Kipngetich Langat",
             });
 
             if (validationResult.isValid && validationResult.transactionCode) {
@@ -123,6 +127,9 @@ export default function VerifyPage() {
     
     if (!paymentDetails) return <div className="flex h-screen items-center justify-center">Loading payment details...</div>;
 
+    const mpesaNumber = "254705345975";
+    const recipientName = "Victor Kipngetich Langat";
+
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
             <div className="text-center mb-6">
@@ -135,22 +142,93 @@ export default function VerifyPage() {
                     <CardDescription className="text-center">A one-time fee is required to verify your account and prevent spam.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm">
-                    <p>1. Go to your M-PESA menu.</p>
-                    <p>2. Select: <span className="font-semibold">Lipa na M-PESA</span></p>
-                    <p>3. Select: <span className="font-semibold">Buy Goods and Services</span></p>
-                    <div>
-                        <p>4. Enter Till No:</p>
-                        <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                            <span className="font-mono font-bold text-lg">{paymentDetails.tillNumber}</span>
-                            <Button size="icon" variant="ghost" onClick={() => copyToClipboard(paymentDetails.tillNumber)}>
-                                <Copy className="h-4 w-4" />
-                            </Button>
-                        </div>
-                         <p className="text-xs text-muted-foreground mt-1">Pay to: {paymentDetails.tillName}</p>
+                    <div className="space-y-2">
+                        <Label htmlFor="country">Select Your Country</Label>
+                         <Select onValueChange={setSelectedCountry} defaultValue={selectedCountry}>
+                            <SelectTrigger id="country" className="w-full">
+                                <SelectValue placeholder="Select a country" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="kenya">Kenya</SelectItem>
+                                <SelectItem value="uganda">Uganda</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
-                    <p>5. Enter Amount: <span className="font-bold">Ksh {VERIFICATION_FEE}</span></p>
-                    <p>6. Enter your M-PESA PIN and confirm.</p>
-                    <p>7. Once you receive the confirmation SMS, click the button below.</p>
+                   
+
+                    {selectedCountry === 'kenya' && (
+                        <div className="space-y-2 pt-4">
+                            <h3 className="font-bold">How to Pay with M-PESA (Kenya)</h3>
+                            <p>1. Go to your M-PESA menu.</p>
+                            <p>2. Select: <span className="font-semibold">Send Money</span></p>
+                            <div>
+                                <p>3. Enter Phone No:</p>
+                                <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
+                                    <span className="font-mono font-bold text-lg">{mpesaNumber}</span>
+                                    <Button size="icon" variant="ghost" onClick={() => copyToClipboard(mpesaNumber)}>
+                                        <Copy className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                                <p className="text-xs text-muted-foreground mt-1">Name: {recipientName}</p>
+                            </div>
+                            <p>4. Enter Amount: <span className="font-bold">Ksh {VERIFICATION_FEE}</span></p>
+                            <p>5. Enter your M-PESA PIN and confirm.</p>
+                            <p>6. Once you receive the confirmation SMS, click the button below.</p>
+                        </div>
+                    )}
+
+                    {selectedCountry === 'uganda' && (
+                         <Tabs defaultValue="airtel" className="w-full pt-4">
+                            <TabsList className="grid w-full grid-cols-2">
+                                <TabsTrigger value="airtel">Airtel Money</TabsTrigger>
+                                <TabsTrigger value="mtn">MTN</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="airtel" className="space-y-2 text-sm pt-2">
+                                <h3 className="font-bold">How to Pay with Airtel (Uganda)</h3>
+                                <p>1. Dial <span className="font-semibold">*165#</span></p>
+                                <p>2. Select: <span className="font-semibold">Send Money</span></p>
+                                <p>3. Select: <span className="font-semibold">International</span></p>
+                                <p>4. Select: <span className="font-semibold">East Africa</span></p>
+                                <p>5. Select: <span className="font-semibold">Kenya</span></p>
+                                <p>6. Number Select: <span className="font-semibold">MPESA</span></p>
+                                <div>
+                                    <p>7. Enter Phone No:</p>
+                                    <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
+                                        <span className="font-mono font-bold text-lg">{mpesaNumber}</span>
+                                        <Button size="icon" variant="ghost" onClick={() => copyToClipboard(mpesaNumber)}>
+                                            <Copy className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-1">Name will appear as: {recipientName}</p>
+                                </div>
+                                <p>8. Enter Amount</p>
+                                <p>9. For Reason select: <span className="font-semibold">Expense</span></p>
+                                <p>10. Enter your PIN to confirm.</p>
+                                <p>11. Once confirmed, click the button below.</p>
+                            </TabsContent>
+                            <TabsContent value="mtn" className="space-y-2 text-sm pt-2">
+                                <h3 className="font-bold">How to Pay with MTN (Uganda)</h3>
+                                 <p>1. Dial <span className="font-semibold">*165#</span></p>
+                                 <p>2. Select: <span className="font-semibold">Send Money</span></p>
+                                 <p>3. Select: <span className="font-semibold">Outside Uganda</span></p>
+                                 <p>4. Select: <span className="font-semibold">Africa</span></p>
+                                 <div>
+                                    <p>5. Recipient Number:</p>
+                                    <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
+                                        <span className="font-mono font-bold text-lg">{mpesaNumber}</span>
+                                        <Button size="icon" variant="ghost" onClick={() => copyToClipboard(mpesaNumber)}>
+                                            <Copy className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                     <p className="text-xs text-muted-foreground mt-1">Name will appear as: {recipientName}</p>
+                                </div>
+                                <p>6. Enter Amount</p>
+                                <p>7. For Reason select: <span className="font-semibold">Salary</span>, <span className="font-semibold">Gift</span>, or <span className="font-semibold">Family</span></p>
+                                <p>8. Enter your PIN to confirm.</p>
+                                <p>9. Once confirmed, click the button below.</p>
+                            </TabsContent>
+                        </Tabs>
+                    )}
                 </CardContent>
                 <CardFooter className="flex-col gap-4">
                      <Dialog onOpenChange={() => setValidationError(null)}>
@@ -161,16 +239,16 @@ export default function VerifyPage() {
                             <DialogHeader>
                                 <DialogTitle>Confirm Your Payment</DialogTitle>
                                 <DialogDescription>
-                                    Paste the M-PESA confirmation message you received below to finalize your verification.
+                                    Paste the payment confirmation message you received below to finalize your verification.
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
                                <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {VERIFICATION_FEE}</span></div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="mpesa-message">M-PESA Message</Label>
+                                    <Label htmlFor="mpesa-message">Payment Confirmation Message</Label>
                                     <Textarea 
                                         id="mpesa-message"
-                                        placeholder="Paste the M-PESA confirmation SMS here..."
+                                        placeholder="Paste the confirmation SMS here..."
                                         value={mpesaMessage}
                                         onChange={(e) => setMpesaMessage(e.target.value)}
                                         rows={6}
@@ -202,3 +280,6 @@ export default function VerifyPage() {
         </div>
     );
 }
+
+
+    
