@@ -61,7 +61,7 @@ export default function SpinPage() {
     
     // Calculate rotation to land on the prize. 5-10 full spins for effect.
     const randomSpins = Math.floor(Math.random() * 6) + 5; 
-    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle) - (segmentAngle / 2);
+    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle);
     
     setRotation(targetRotation);
     
@@ -83,25 +83,25 @@ export default function SpinPage() {
 
   if (!isLoaded || !isAuthenticated || !user || isFirstLogin === false) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#333333]">
-        <Loader2 className="h-8 w-8 animate-spin text-yellow-400" />
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#333333] p-4 text-white">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4 text-foreground">
       <div className="text-center w-full max-w-lg">
         
         {spun && (
-             <div className="mx-auto bg-yellow-400/10 border-2 border-yellow-400 rounded-full p-4 w-fit mb-4">
-                <PartyPopper className="h-10 w-10 text-yellow-400" />
+             <div className="mx-auto bg-primary/10 border-2 border-primary rounded-full p-4 w-fit mb-4">
+                <PartyPopper className="h-10 w-10 text-primary" />
             </div>
         )}
         <h1 className="text-3xl font-headline font-bold mb-2">
             {spun ? `You've Won Kshs ${prize}!` : "Spin for Your Welcome Bonus!"}
         </h1>
-        <p className="text-gray-400 mb-8">
+        <p className="text-muted-foreground mb-8">
             {spun ? "The amount has been added to your balance." : "Spin the wheel to win a cash prize."}
         </p>
 
@@ -141,8 +141,8 @@ export default function SpinPage() {
                         
                         const textAngle = startAngle + segmentAngle / 2;
                         const textPos = {
-                            x: 100 + 70 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 70 * Math.sin(Math.PI * textAngle / 180)
+                            x: 100 + 60 * Math.cos(Math.PI * textAngle / 180),
+                            y: 100 + 60 * Math.sin(Math.PI * textAngle / 180)
                         };
                         
                         return (
@@ -153,7 +153,7 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
+                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
                                     className="text-xs font-bold"
                                     fill="#FFFFFF"
                                     stroke="#000000"
@@ -171,17 +171,17 @@ export default function SpinPage() {
                     style={{boxShadow: 'inset 0 0 10px rgba(0,0,0,0.3)'}}
                     onClick={handleSpin}
                  >
-                     <span className="text-xl font-bold text-white uppercase tracking-wider">
+                     <span className="text-lg font-bold text-white uppercase tracking-wider">
                         SPIN
                     </span>
                 </div>
             </div>
           </div>
         ) : (
-            <div className="my-8 flex flex-col items-center justify-center h-80 md:h-96 bg-gray-800 rounded-lg p-8 border-2 border-yellow-400">
-                <p className="text-yellow-400 text-xl">You've won:</p>
-                <p className="text-7xl font-bold text-white my-4 drop-shadow-lg">Kshs {prize}</p>
-                <div className="flex items-center gap-2 text-green-400">
+            <div className="my-8 flex flex-col items-center justify-center h-80 md:h-96 bg-card rounded-lg p-8 border-2 border-primary">
+                <p className="text-primary text-xl">You've won:</p>
+                <p className="text-7xl font-bold text-foreground my-4 drop-shadow-lg">Kshs {prize}</p>
+                <div className="flex items-center gap-2 text-green-500">
                     <CheckCircle className="h-5 w-5" />
                     <span>Added to your balance!</span>
                 </div>
@@ -189,11 +189,11 @@ export default function SpinPage() {
         )}
         
         {spun ? (
-          <Button size="lg" onClick={handleClaim} className="w-full text-lg font-bold bg-yellow-400 text-black hover:bg-yellow-500">
+          <Button size="lg" onClick={handleClaim} className="w-full text-lg font-bold">
             Proceed to Verification
           </Button>
         ) : (
-          <Button size="lg" onClick={handleSpin} disabled={spinning} className="w-full text-lg font-bold bg-yellow-400 text-black hover:bg-yellow-500">
+          <Button size="lg" onClick={handleSpin} disabled={spinning} className="w-full text-lg font-bold">
             <RefreshCw className={cn('mr-2 h-5 w-5', spinning && 'animate-spin' )} />
             SPIN TO WIN
           </Button>
@@ -201,5 +201,4 @@ export default function SpinPage() {
       </div>
     </div>
   );
-
-    
+}
