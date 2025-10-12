@@ -9,7 +9,6 @@ import { useToast } from '@/hooks/use-toast';
 import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// Values and colors from the image
 const segments = [
     { value: "1000", color: "#FFC700" }, // Yellow
     { value: "300", color: "#F978D4" }, // Pink
@@ -61,7 +60,7 @@ export default function SpinPage() {
     
     // Calculate rotation to land on the prize. 5-10 full spins for effect.
     const randomSpins = Math.floor(Math.random() * 6) + 5; 
-    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle);
+    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle) - (segmentAngle / 2);
     
     setRotation(targetRotation);
     
@@ -153,11 +152,9 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
+                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
                                     className="text-xs font-bold"
                                     fill="#FFFFFF"
-                                    stroke="#000000"
-                                    strokeWidth="0.3"
                                 >
                                     {`Kshs ${segment.value}`}
                                 </text>
