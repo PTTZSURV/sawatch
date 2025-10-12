@@ -18,7 +18,7 @@ import { Logo } from '@/components/Logo';
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { login, signup, isAuthenticated, isUserLoading } = useUser();
+    const { login, signup, isUserLoading } = useUser();
     const { toast } = useToast();
     
     const [isLoading, setIsLoading] = useState(false);
@@ -47,7 +47,7 @@ export default function AuthPage() {
         setIsLoading(true);
         setError(null);
         
-        const success = await login(loginEmail);
+        const success = await login(loginEmail, loginPassword);
         
         if (!success) {
             setError("Invalid email or password. Please try again.");
@@ -60,7 +60,7 @@ export default function AuthPage() {
         setIsLoading(true);
         setError(null);
         
-        const success = await signup(signupName, signupEmail, signupReferral);
+        const success = await signup(signupName, signupEmail, signupPassword, signupReferral);
         
         if (!success) {
             setError("Could not create an account. The email might already be in use.");

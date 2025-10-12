@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { User as FirebaseAuthUser, signOut } from 'firebase/auth';
+import { User as FirebaseAuthUser, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc, setDoc, collection, addDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { useFirebase } from '@/firebase';
@@ -11,7 +11,6 @@ import { User, Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 
 interface UserContextType {
     user: User | null;
@@ -21,7 +20,7 @@ interface UserContextType {
     isLoaded: boolean;
     login: (email: string, password?: string) => Promise<boolean>;
     logout: () => void;
-    signup: (name: string, email: string, referralCode?: string) => Promise<boolean>;
+    signup: (name: string, email: string, password?: string, referralCode?: string) => Promise<boolean>;
     isFirstLogin: boolean;
     completeFirstLogin: () => void;
     verifyPhone: () => void;
@@ -134,10 +133,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
 
     const login = async (email: string, password?: string) => {
-        if (!auth) return false;
+        if (!auth || !password) return false;
         try {
-            // Using non-blocking anonymous sign-in
-            initiateAnonymousSignIn(auth);
+            await signInWithEmailAndPassword(auth, email, password);
             return true;
         } catch (error) {
             console.error("Login failed:", error);
@@ -151,31 +149,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         return `${namePart}${randomPart}`;
     };
 
-    const signup = async (name: string, email: string, referralCode?: string): Promise<boolean> => {
-        if(!firestore || !auth) return false;
+    const signup = async (name: string, email: string, password?: string, referralCode?: string): Promise<boolean> => {
+        if(!firestore || !auth || !password) return false;
         
         try {
-            // Initiate non-blocking anonymous sign-in, then create user doc
-            initiateAnonymousSignIn(auth);
-            
-            // The onAuthStateChanged listener will eventually pick up the new user.
-            // We can't create the user doc here reliably without the user object.
-            // This logic needs to be tied to the auth state change.
-            // For now, we assume a separate process or the user loading effect will handle doc creation.
-            
-            // To make it work for now, we'll wait for the user but this re-introduces the slowness.
-            // A better architecture would use a backend function triggered on user creation.
-            const userCredential = await new Promise<FirebaseAuthUser>((resolve, reject) => {
-                const unsubscribe = auth.onAuthStateChanged(user => {
-                    if (user) {
-                        unsubscribe();
-                        resolve(user);
-                    }
-                }, reject);
-            });
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const firebaseUser = userCredential.user;
 
             const newUser: User = {
-                id: userCredential.uid,
+                id: firebaseUser.uid,
                 name,
                 email,
                 balance: 0,
@@ -192,7 +174,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 whatsappInviteCount: 0,
             };
 
-            const userDocRef = doc(firestore, 'users', userCredential.uid);
+            const userDocRef = doc(firestore, 'users', firebaseUser.uid);
             
             setDoc(userDocRef, newUser).catch(error => {
                 const permissionError = new FirestorePermissionError({
@@ -250,7 +232,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const newBalance = (user.balance || 0) + amount;
         const newTodaysEarnings = (user.todaysEarnings || 0) + amount;
         updateUserAndState({ balance: newBalance, todaysEarnings: newTodaysEarnings });
-    }, [user, fetchUserData]); // fetchUserData is not defined here, should be just `user`
+    }, [user, fetchUserData]);
     
     const addPoints = useCallback((amount: number) => {
         if (!user) return;
@@ -367,5 +349,3 @@ export const useUser = () => {
     }
     return context;
 };
-
-    
