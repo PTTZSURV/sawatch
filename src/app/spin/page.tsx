@@ -58,8 +58,13 @@ export default function SpinPage() {
     const actualPrize = parseInt(segments[randomPrizeIndex].value, 10);
     setPrize(actualPrize);
     
-    const randomSpins = Math.floor(Math.random() * 6) + 5; 
-    const targetRotation = (randomSpins * 360) - (randomPrizeIndex * segmentAngle) - (segmentAngle / 2);
+    const randomSpins = Math.floor(Math.random() * 6) + 5;
+    // The target is the middle of the segment.
+    const targetAngle = (randomPrizeIndex * segmentAngle) + (segmentAngle / 2);
+    // The final rotation is number of full spins + stopping at the target angle.
+    // The initial pointer position is at the top (pointing down, so -90 degrees from a standard SVG coordinate system starting at 3 o'clock). 
+    // We adjust by +90 to align with the top-down pointer.
+    const targetRotation = (randomSpins * 360) - targetAngle + 90;
     
     setRotation(targetRotation);
     
@@ -137,8 +142,8 @@ export default function SpinPage() {
                         
                         const textAngle = startAngle + segmentAngle / 2;
                         const textPos = {
-                            x: 100 + 70 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 70 * Math.sin(Math.PI * textAngle / 180)
+                            x: 100 + 65 * Math.cos(Math.PI * textAngle / 180),
+                            y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
                         };
                         
                         return (
@@ -149,8 +154,8 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
-                                    className="text-lg font-bold"
+                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
+                                    className="text-base font-bold"
                                     fill="#FFFFFF"
                                 >
                                     {segment.value}
@@ -195,5 +200,6 @@ export default function SpinPage() {
     </div>
   );
 }
+
 
     
