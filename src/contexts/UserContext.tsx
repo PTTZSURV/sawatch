@@ -1,9 +1,8 @@
 
-
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
-import { User as FirebaseAuthUser } from 'firebase/auth';
+import { User as FirebaseAuthUser, signInAnonymously, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, collection, addDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { useFirebase } from '@/firebase';
@@ -50,7 +49,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const { toast } = useToast();
 
     const logout = useCallback(() => {
-        auth.signOut();
+        if (!auth) return;
+        signOut(auth);
         setUser(null);
         localStorage.removeItem('loggedInUserId');
         localStorage.removeItem('temp_users');
@@ -90,10 +90,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
 
     const login = async (email: string, password?: string) => {
+        if (!auth) return false;
         try {
             // For this app, we are using email as a de-facto username and logging in anonymously
             // In a real app, you would use signInWithEmailAndPassword
-            const userCredential = await auth.signInAnonymously();
+            const userCredential = await signInAnonymously(auth);
             const user = userCredential.user;
             await fetchUserData(user.uid);
             return true;
@@ -110,10 +111,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const signup = async (name: string, email: string, referralCode?: string) => {
-        if(!firestore) return false;
+        if(!firestore || !auth) return false;
         try {
             // Using anonymous sign-in for simplicity as password is not handled
-            const userCredential = await auth.signInAnonymously();
+            const userCredential = await signInAnonymously(auth);
             const firebaseUser = userCredential.user;
 
             const newUser: User = {
