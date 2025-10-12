@@ -1,4 +1,5 @@
 
+
 'use client';
 import React, { useEffect, useState, useMemo, Fragment } from 'react';
 import { useUser } from '@/contexts/UserContext';
@@ -6,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift, Star, Download } from 'lucide-react';
+import { Crown, Video, Lock, Loader2, CheckCircle, Shield, PlayCircle, DollarSign, Calendar, Gift, Star, Download, AlertCircle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import {
   Dialog,
@@ -18,7 +19,7 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
-import { Survey, Plan, Ad } from '@/lib/types';
+import { Survey, Plan, Ad, Referral } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -48,7 +49,7 @@ function getYouTubeID(url: string): string | null {
 }
 
 export default function DashboardPage() {
-    const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings, redeemPoints } = useUser();
+    const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings, redeemPoints, whatsappInviteCount } = useUser();
     const router = useRouter();
     const { toast } = useToast();
     const [surveys, setSurveys] = useState<Survey[]>([]);
@@ -143,13 +144,16 @@ export default function DashboardPage() {
         }
     }, [notifications]);
     
-    const { surveyLimit, minWithdrawal } = useMemo(() => {
+    const { surveyLimit, minWithdrawal, requiredInvites } = useMemo(() => {
         const currentPlan = plans.find(p => p.planName === plan);
         return {
             surveyLimit: currentPlan?.dailySurvey || 1,
             minWithdrawal: currentPlan?.minimumWithdrawal || 3000,
+            requiredInvites: 5, // As per requirement
         };
     }, [plan, plans]);
+
+    const canWithdraw = (whatsappInviteCount || 0) >= requiredInvites;
 
     const { nativeAds, bannerAd, interstitialAds } = useMemo(() => {
         if (!adsEnabled) return { nativeAds: [], bannerAd: null, interstitialAds: [] };
@@ -238,6 +242,12 @@ export default function DashboardPage() {
              return;
         }
         
+        if (!canWithdraw) {
+            setWithdrawalError(`You need at least ${requiredInvites} WhatsApp invites to withdraw. You have ${whatsappInviteCount || 0}.`);
+            setIsWithdrawing(false);
+            return;
+        }
+
         // Simulate API call
         setTimeout(() => {
             withdraw(amount);
@@ -358,6 +368,14 @@ export default function DashboardPage() {
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
+                                {!canWithdraw && (
+                                    <Alert variant="destructive">
+                                        <AlertCircle className="h-4 w-4" />
+                                        <AlertDescription>
+                                            Withdrawal is locked. You need to invite at least {requiredInvites} people to a WhatsApp group. You have invited {whatsappInviteCount || 0}. Visit the "Refer & Earn" page.
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
                                 <div className="flex justify-between">
                                     <span>Current Balance:</span><span className="font-bold">Kshs {balance?.toFixed(2)}</span>
                                 </div>
@@ -366,7 +384,7 @@ export default function DashboardPage() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="amount">Amount to withdraw</Label>
-                                    <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
+                                    <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} disabled={!canWithdraw} />
                                 </div>
                                 {withdrawalError && (
                                     <Alert variant="destructive">
@@ -380,7 +398,7 @@ export default function DashboardPage() {
                                     Cancel
                                     </Button>
                                 </DialogClose>
-                                <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount}>
+                                <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount || !canWithdraw}>
                                     {isWithdrawing ? <Loader2 className="animate-spin" /> : "Request Withdrawal" }
                                 </Button>
                             </DialogFooter>
@@ -503,5 +521,7 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
 
     

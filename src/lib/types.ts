@@ -17,9 +17,10 @@ export interface Plan {
 }
 
 export interface Referral {
+    id: string; // Document ID from Firestore
     referredUserId: string;
     referredUserName: string;
-    date: string;
+    date: string; // ISO date string
     amount: number;
 }
 
@@ -39,6 +40,7 @@ export interface User {
   referrals: Referral[];
   todaysEarnings?: number;
   lastLoginDate?: string;
+  whatsappInviteCount: number;
 }
 
 export interface AdCreative {
@@ -60,32 +62,5 @@ export interface AdConfig {
     ads: Ad[];
 }
 
-
-// Default user data in case the fetch fails.
-export const defaultUsers: User[] = [
-    {
-        id: 'default_user_1',
-        name: "John Kamau",
-        email: "john.kamau@example.com",
-        balance: 1250.50,
-        points: 500,
-        plan: 'Business Basic',
-        watchedSurveyIds: ['1'],
-        isFirstLogin: false,
-        isPhoneVerified: true,
-        referralCode: 'JOHN123',
-        referralEarnings: 30,
-        referrals: [
-          {
-            "referredUserId": "user_12345",
-            "referredUserName": "Test User",
-            "date": "2024-07-29T10:00:00.000Z",
-            "amount": 30
-          }
-        ],
-        todaysEarnings: 50,
-        lastLoginDate: new Date().toISOString().split('T')[0],
-    }
-];
 
     

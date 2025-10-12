@@ -8,7 +8,15 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the user profile."
+          "description": "Unique identifier for the user profile, matching Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address."
         },
         "referralCode": {
           "type": "string",
@@ -33,14 +41,21 @@
         "mpesaNumber": {
           "type": "string",
           "description": "The user's M-PESA number."
+        },
+        "whatsappInviteCount": {
+            "type": "number",
+            "description": "The number of people invited to a WhatsApp group by the user, as a condition for withdrawal."
         }
       },
       "required": [
         "id",
+        "name",
+        "email",
         "referralCode",
         "totalBalance",
         "loyaltyPoints",
-        "currentPlanId"
+        "currentPlanId",
+        "whatsappInviteCount"
       ]
     },
     "Survey": {
@@ -184,10 +199,6 @@
           "description": "The date and time when the referral occurred.",
           "format": "date-time"
         },
-        "whatsappInviteCount": {
-          "type": "number",
-          "description": "The number of people invited to a WhatsApp group by the user, as a condition for withdrawal."
-        },
         "referralStatus": {
           "type": "string",
           "description": "status of the refferal, could be (pending, confirmed, rejected)."
@@ -197,8 +208,7 @@
         "id",
         "referrerId",
         "referredId",
-        "referralDate",
-        "whatsappInviteCount"
+        "referralDate"
       ]
     },
     "MpesaPaymentDetails": {
@@ -272,13 +282,13 @@
   "firestore": {
     "structure": [
       {
-        "path": "/userProfiles/{userId}",
+        "path": "/users/{userId}",
         "definition": {
           "entityName": "UserProfile",
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profile information.  Documents are named after the user's unique Firebase Auth ID. This structure ensures path-based ownership for private user data.",
+          "description": "Stores user profile information. Documents are named after the user's unique Firebase Auth ID. This structure ensures path-based ownership for private user data.",
           "params": [
             {
               "name": "userId",
@@ -340,7 +350,7 @@
         }
       },
       {
-        "path": "/userProfiles/{userId}/referrals/{referralId}",
+        "path": "/users/{userId}/referrals/{referralId}",
         "definition": {
           "entityName": "Referral",
           "schema": {
@@ -399,3 +409,4 @@
     "reasoning": "The Firestore data structure is designed to support the PesaWatch application's core features, including user profiles, surveys, referrals, and withdrawal requests, while adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs.  This design prioritizes security, scalability, and ease of debugging.\n\n**Authorization Independence and QAPs**: Authorization Independence is achieved through denormalization. The `Referral` documents, stored within each user's `userProfiles` document, contain the `referrerId` and `referredId`, removing the need for `get()` calls in security rules. This ensures that referral relationships can be created and managed atomically, without relying on hierarchical data access.\n\nThe design facilitates secure `list` operations (QAPs) by segregating data based on ownership and access needs. User profiles are stored under `/userProfiles/{userId}`, ensuring that only the authenticated user can access their own profile data. Surveys and SurveyPlans are stored in top-level collections with appropriate security rules to control access and modification.\n\nThe structure is designed for clarity and predictability by using standard naming conventions and explicit state modeling. For instance, the `status` field in `WithdrawalRequest` clearly indicates the state of the withdrawal, instead of inferring it from multiple timestamps or booleans."
   }
 }
+    

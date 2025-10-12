@@ -1,4 +1,5 @@
 
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
@@ -6,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { UserProvider } from '@/contexts/UserContext';
 import { ToastProvider } from '@/hooks/use-toast.tsx';
 import Script from 'next/script';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 
 export const metadata: Metadata = {
@@ -72,30 +74,34 @@ export default function RootLayout({
           `}
         </Script>
          <Script
-          strategy="afterInteractive"
+          async
           src="https://www.googletagmanager.com/gtag/js?id=AW-17454971645"
-        />
+        ></Script>
         <Script
           id="gtag-init"
           strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'AW-17454971645');
-            `,
-          }}
-        />
+        >
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'AW-17454971645');
+          `}
+        </Script>
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
         <ToastProvider>
-          <UserProvider>
-            {children}
-            <Toaster />
-          </UserProvider>
+           <FirebaseClientProvider>
+             <UserProvider>
+                {children}
+                <Toaster />
+             </UserProvider>
+           </FirebaseClientProvider>
         </ToastProvider>
       </body>
     </html>
   );
 }
+
+
+    
