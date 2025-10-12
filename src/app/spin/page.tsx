@@ -8,8 +8,9 @@ import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 
-const segments = ["1000", "300", "500", "150", "2500", "800", "5000", "100", "200", "1500", "600", "250", "4000", "700", "2000", "400"];
-const segmentColors = ["#FFD700", "#FF69B4", "#FFA500", "#FF4500", "#DC143C", "#C71585", "#ADFF2F", "#FFFF00", "#FF8C00", "#9932CC", "#40E0D0", "#FF1493", "#32CD32", "#FFD700", "#BA55D3", "#00FFFF"];
+const segments = ["450", "700", "500", "850", "600", "400", "900", "550", "750", "650", "800", "420", "720", "580", "880", "480"];
+const segmentColors = ["#32CD32", "#F5F5F5", "#007BFF", "#2E8B57", "#E0E0E0", "#6495ED", "#3CB371", "#DCDCDC", "#4169E1", "#20B2AA", "#C0C0C0", "#1E90FF", "#8FBC8F", "#D3D3D3", "#00BFFF", "#6B8E23"];
+
 
 const segmentCount = segments.length;
 const segmentAngle = 360 / segmentCount;
@@ -71,7 +72,7 @@ export default function SpinPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 p-4 text-white">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4 text-foreground">
       <div className="text-center w-full max-w-lg">
         
         {spun && (
@@ -79,6 +80,12 @@ export default function SpinPage() {
                 <PartyPopper className="h-10 w-10 text-primary" />
             </div>
         )}
+        <h1 className="text-3xl font-headline font-bold mb-2">
+            {spun ? `You've Won Kshs ${prize}!` : "Spin for Your Welcome Bonus!"}
+        </h1>
+        <p className="text-muted-foreground mb-8">
+            {spun ? "The amount has been added to your balance." : "Spin the wheel to win a cash prize up to Kshs 900."}
+        </p>
 
         {!spun ? (
           <div className="relative w-80 h-80 md:w-96 md:h-96 mx-auto my-8">
@@ -86,10 +93,10 @@ export default function SpinPage() {
                 className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 z-10 w-12 h-16"
             >
                 <svg viewBox="0 0 52 70" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-lg">
-                    <path d="M26 70C26 70 52 45.4545 52 26.1364C52 6.81818 40.3594 0 26 0C11.6406 0 0 6.81818 0 26.1364C0 45.4545 26 70 26 70Z" fill="#FFD700"/>
+                    <path d="M26 70C26 70 52 45.4545 52 26.1364C52 6.81818 40.3594 0 26 0C11.6406 0 0 6.81818 0 26.1364C0 45.4545 26 70 26 70Z" fill="hsl(var(--primary))"/>
                 </svg>
             </div>
-            <div className="relative w-full h-full rounded-full border-8 border-yellow-400 shadow-2xl bg-gray-800" style={{
+            <div className="relative w-full h-full rounded-full border-8 border-primary shadow-2xl bg-card" style={{
                  transition: 'transform 6s cubic-bezier(0.2, 0.8, 0.2, 1)',
                  transform: `rotate(${rotation}deg)`
              }}>
@@ -114,17 +121,21 @@ export default function SpinPage() {
                              y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
                         };
 
+                        const isLightColor = segmentColors[index % segmentColors.length] === '#F5F5F5' || segmentColors[index % segmentColors.length] === '#E0E0E0' || segmentColors[index % segmentColors.length] === '#DCDCDC' || segmentColors[index % segmentColors.length] === '#D3D3D3';
+                        const textColor = isLightColor ? 'black' : 'white';
+
+
                         return (
                             <g key={index}>
-                                <path d={pathData} fill={segmentColors[index % segmentColors.length]} stroke="#fff" strokeWidth="1"/>
+                                <path d={pathData} fill={segmentColors[index % segmentColors.length]} stroke="hsl(var(--card))" strokeWidth="1"/>
                                 <text
                                     x={textPos.x}
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
                                     transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
-                                    className="text-xs font-bold fill-current text-black"
-                                    style={{textShadow: '1px 1px 0px rgba(255,255,255,0.3)'}}
+                                    className="text-xs font-bold"
+                                    fill={textColor}
                                 >
                                     {`Kshs ${segment}`}
                                 </text>
@@ -133,20 +144,20 @@ export default function SpinPage() {
                     })}
                 </svg>
                  <div 
-                    className="absolute inset-8 rounded-full border-4 border-white flex items-center justify-center bg-blue-500"
+                    className="absolute inset-8 rounded-full border-4 border-card flex items-center justify-center bg-accent"
                     style={{boxShadow: 'inset 0 0 10px rgba(0,0,0,0.5)'}}
                  >
-                     <button onClick={handleSpin} className="h-full w-full rounded-full text-2xl font-bold text-white uppercase tracking-wider" disabled={spinning}>
+                     <button onClick={handleSpin} className="h-full w-full rounded-full text-2xl font-bold text-accent-foreground uppercase tracking-wider" disabled={spinning}>
                         {spinning ? <Loader2 className="animate-spin" /> : 'Spin'}
                     </button>
                 </div>
             </div>
           </div>
         ) : (
-            <div className="my-8 flex flex-col items-center justify-center h-80 md:h-96 bg-gray-800 rounded-lg p-8 border-2 border-yellow-400">
-                <p className="text-yellow-400 text-xl">You've won:</p>
-                <p className="text-7xl font-bold text-white my-4 drop-shadow-lg">Kshs {prize}</p>
-                <div className="flex items-center gap-2 text-green-400">
+            <div className="my-8 flex flex-col items-center justify-center h-80 md:h-96 bg-card rounded-lg p-8 border-2 border-primary">
+                <p className="text-primary text-xl">You've won:</p>
+                <p className="text-7xl font-bold text-foreground my-4 drop-shadow-lg">Kshs {prize}</p>
+                <div className="flex items-center gap-2 text-green-500">
                     <CheckCircle className="h-5 w-5" />
                     <span>Added to your balance!</span>
                 </div>
@@ -154,11 +165,11 @@ export default function SpinPage() {
         )}
         
         {spun ? (
-          <Button size="lg" onClick={handleClaim} className="w-full text-lg font-bold bg-yellow-400 text-black hover:bg-yellow-500">
+          <Button size="lg" onClick={handleClaim} className="w-full text-lg font-bold">
             Proceed to Verification
           </Button>
         ) : (
-          <Button size="lg" onClick={handleSpin} disabled={spinning} className="w-full text-lg font-bold bg-yellow-400 text-black hover:bg-yellow-500">
+          <Button size="lg" onClick={handleSpin} disabled={spinning} className="w-full text-lg font-bold">
             <RefreshCw className={`mr-2 h-5 w-5 ${spinning ? 'animate-spin' : ''}`} />
             Spin to Win
           </Button>
@@ -167,3 +178,5 @@ export default function SpinPage() {
     </div>
   );
 }
+
+    
