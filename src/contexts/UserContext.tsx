@@ -8,6 +8,8 @@ import { Loader2 } from 'lucide-react';
 import { useFirebase } from '@/firebase';
 import { User, Referral, Plan } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface UserContextType {
     user: User | null;
@@ -95,8 +97,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             // For this app, we are using email as a de-facto username and logging in anonymously
             // In a real app, you would use signInWithEmailAndPassword
             const userCredential = await signInAnonymously(auth);
-            const user = userCredential.user;
-            await fetchUserData(user.uid);
+            const fbUser = userCredential.user;
+            await fetchUserData(fbUser.uid);
             return true;
         } catch (error) {
             console.error("Login failed:", error);
@@ -110,10 +112,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         return `${namePart}${randomPart}`;
     };
 
-    const signup = async (name: string, email: string, referralCode?: string) => {
+    const signup = async (name: string, email: string, referralCode?: string): Promise<boolean> => {
         if(!firestore || !auth) return false;
+        
         try {
-            // Using anonymous sign-in for simplicity as password is not handled
             const userCredential = await signInAnonymously(auth);
             const firebaseUser = userCredential.user;
 
@@ -136,12 +138,18 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             };
 
             const userDocRef = doc(firestore, 'users', firebaseUser.uid);
-            await setDoc(userDocRef, newUser);
+            
+            // Non-blocking write with error handling
+            setDoc(userDocRef, newUser).catch(error => {
+                const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'create',
+                    requestResourceData: newUser,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
 
             if (referralCode) {
-                // This part is tricky without a query to find the referrer.
-                // For this implementation, we will assume referral logic is handled elsewhere or simplified.
-                // In a real-world scenario, you'd have a cloud function or a more complex query here.
                 console.log(`User signed up with referral code: ${referralCode}. Rewarding referrer would need a backend process.`);
             }
 
