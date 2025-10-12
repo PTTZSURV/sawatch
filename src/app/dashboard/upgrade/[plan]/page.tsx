@@ -162,7 +162,6 @@ export default function UpgradePlanDetailsPage() {
                                         <Copy className="h-4 w-4" />
                                     </Button>
                                 </div>
-                                 <p className="text-xs text-muted-foreground mt-1">Pay to: {paymentDetails.tillName}</p>
                             </div>
                             <p>5. Enter Amount: <span className="font-bold">Ksh {planDetails.price}</span></p>
                             <p>6. Enter your M-PESA PIN and confirm.</p>
@@ -192,7 +191,6 @@ export default function UpgradePlanDetailsPage() {
                                             <Copy className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                    <p className="text-xs text-muted-foreground mt-1">Name will appear as: {ugandaRecipientName}</p>
                                 </div>
                                 <p>8. Enter Amount: <span className="font-bold">Ksh {planDetails.price}</span></p>
                                 <p>9. For Reason select: <span className="font-semibold">Expense</span></p>
@@ -213,7 +211,6 @@ export default function UpgradePlanDetailsPage() {
                                             <Copy className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                     <p className="text-xs text-muted-foreground mt-1">Name will appear as: {ugandaRecipientName}</p>
                                 </div>
                                 <p>6. Enter Amount: <span className="font-bold">Ksh {planDetails.price}</span></p>
                                 <p>7. For Reason select: <span className="font-semibold">Salary</span>, <span className="font-semibold">Gift</span>, or <span className="font-semibold">Family</span></p>
@@ -270,5 +267,3 @@ export default function UpgradePlanDetailsPage() {
         </div>
     );
 }
-
-    
