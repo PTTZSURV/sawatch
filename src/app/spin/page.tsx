@@ -9,7 +9,24 @@ import { useToast } from '@/hooks/use-toast';
 import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 
 const segments = ["450", "700", "500", "850", "600", "400", "900", "550", "750", "650", "800", "420", "720", "580", "880", "480"];
-const segmentColors = ["#32CD32", "#F5F5F5", "#007BFF", "#2E8B57", "#E0E0E0", "#6495ED", "#3CB371", "#DCDCDC", "#4169E1", "#20B2AA", "#C0C0C0", "#1E90FF", "#8FBC8F", "#D3D3D3", "#00BFFF", "#6B8E23"];
+const segmentColors = [
+    "hsl(var(--primary))", 
+    "hsl(var(--secondary))", 
+    "hsl(var(--accent))", 
+    "hsl(var(--primary) / 0.8)",
+    "hsl(var(--secondary))",
+    "hsl(var(--accent))",
+    "hsl(var(--primary) / 0.6)",
+    "hsl(var(--secondary))",
+    "hsl(var(--accent))",
+    "hsl(var(--primary) / 0.9)",
+    "hsl(var(--secondary))",
+    "hsl(var(--accent))",
+    "hsl(var(--primary) / 0.7)",
+    "hsl(var(--secondary))",
+    "hsl(var(--accent))",
+    "hsl(var(--primary))"
+];
 
 
 const segmentCount = segments.length;
@@ -121,13 +138,13 @@ export default function SpinPage() {
                              y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
                         };
 
-                        const isLightColor = segmentColors[index % segmentColors.length] === '#F5F5F5' || segmentColors[index % segmentColors.length] === '#E0E0E0' || segmentColors[index % segmentColors.length] === '#DCDCDC' || segmentColors[index % segmentColors.length] === '#D3D3D3';
-                        const textColor = isLightColor ? 'black' : 'white';
+                        const color = segmentColors[index % segmentColors.length];
+                        const textColor = color === "hsl(var(--secondary))" || color === "hsl(var(--accent))" ? 'hsl(var(--foreground))' : 'hsl(var(--primary-foreground))';
 
 
                         return (
                             <g key={index}>
-                                <path d={pathData} fill={segmentColors[index % segmentColors.length]} stroke="hsl(var(--card))" strokeWidth="1"/>
+                                <path d={pathData} fill={color} stroke="hsl(var(--card))" strokeWidth="1"/>
                                 <text
                                     x={textPos.x}
                                     y={textPos.y}
