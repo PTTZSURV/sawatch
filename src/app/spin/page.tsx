@@ -167,7 +167,7 @@ export default function SpinPage() {
                 </svg>
                 {/* Center Spin button */}
                  <div 
-                    className="absolute inset-[35%] rounded-full flex items-center justify-center bg-[#4A90E2] cursor-pointer"
+                    className="absolute inset-[40%] rounded-full flex items-center justify-center bg-[#4A90E2] cursor-pointer"
                     style={{boxShadow: 'inset 0 0 10px rgba(0,0,0,0.3)'}}
                     onClick={handleSpin}
                  >
