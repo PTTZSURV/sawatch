@@ -141,8 +141,8 @@ export default function SpinPage() {
                         
                         const textAngle = startAngle + segmentAngle / 2;
                         const textPos = {
-                            x: 100 + 65 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 65 * Math.sin(Math.PI * textAngle / 180)
+                            x: 100 + 70 * Math.cos(Math.PI * textAngle / 180),
+                            y: 100 + 70 * Math.sin(Math.PI * textAngle / 180)
                         };
                         
                         return (
