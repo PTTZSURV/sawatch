@@ -27,10 +27,11 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NotificationCard } from '@/components/NotificationCard';
 import Image from 'next/image';
-import { subDays, format } from 'date-fns';
+import { subDays, format as formatDate } from 'date-fns';
 import { NativeAd } from '@/components/NativeAd';
 import { AdBanner } from '@/components/AdBanner';
 import { AdInterstitial } from '@/components/AdInterstitial';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 
 interface Notification {
@@ -52,6 +53,7 @@ export default function DashboardPage() {
     const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings, redeemPoints, whatsappInviteCount } = useUser();
     const router = useRouter();
     const { toast } = useToast();
+    const { format, currency, rate, isCurrencyLoading } = useCurrency();
     const [surveys, setSurveys] = useState<Survey[]>([]);
     const [plans, setPlans] = useState<Plan[]>([]);
     const [isLoadingSurveys, setIsLoadingSurveys] = useState(true);
@@ -172,22 +174,22 @@ export default function DashboardPage() {
         const data: { [key: string]: number } = {};
         for (let i = 6; i >= 0; i--) {
             const date = subDays(new Date(), i);
-            const formattedDate = format(date, 'MMM d');
+            const formattedDate = formatDate(date, 'MMM d');
             data[formattedDate] = 0;
         }
 
         if (referrals) {
             referrals.forEach(ref => {
                 const refDate = new Date(ref.date);
-                const formattedDate = format(refDate, 'MMM d');
+                const formattedDate = formatDate(refDate, 'MMM d');
                 if (data.hasOwnProperty(formattedDate)) {
-                    data[formattedDate] += ref.amount;
+                    data[formattedDate] += ref.amount * rate;
                 }
             });
         }
 
         return Object.keys(data).map(date => ({ date, earnings: data[date] }));
-    }, [referrals]);
+    }, [referrals, rate]);
 
 
     const handleSurveyClick = (e: React.MouseEvent, isDisabled: boolean, isLocked: boolean, surveyId: string) => {
@@ -222,7 +224,7 @@ export default function DashboardPage() {
         if (!balance) return;
         setIsWithdrawing(true);
         setWithdrawalError('');
-        const amount = parseFloat(withdrawalAmount);
+        const amount = parseFloat(withdrawalAmount) / rate; // Convert back to KES for backend
 
         if (isNaN(amount) || amount <= 0) {
             setWithdrawalError("Please enter a valid amount.");
@@ -237,7 +239,7 @@ export default function DashboardPage() {
         }
         
         if(amount < minWithdrawal) {
-             setWithdrawalError(`The minimum withdrawal for the ${plan} plan is Ksh ${minWithdrawal}.`);
+             setWithdrawalError(`The minimum withdrawal for the ${plan} plan is ${format(minWithdrawal, 'KES')}.`);
              setIsWithdrawing(false);
              return;
         }
@@ -268,7 +270,7 @@ export default function DashboardPage() {
         redeemPoints();
         toast({
             title: "Points Redeemed!",
-            description: `Kshs ${redeemedPoints.toFixed(2)} has been added to your main balance.`,
+            description: `${format(redeemedPoints, 'KES')} has been added to your main balance.`,
         });
     };
     
@@ -319,7 +321,7 @@ export default function DashboardPage() {
                     </div>
                     <CardHeader className="flex-grow">
                         <CardDescription>{survey.surveyCategory}</CardDescription>
-                        <CardTitle className="text-lg leading-tight">Earn Kshs {survey.surveyAmount}</CardTitle>
+                        <CardTitle className="text-lg leading-tight">Earn {format(survey.surveyAmount, 'KES')}</CardTitle>
                     </CardHeader>
                     <CardContent className="mt-auto">
                          <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched || isLocked}>
@@ -344,8 +346,16 @@ export default function DashboardPage() {
 
         return items;
 
-    }, [surveys, watchedSurveyIds, surveyLimit, handleSurveyClick, adsEnabled, nativeAds]);
+    }, [surveys, watchedSurveyIds, surveyLimit, handleSurveyClick, adsEnabled, nativeAds, format]);
 
+    if (isCurrencyLoading) {
+        return (
+            <div className="flex items-center justify-center min-h-screen bg-background">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <p className="ml-2">Loading dashboard...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-8">
@@ -377,14 +387,14 @@ export default function DashboardPage() {
                                     </Alert>
                                 )}
                                 <div className="flex justify-between">
-                                    <span>Current Balance:</span><span className="font-bold">Kshs {balance?.toFixed(2)}</span>
+                                    <span>Current Balance:</span><span className="font-bold">{format(balance || 0, 'KES')}</span>
                                 </div>
                                  <div className="flex justify-between">
-                                    <span>Minimum Withdrawal:</span><span className="font-bold">Kshs {minWithdrawal}</span>
+                                    <span>Minimum Withdrawal:</span><span className="font-bold">{format(minWithdrawal, 'KES')}</span>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="amount">Amount to withdraw</Label>
-                                    <Input id="amount" type="number" placeholder="e.g. 3000" value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} disabled={!canWithdraw} />
+                                    <Label htmlFor="amount">Amount to withdraw ({currency})</Label>
+                                    <Input id="amount" type="number" placeholder={`e.g. ${minWithdrawal * rate}`} value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} disabled={!canWithdraw} />
                                 </div>
                                 {withdrawalError && (
                                     <Alert variant="destructive">
@@ -429,7 +439,7 @@ export default function DashboardPage() {
                         <DollarSign className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">Kshs {balance?.toFixed(2)}</p>
+                        <p className="text-2xl font-bold">{format(balance || 0, 'KES')}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -438,7 +448,7 @@ export default function DashboardPage() {
                         <Calendar className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">Kshs {todaysEarnings?.toFixed(2) || '0.00'}</p>
+                        <p className="text-2xl font-bold">{format(todaysEarnings || 0, 'KES')}</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -447,7 +457,7 @@ export default function DashboardPage() {
                         <Gift className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">Kshs {referralEarnings?.toFixed(2) || '0.00'}</p>
+                        <p className="text-2xl font-bold">{format(referralEarnings || 0, 'KES')}</p>
                     </CardContent>
                 </Card>
                  <Card className="flex flex-col">
@@ -456,7 +466,7 @@ export default function DashboardPage() {
                         <Star className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">Kshs {points?.toFixed(2) || '0.00'}</p>
+                        <p className="text-2xl font-bold">{format(points || 0, 'KES')}</p>
                     </CardContent>
                     <CardFooter className="mt-auto">
                         <Button onClick={handleRedeemPoints} disabled={!points || points <= 0} className="w-full">
@@ -487,13 +497,14 @@ export default function DashboardPage() {
                                 <XAxis dataKey="date" />
                                 <YAxis />
                                 <Tooltip
+                                    formatter={(value) => `${currency} ${Number(value).toFixed(2)}`}
                                     contentStyle={{
                                         backgroundColor: 'hsl(var(--background))',
                                         borderColor: 'hsl(var(--border))'
                                     }}
                                 />
                                 <Legend />
-                                <Bar dataKey="earnings" fill="hsl(var(--primary))" name="Earnings (Ksh)" />
+                                <Bar dataKey="earnings" fill="hsl(var(--primary))" name={`Earnings (${currency})`} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
@@ -522,6 +533,3 @@ export default function DashboardPage() {
     );
 }
 
-    
-
-    

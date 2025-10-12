@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -25,6 +26,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 
 type PaymentDetails = {
@@ -33,20 +35,18 @@ type PaymentDetails = {
 }
 
 const USED_CODES_STORAGE_KEY = 'usedMpesaCodes';
-const KES_TO_UGX_RATE = 28;
 
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
     const router = useRouter();
     const { setPlan, addPoints } = useUser();
     const { toast } = useToast();
+    const { country, setCountry, currency, rate, format, isCurrencyLoading } = useCurrency();
     const [planDetails, setPlanDetails] = useState<Plan | null>(null);
     const [paymentDetails, setPaymentDetails] = useState<PaymentDetails | null>(null);
     const [mpesaMessage, setMpesaMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
-    const [selectedCountry, setSelectedCountry] = useState('kenya');
-
 
     const planName = decodeURIComponent(params.plan as string);
 
@@ -73,7 +73,7 @@ export default function UpgradePlanDetailsPage() {
         setIsLoading(true);
         setValidationError(null);
 
-        const tillName = selectedCountry === 'kenya' ? paymentDetails.tillName : "Victor Kipngetich Langat";
+        const tillName = country === 'KE' ? paymentDetails.tillName : "Victor Kipngetich Langat";
 
         try {
             const validationResult = await validatePayment({
@@ -121,14 +121,11 @@ export default function UpgradePlanDetailsPage() {
     
     const displayPrice = useMemo(() => {
         if (!planDetails) return { amount: '0', currency: 'Ksh' };
-        if (selectedCountry === 'uganda') {
-            const ugxAmount = parseInt(planDetails.price, 10) * KES_TO_UGX_RATE;
-            return { amount: ugxAmount.toLocaleString(), currency: 'UGX' };
-        }
-        return { amount: planDetails.price, currency: 'Ksh' };
-    }, [planDetails, selectedCountry]);
+        const convertedAmount = parseInt(planDetails.price, 10) * rate;
+        return { amount: convertedAmount.toLocaleString(), currency: currency };
+    }, [planDetails, currency, rate]);
 
-    if (!planDetails || !paymentDetails) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
+    if (!planDetails || !paymentDetails || isCurrencyLoading) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
 
     const ugandaPhoneNumber = "254705345975";
 
@@ -146,18 +143,18 @@ export default function UpgradePlanDetailsPage() {
                 <CardContent className="space-y-4 text-sm">
                     <div className="space-y-2">
                         <Label htmlFor="country">Select Your Country</Label>
-                         <Select onValueChange={setSelectedCountry} defaultValue={selectedCountry}>
+                         <Select onValueChange={(value) => setCountry(value as 'KE' | 'UG')} defaultValue={country}>
                             <SelectTrigger id="country" className="w-full">
                                 <SelectValue placeholder="Select a country" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="kenya">Kenya</SelectItem>
-                                <SelectItem value="uganda">Uganda</SelectItem>
+                                <SelectItem value="KE">Kenya</SelectItem>
+                                <SelectItem value="UG">Uganda</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
-                    {selectedCountry === 'kenya' && (
+                    {country === 'KE' && (
                         <div className="space-y-2 pt-4 border-t">
                             <h3 className="font-bold text-base">Pay with M-PESA (Kenya)</h3>
                             <p>1. Go to your M-PESA menu.</p>
@@ -178,7 +175,7 @@ export default function UpgradePlanDetailsPage() {
                         </div>
                     )}
                     
-                    {selectedCountry === 'uganda' && (
+                    {country === 'UG' && (
                          <Tabs defaultValue="airtel" className="w-full pt-4 border-t">
                             <TabsList className="grid w-full grid-cols-2">
                                 <TabsTrigger value="airtel">Airtel Money</TabsTrigger>
@@ -276,5 +273,3 @@ export default function UpgradePlanDetailsPage() {
         </div>
     );
 }
-
-    

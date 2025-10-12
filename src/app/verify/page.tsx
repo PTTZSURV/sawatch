@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -25,6 +26,7 @@ import { Logo } from '@/components/Logo';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 
 type PaymentDetails = {
@@ -33,17 +35,17 @@ type PaymentDetails = {
 }
 
 const USED_CODES_STORAGE_KEY = 'usedMpesaCodes';
-const VERIFICATION_FEE = "100";
+const VERIFICATION_FEE_KES = 100;
 
 export default function VerifyPage() {
     const router = useRouter();
     const { user, logout, verifyPhone, isPhoneVerified, isLoaded } = useUser();
     const { toast } = useToast();
+    const { country, setCountry, currency, rate, isCurrencyLoading } = useCurrency();
     const [paymentDetails, setPaymentDetails] = useState<PaymentDetails | null>(null);
     const [mpesaMessage, setMpesaMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
-    const [selectedCountry, setSelectedCountry] = useState('kenya');
 
     useEffect(() => {
         if (isLoaded) {
@@ -79,13 +81,13 @@ export default function VerifyPage() {
         setIsLoading(true);
         setValidationError(null);
         
-        const tillName = selectedCountry === 'kenya' ? paymentDetails.tillName : "Victor Kipngetich Langat";
+        const tillName = country === 'KE' ? paymentDetails.tillName : "Victor Kipngetich Langat";
 
         try {
             const validationResult = await validatePayment({
                 message: mpesaMessage,
                 planName: "Phone Verification",
-                planPrice: VERIFICATION_FEE,
+                planPrice: String(VERIFICATION_FEE_KES),
                 tillName: tillName,
             });
 
@@ -118,8 +120,10 @@ export default function VerifyPage() {
             setIsLoading(false);
         }
     }
+    
+    const verificationFee = VERIFICATION_FEE_KES * rate;
 
-    if (!isLoaded || !user || isPhoneVerified) {
+    if (!isLoaded || !user || isPhoneVerified || isCurrencyLoading) {
          return (
              <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2"/>
@@ -147,19 +151,19 @@ export default function VerifyPage() {
                 <CardContent className="space-y-4 text-sm">
                     <div className="space-y-2">
                         <Label htmlFor="country">Select Your Country</Label>
-                         <Select onValueChange={setSelectedCountry} defaultValue={selectedCountry}>
+                         <Select onValueChange={(value) => setCountry(value as 'KE' | 'UG')} defaultValue={country}>
                             <SelectTrigger id="country" className="w-full">
                                 <SelectValue placeholder="Select a country" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="kenya">Kenya</SelectItem>
-                                <SelectItem value="uganda">Uganda</SelectItem>
+                                <SelectItem value="KE">Kenya</SelectItem>
+                                <SelectItem value="UG">Uganda</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                    
 
-                    {selectedCountry === 'kenya' && (
+                    {country === 'KE' && (
                         <div className="space-y-2 pt-4">
                             <h3 className="font-bold">How to Pay with M-PESA (Kenya)</h3>
                             <p>1. Go to your M-PESA menu.</p>
@@ -175,13 +179,13 @@ export default function VerifyPage() {
                                 </div>
                                 <p className="text-xs text-muted-foreground mt-1">Pay to: {paymentDetails.tillName}</p>
                             </div>
-                            <p>5. Enter Amount: <span className="font-bold">Ksh {VERIFICATION_FEE}</span></p>
+                            <p>5. Enter Amount: <span className="font-bold">{currency} {verificationFee}</span></p>
                             <p>6. Enter your M-PESA PIN and confirm.</p>
                             <p>7. Once you receive the confirmation SMS, click the button below.</p>
                         </div>
                     )}
 
-                    {selectedCountry === 'uganda' && (
+                    {country === 'UG' && (
                          <Tabs defaultValue="airtel" className="w-full pt-4">
                             <TabsList className="grid w-full grid-cols-2">
                                 <TabsTrigger value="airtel">Airtel Money</TabsTrigger>
@@ -205,7 +209,7 @@ export default function VerifyPage() {
                                     </div>
                                     <p className="text-xs text-muted-foreground mt-1">Name will appear as: {ugandaRecipientName}</p>
                                 </div>
-                                <p>8. Enter Amount</p>
+                                <p>8. Enter Amount: <span className="font-bold">{currency} {verificationFee}</span></p>
                                 <p>9. For Reason select: <span className="font-semibold">Expense</span></p>
                                 <p>10. Enter your PIN to confirm.</p>
                                 <p>11. Once confirmed, click the button below.</p>
@@ -226,7 +230,7 @@ export default function VerifyPage() {
                                     </div>
                                      <p className="text-xs text-muted-foreground mt-1">Name will appear as: {ugandaRecipientName}</p>
                                 </div>
-                                <p>6. Enter Amount</p>
+                                <p>6. Enter Amount: <span className="font-bold">{currency} {verificationFee}</span></p>
                                 <p>7. For Reason select: <span className="font-semibold">Salary</span>, <span className="font-semibold">Gift</span>, or <span className="font-semibold">Family</span></p>
                                 <p>8. Enter your PIN to confirm.</p>
                                 <p>9. Once confirmed, click the button below.</p>
@@ -247,7 +251,7 @@ export default function VerifyPage() {
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
-                               <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {VERIFICATION_FEE}</span></div>
+                               <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">{currency} {verificationFee}</span></div>
                                 <div className="space-y-2">
                                     <Label htmlFor="mpesa-message">Payment Confirmation Message</Label>
                                     <Textarea 
@@ -284,6 +288,3 @@ export default function VerifyPage() {
         </div>
     );
 }
-
-
-    

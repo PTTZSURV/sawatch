@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -8,6 +9,7 @@ import { useUser } from '@/contexts/UserContext';
 import { useToast } from '@/hooks/use-toast';
 import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const segments = [
     { value: "800", color: "#2EADD3" },
@@ -35,6 +37,7 @@ export default function SpinPage() {
   const router = useRouter();
   const { user, isAuthenticated, isLoaded, addBalance, completeFirstLogin, isFirstLogin } = useUser();
   const { toast } = useToast();
+  const { format, isCurrencyLoading } = useCurrency();
   const [spinning, setSpinning] = useState(false);
   const [spun, setSpun] = useState(false);
   const [prize, setPrize] = useState(0);
@@ -70,7 +73,7 @@ export default function SpinPage() {
         addBalance(actualPrize);
         toast({
             title: "Congratulations!",
-            description: `You've won Kshs ${actualPrize}!`,
+            description: `You've won ${format(actualPrize, 'KES')}!`,
         });
     }, 6000); 
   };
@@ -80,7 +83,7 @@ export default function SpinPage() {
     router.replace('/verify');
   };
 
-  if (!isLoaded || !isAuthenticated || !user || isFirstLogin === false) {
+  if (!isLoaded || !isAuthenticated || !user || isFirstLogin === false || isCurrencyLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -98,7 +101,7 @@ export default function SpinPage() {
             </div>
         )}
         <h1 className="text-3xl font-headline font-bold mb-2 text-primary">
-            {spun ? `You've Won Kshs ${prize}!` : "Spin for Your Welcome Bonus!"}
+            {spun ? `You've Won ${format(prize, 'KES')}!` : "Spin for Your Welcome Bonus!"}
         </h1>
         <p className="text-muted-foreground mb-8">
             {spun ? "The amount has been added to your balance." : "Spin the wheel to win a cash prize."}
@@ -150,11 +153,11 @@ export default function SpinPage() {
                                     y={textPos.y}
                                     dy=".3em"
                                     textAnchor="middle"
-                                    transform={`rotate(${textAngle}, ${textPos.x}, ${textPos.y})`}
+                                    transform={`rotate(${textAngle + 90}, ${textPos.x}, ${textPos.y})`}
                                     className="text-sm font-bold"
                                     fill="#FFFFFF"
                                 >
-                                    Kshs {segment.value}
+                                    {format(parseInt(segment.value), 'KES')}
                                 </text>
                             </g>
                         );
@@ -174,7 +177,7 @@ export default function SpinPage() {
         ) : (
             <div className="my-8 flex flex-col items-center justify-center h-80 md:h-96 bg-card rounded-lg p-8 border-2 border-primary">
                 <p className="text-primary text-xl">You've won:</p>
-                <p className="text-7xl font-bold text-foreground my-4 drop-shadow-lg">Kshs {prize}</p>
+                <p className="text-7xl font-bold text-foreground my-4 drop-shadow-lg">{format(prize, 'KES')}</p>
                 <div className="flex items-center gap-2 text-green-500">
                     <CheckCircle className="h-5 w-5" />
                     <span>Added to your balance!</span>

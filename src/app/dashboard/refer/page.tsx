@@ -1,4 +1,5 @@
 
+
 'use client';
 import React, { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -8,17 +9,19 @@ import { Copy, UserPlus, Wallet, Gift, CheckCircle, XCircle, Share2 } from 'luci
 import { useToast } from '@/hooks/use-toast';
 import { useUser } from '@/contexts/UserContext';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { format } from 'date-fns';
+import { format as formatDate } from 'date-fns';
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Referral } from '@/lib/types';
 import Link from 'next/link';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function ReferPage() {
     const { user, referralCode, referralEarnings, withdrawReferrals, balance, whatsappInviteCount, incrementInviteCount } = useUser();
     const { toast } = useToast();
     const firestore = useFirestore();
+    const { format } = useCurrency();
 
     const referralsQuery = useMemoFirebase(() => {
         if (!firestore || !user) return null;
@@ -60,7 +63,7 @@ export default function ReferPage() {
             withdrawReferrals();
             toast({
                 title: "Withdrawal Successful!",
-                description: `Kshs ${referralEarnings.toFixed(2)} has been moved to your main balance.`,
+                description: `${format(referralEarnings, 'KES')} has been moved to your main balance.`,
             });
         }
     };
@@ -108,7 +111,7 @@ export default function ReferPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Step 2: Earn When Friends Sign Up</CardTitle>
-                    <CardDescription>Share your unique link. You'll earn Kshs 30 for every friend who signs up and verifies their account!</CardDescription>
+                    <CardDescription>Share your unique link. You'll earn {format(30, 'KES')} for every friend who signs up and verifies their account!</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -118,7 +121,7 @@ export default function ReferPage() {
                                 <Wallet className="text-muted-foreground h-4 w-4" />
                             </CardHeader>
                             <CardContent>
-                                <p className="text-2xl font-bold">Kshs {referralEarnings?.toFixed(2) || '0.00'}</p>
+                                <p className="text-2xl font-bold">{format(referralEarnings || 0, 'KES')}</p>
                             </CardContent>
                         </Card>
                         <Card>
@@ -162,8 +165,8 @@ export default function ReferPage() {
                                 referrals.map(ref => (
                                     <TableRow key={ref.id}>
                                         <TableCell>{ref.referredUserName}</TableCell>
-                                        <TableCell>{format(new Date(ref.date), 'PPP')}</TableCell>
-                                        <TableCell className="text-right">Kshs {ref.amount.toFixed(2)}</TableCell>
+                                        <TableCell>{formatDate(new Date(ref.date), 'PPP')}</TableCell>
+                                        <TableCell className="text-right">{format(ref.amount, 'KES')}</TableCell>
                                     </TableRow>
                                 ))
                             ) : (

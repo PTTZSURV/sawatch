@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
@@ -10,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Survey } from '@/lib/types';
 import { ArrowLeft, Loader2, AlertCircle, PartyPopper } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 function getYouTubeID(url: string): string | null {
     if (!url) return null;
@@ -23,6 +25,7 @@ export default function SurveyPage() {
     const router = useRouter();
     const { addBalance, addWatchedSurvey, watchedSurveyIds } = useUser();
     const { toast } = useToast();
+    const { format } = useCurrency();
 
     const [survey, setSurvey] = useState<Survey | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -181,7 +184,7 @@ export default function SurveyPage() {
             <Card className="overflow-hidden">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">{survey.surveyCategory}</CardTitle>
-                    <CardDescription>Watch the full video to earn Kshs {survey.surveyAmount}</CardDescription>
+                    <CardDescription>Watch the full video to earn {format(survey.surveyAmount, 'KES')}</CardDescription>
                 </CardHeader>
                 <CardContent className="relative">
                     <div className="aspect-video bg-black rounded-lg mb-4 relative flex items-center justify-center">
@@ -199,7 +202,7 @@ export default function SurveyPage() {
                                 <PartyPopper className="h-16 w-16 text-yellow-400 mb-4 animate-bounce" />
                                 <h2 className="text-3xl font-bold font-headline animate-bounce [animation-delay:0.2s]">Congratulations!</h2>
                                 <p className="text-xl mt-2">You've earned</p>
-                                <p className="text-5xl font-bold text-primary my-2">Kshs {survey.surveyAmount}</p>
+                                <p className="text-5xl font-bold text-primary my-2">{format(survey.surveyAmount, 'KES')}</p>
                                 <p className="text-sm text-muted-foreground">Redirecting to dashboard...</p>
                             </div>
                         )}
