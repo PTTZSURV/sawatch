@@ -22,6 +22,7 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 type PaymentDetails = {
     tillName: string;
@@ -39,6 +40,7 @@ export default function UpgradePlanDetailsPage() {
     const [paymentDetails, setPaymentDetails] = useState<PaymentDetails | null>(null);
     const [mpesaMessage, setMpesaMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
 
 
     const planName = decodeURIComponent(params.plan as string);
@@ -64,6 +66,7 @@ export default function UpgradePlanDetailsPage() {
         if(!planDetails || !paymentDetails) return;
 
         setIsLoading(true);
+        setValidationError(null);
         try {
             const validationResult = await validatePayment({
                 message: mpesaMessage,
@@ -76,11 +79,8 @@ export default function UpgradePlanDetailsPage() {
                  const usedCodes: string[] = JSON.parse(localStorage.getItem(USED_CODES_STORAGE_KEY) || '[]');
 
                 if (usedCodes.includes(validationResult.transactionCode)) {
-                    toast({
-                        title: "Payment Validation Failed",
-                        description: "This M-PESA message has already been used for an upgrade.",
-                        variant: 'destructive',
-                    });
+                    setValidationError("This M-PESA message has already been used for an upgrade.");
+                    setIsLoading(false);
                     return;
                 }
 
@@ -101,19 +101,11 @@ export default function UpgradePlanDetailsPage() {
                 });
                 router.push('/dashboard');
             } else {
-                 toast({
-                    title: "Payment Validation Failed",
-                    description: validationResult.reason || "Please check the message and try again.",
-                    variant: 'destructive',
-                });
+                 setValidationError(validationResult.reason || "Payment validation failed. Please check the message and try again.");
             }
         } catch (error) {
             console.error(error);
-            toast({
-                title: "An Error Occurred",
-                description: "Something went wrong during validation. Please try again.",
-                variant: 'destructive',
-            });
+            setValidationError("An unexpected error occurred during validation. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -151,7 +143,7 @@ export default function UpgradePlanDetailsPage() {
                     <p>7. Once you receive the confirmation SMS, click the button below.</p>
                 </CardContent>
                 <CardFooter>
-                     <Dialog>
+                     <Dialog onOpenChange={() => setValidationError(null)}>
                         <DialogTrigger asChild>
                             <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">I have paid, Confirm Payment</Button>
                         </DialogTrigger>
@@ -174,6 +166,11 @@ export default function UpgradePlanDetailsPage() {
                                         rows={6}
                                     />
                                 </div>
+                                {validationError && (
+                                    <Alert variant="destructive">
+                                        <AlertDescription>{validationError}</AlertDescription>
+                                    </Alert>
+                                )}
                             </div>
                             <DialogFooter>
                                 <DialogClose asChild>

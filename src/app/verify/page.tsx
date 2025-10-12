@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -23,6 +22,7 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { Logo } from '@/components/Logo';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 type PaymentDetails = {
     tillName: string;
@@ -39,6 +39,7 @@ export default function VerifyPage() {
     const [paymentDetails, setPaymentDetails] = useState<PaymentDetails | null>(null);
     const [mpesaMessage, setMpesaMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(null);
 
     useEffect(() => {
         if (isLoaded) {
@@ -72,6 +73,7 @@ export default function VerifyPage() {
         if(!paymentDetails) return;
 
         setIsLoading(true);
+        setValidationError(null);
         try {
             const validationResult = await validatePayment({
                 message: mpesaMessage,
@@ -84,11 +86,7 @@ export default function VerifyPage() {
                  const usedCodes: string[] = JSON.parse(localStorage.getItem(USED_CODES_STORAGE_KEY) || '[]');
 
                 if (usedCodes.includes(validationResult.transactionCode)) {
-                    toast({
-                        title: "Payment Validation Failed",
-                        description: "This M-PESA message has already been used.",
-                        variant: 'destructive',
-                    });
+                    setValidationError("This M-PESA message has already been used.");
                     setIsLoading(false);
                     return;
                 }
@@ -104,19 +102,11 @@ export default function VerifyPage() {
                 });
                 router.push('/dashboard');
             } else {
-                 toast({
-                    title: "Payment Validation Failed",
-                    description: validationResult.reason || "Please check the message and try again.",
-                    variant: 'destructive',
-                });
+                 setValidationError(validationResult.reason || "Payment validation failed. Please check the message and try again.");
             }
         } catch (error) {
             console.error(error);
-            toast({
-                title: "An Error Occurred",
-                description: "Something went wrong during validation. Please try again.",
-                variant: 'destructive',
-            });
+            setValidationError("An unexpected error occurred during validation. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -163,7 +153,7 @@ export default function VerifyPage() {
                     <p>7. Once you receive the confirmation SMS, click the button below.</p>
                 </CardContent>
                 <CardFooter className="flex-col gap-4">
-                     <Dialog>
+                     <Dialog onOpenChange={() => setValidationError(null)}>
                         <DialogTrigger asChild>
                             <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">I have paid, Confirm Payment</Button>
                         </DialogTrigger>
@@ -186,6 +176,11 @@ export default function VerifyPage() {
                                         rows={6}
                                     />
                                 </div>
+                                {validationError && (
+                                    <Alert variant="destructive">
+                                        <AlertDescription>{validationError}</AlertDescription>
+                                    </Alert>
+                                )}
                             </div>
                             <DialogFooter>
                                 <DialogClose asChild>
