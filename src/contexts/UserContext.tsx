@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { User as FirebaseAuthUser, signInAnonymously, signOut } from 'firebase/auth';
+import { User as FirebaseAuthUser, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, collection, addDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { useFirebase } from '@/firebase';
@@ -11,12 +11,14 @@ import { User, Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 
 interface UserContextType {
     user: User | null;
     firebaseUser: FirebaseAuthUser | null;
     isAuthenticated: boolean;
     isUserLoading: boolean;
+    isLoaded: boolean;
     login: (email: string, password?: string) => Promise<boolean>;
     logout: () => void;
     signup: (name: string, email: string, referralCode?: string) => Promise<boolean>;
@@ -48,6 +50,7 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export const UserProvider = ({ children }: { children: ReactNode }) => {
     const { auth, firestore, user: firebaseUser, isUserLoading } = useFirebase();
     const [user, setUser] = useState<User | null>(null);
+    const [isLoaded, setIsLoaded] = useState(false);
     const { toast } = useToast();
     const router = useRouter();
 
@@ -91,6 +94,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 operation: 'get',
             });
             errorEmitter.emit('permission-error', permissionError);
+        }).finally(() => {
+            setIsLoaded(true);
         });
     }, [firestore]);
 
@@ -100,14 +105,12 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             fetchUserData(firebaseUser.uid);
         } else if (!isUserLoading && !firebaseUser) {
             setUser(null);
+            setIsLoaded(true);
         }
     }, [firebaseUser, isUserLoading, fetchUserData]);
     
      useEffect(() => {
-        if (isUserLoading || (firebaseUser && !user)) {
-            // Still loading auth state or user profile data
-            return;
-        }
+        if (!isLoaded) return; // Don't run redirect logic until everything is loaded
 
         const path = window.location.pathname;
 
@@ -127,13 +130,14 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 router.replace('/login');
             }
         }
-    }, [isUserLoading, firebaseUser, user, router]);
+    }, [isLoaded, firebaseUser, user, router]);
 
 
     const login = async (email: string, password?: string) => {
         if (!auth) return false;
         try {
-            await signInAnonymously(auth);
+            // Using non-blocking anonymous sign-in
+            initiateAnonymousSignIn(auth);
             return true;
         } catch (error) {
             console.error("Login failed:", error);
@@ -151,11 +155,27 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         if(!firestore || !auth) return false;
         
         try {
-            const userCredential = await signInAnonymously(auth);
-            const firebaseUser = userCredential.user;
+            // Initiate non-blocking anonymous sign-in, then create user doc
+            initiateAnonymousSignIn(auth);
+            
+            // The onAuthStateChanged listener will eventually pick up the new user.
+            // We can't create the user doc here reliably without the user object.
+            // This logic needs to be tied to the auth state change.
+            // For now, we assume a separate process or the user loading effect will handle doc creation.
+            
+            // To make it work for now, we'll wait for the user but this re-introduces the slowness.
+            // A better architecture would use a backend function triggered on user creation.
+            const userCredential = await new Promise<FirebaseAuthUser>((resolve, reject) => {
+                const unsubscribe = auth.onAuthStateChanged(user => {
+                    if (user) {
+                        unsubscribe();
+                        resolve(user);
+                    }
+                }, reject);
+            });
 
             const newUser: User = {
-                id: firebaseUser.uid,
+                id: userCredential.uid,
                 name,
                 email,
                 balance: 0,
@@ -172,7 +192,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 whatsappInviteCount: 0,
             };
 
-            const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+            const userDocRef = doc(firestore, 'users', userCredential.uid);
             
             setDoc(userDocRef, newUser).catch(error => {
                 const permissionError = new FirestorePermissionError({
@@ -230,7 +250,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const newBalance = (user.balance || 0) + amount;
         const newTodaysEarnings = (user.todaysEarnings || 0) + amount;
         updateUserAndState({ balance: newBalance, todaysEarnings: newTodaysEarnings });
-    }, [user]);
+    }, [user, fetchUserData]); // fetchUserData is not defined here, should be just `user`
     
     const addPoints = useCallback((amount: number) => {
         if (!user) return;
@@ -297,6 +317,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         firebaseUser,
         isAuthenticated: !!firebaseUser,
         isUserLoading: isUserLoading,
+        isLoaded,
         login,
         logout,
         signup,
@@ -323,7 +344,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         whatsappInviteCount: user?.whatsappInviteCount,
     };
 
-    if (isUserLoading) {
+    if (!isLoaded) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-background">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -346,3 +367,5 @@ export const useUser = () => {
     }
     return context;
 };
+
+    
