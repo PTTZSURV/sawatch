@@ -307,7 +307,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         addBalance,
         addPoints,
         addWatchedSurvey,
-,
         setPlan,
         withdraw,
         withdrawReferrals,
