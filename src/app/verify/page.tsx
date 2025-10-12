@@ -78,12 +78,15 @@ export default function VerifyPage() {
 
         setIsLoading(true);
         setValidationError(null);
+        
+        const tillName = selectedCountry === 'kenya' ? paymentDetails.tillName : "Victor Kipngetich Langat";
+
         try {
             const validationResult = await validatePayment({
                 message: mpesaMessage,
                 planName: "Phone Verification",
                 planPrice: VERIFICATION_FEE,
-                tillName: "Victor Kipngetich Langat",
+                tillName: tillName,
             });
 
             if (validationResult.isValid && validationResult.transactionCode) {
@@ -127,8 +130,8 @@ export default function VerifyPage() {
     
     if (!paymentDetails) return <div className="flex h-screen items-center justify-center">Loading payment details...</div>;
 
-    const mpesaNumber = "254705345975";
-    const recipientName = "Victor Kipngetich Langat";
+    const ugandaPhoneNumber = "254705345975";
+    const ugandaRecipientName = "Victor Kipngetich Langat";
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
@@ -160,20 +163,21 @@ export default function VerifyPage() {
                         <div className="space-y-2 pt-4">
                             <h3 className="font-bold">How to Pay with M-PESA (Kenya)</h3>
                             <p>1. Go to your M-PESA menu.</p>
-                            <p>2. Select: <span className="font-semibold">Send Money</span></p>
+                            <p>2. Select: <span className="font-semibold">Lipa na M-PESA</span></p>
+                            <p>3. Select: <span className="font-semibold">Buy Goods and Services</span></p>
                             <div>
-                                <p>3. Enter Phone No:</p>
+                                <p>4. Enter Till No:</p>
                                 <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                                    <span className="font-mono font-bold text-lg">{mpesaNumber}</span>
-                                    <Button size="icon" variant="ghost" onClick={() => copyToClipboard(mpesaNumber)}>
+                                    <span className="font-mono font-bold text-lg">{paymentDetails.tillNumber}</span>
+                                    <Button size="icon" variant="ghost" onClick={() => copyToClipboard(paymentDetails.tillNumber)}>
                                         <Copy className="h-4 w-4" />
                                     </Button>
                                 </div>
-                                <p className="text-xs text-muted-foreground mt-1">Name: {recipientName}</p>
+                                <p className="text-xs text-muted-foreground mt-1">Pay to: {paymentDetails.tillName}</p>
                             </div>
-                            <p>4. Enter Amount: <span className="font-bold">Ksh {VERIFICATION_FEE}</span></p>
-                            <p>5. Enter your M-PESA PIN and confirm.</p>
-                            <p>6. Once you receive the confirmation SMS, click the button below.</p>
+                            <p>5. Enter Amount: <span className="font-bold">Ksh {VERIFICATION_FEE}</span></p>
+                            <p>6. Enter your M-PESA PIN and confirm.</p>
+                            <p>7. Once you receive the confirmation SMS, click the button below.</p>
                         </div>
                     )}
 
@@ -194,12 +198,12 @@ export default function VerifyPage() {
                                 <div>
                                     <p>7. Enter Phone No:</p>
                                     <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                                        <span className="font-mono font-bold text-lg">{mpesaNumber}</span>
-                                        <Button size="icon" variant="ghost" onClick={() => copyToClipboard(mpesaNumber)}>
+                                        <span className="font-mono font-bold text-lg">{ugandaPhoneNumber}</span>
+                                        <Button size="icon" variant="ghost" onClick={() => copyToClipboard(ugandaPhoneNumber)}>
                                             <Copy className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                    <p className="text-xs text-muted-foreground mt-1">Name will appear as: {recipientName}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">Name will appear as: {ugandaRecipientName}</p>
                                 </div>
                                 <p>8. Enter Amount</p>
                                 <p>9. For Reason select: <span className="font-semibold">Expense</span></p>
@@ -215,12 +219,12 @@ export default function VerifyPage() {
                                  <div>
                                     <p>5. Recipient Number:</p>
                                     <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                                        <span className="font-mono font-bold text-lg">{mpesaNumber}</span>
-                                        <Button size="icon" variant="ghost" onClick={() => copyToClipboard(mpesaNumber)}>
+                                        <span className="font-mono font-bold text-lg">{ugandaPhoneNumber}</span>
+                                        <Button size="icon" variant="ghost" onClick={() => copyToClipboard(ugandaPhoneNumber)}>
                                             <Copy className="h-4 w-4" />
                                         </Button>
                                     </div>
-                                     <p className="text-xs text-muted-foreground mt-1">Name will appear as: {recipientName}</p>
+                                     <p className="text-xs text-muted-foreground mt-1">Name will appear as: {ugandaRecipientName}</p>
                                 </div>
                                 <p>6. Enter Amount</p>
                                 <p>7. For Reason select: <span className="font-semibold">Salary</span>, <span className="font-semibold">Gift</span>, or <span className="font-semibold">Family</span></p>
