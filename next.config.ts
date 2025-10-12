@@ -6,7 +6,7 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   aggressiveFrontEndNavCaching: true,
   reloadOnOnline: true,
   swcMinify: true,
-  disable: false, // Enabled PWA
+  disable: process.env.NODE_ENV === 'development', // Disable PWA in dev
   workboxOptions: {
     disableDevLogs: true,
   },
