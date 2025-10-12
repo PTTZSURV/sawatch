@@ -11,21 +11,7 @@ import { PartyPopper, CheckCircle, Loader2, RefreshCw } from 'lucide-react';
 const segments = ["450", "700", "500", "850", "600", "400", "900", "550", "750", "650", "800", "420", "720", "580", "880", "480"];
 const segmentColors = [
     "hsl(var(--primary))", 
-    "hsl(var(--secondary))", 
-    "hsl(var(--accent))", 
-    "hsl(var(--primary) / 0.8)",
     "hsl(var(--secondary))",
-    "hsl(var(--accent))",
-    "hsl(var(--primary) / 0.6)",
-    "hsl(var(--secondary))",
-    "hsl(var(--accent))",
-    "hsl(var(--primary) / 0.9)",
-    "hsl(var(--secondary))",
-    "hsl(var(--accent))",
-    "hsl(var(--primary) / 0.7)",
-    "hsl(var(--secondary))",
-    "hsl(var(--accent))",
-    "hsl(var(--primary))"
 ];
 
 
@@ -139,8 +125,7 @@ export default function SpinPage() {
                         };
 
                         const color = segmentColors[index % segmentColors.length];
-                        const textColor = color === "hsl(var(--secondary))" || color === "hsl(var(--accent))" ? 'hsl(var(--foreground))' : 'hsl(var(--primary-foreground))';
-
+                        const textColor = color === "hsl(var(--primary))" ? 'hsl(var(--primary-foreground))' : 'hsl(var(--secondary-foreground))';
 
                         return (
                             <g key={index}>
@@ -195,5 +180,3 @@ export default function SpinPage() {
     </div>
   );
 }
-
-    
