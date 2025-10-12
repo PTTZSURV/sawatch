@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ type PaymentDetails = {
 }
 
 const USED_CODES_STORAGE_KEY = 'usedMpesaCodes';
+const KES_TO_UGX_RATE = 28;
 
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
@@ -117,11 +118,19 @@ export default function UpgradePlanDetailsPage() {
             setIsLoading(false);
         }
     }
+    
+    const displayPrice = useMemo(() => {
+        if (!planDetails) return { amount: '0', currency: 'Ksh' };
+        if (selectedCountry === 'uganda') {
+            const ugxAmount = parseInt(planDetails.price, 10) * KES_TO_UGX_RATE;
+            return { amount: ugxAmount.toLocaleString(), currency: 'UGX' };
+        }
+        return { amount: planDetails.price, currency: 'Ksh' };
+    }, [planDetails, selectedCountry]);
 
     if (!planDetails || !paymentDetails) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
 
     const ugandaPhoneNumber = "254705345975";
-    const ugandaRecipientName = "Victor Kipngetich Langat";
 
     return (
         <div className="max-w-xl mx-auto">
@@ -163,7 +172,7 @@ export default function UpgradePlanDetailsPage() {
                                     </Button>
                                 </div>
                             </div>
-                            <p>5. Enter Amount: <span className="font-bold">Ksh {planDetails.price}</span></p>
+                            <p>5. Enter Amount: <span className="font-bold">{displayPrice.currency} {displayPrice.amount}</span></p>
                             <p>6. Enter your M-PESA PIN and confirm.</p>
                             <p>7. Once you receive the confirmation SMS, click the button below.</p>
                         </div>
@@ -192,7 +201,7 @@ export default function UpgradePlanDetailsPage() {
                                         </Button>
                                     </div>
                                 </div>
-                                <p>8. Enter Amount: <span className="font-bold">Ksh {planDetails.price}</span></p>
+                                <p>8. Enter Amount: <span className="font-bold">{displayPrice.currency} {displayPrice.amount}</span></p>
                                 <p>9. For Reason select: <span className="font-semibold">Expense</span></p>
                                 <p>10. Enter your PIN to confirm.</p>
                                 <p>11. Once confirmed, click the button below.</p>
@@ -212,7 +221,7 @@ export default function UpgradePlanDetailsPage() {
                                         </Button>
                                     </div>
                                 </div>
-                                <p>6. Enter Amount: <span className="font-bold">Ksh {planDetails.price}</span></p>
+                                <p>6. Enter Amount: <span className="font-bold">{displayPrice.currency} {displayPrice.amount}</span></p>
                                 <p>7. For Reason select: <span className="font-semibold">Salary</span>, <span className="font-semibold">Gift</span>, or <span className="font-semibold">Family</span></p>
                                 <p>8. Enter your PIN to confirm.</p>
                                 <p>9. Once confirmed, click the button below.</p>
@@ -233,7 +242,7 @@ export default function UpgradePlanDetailsPage() {
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
-                               <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">Ksh {planDetails.price}</span></div>
+                               <div className="flex justify-between text-lg"><span>Amount Due:</span> <span className="font-bold text-primary">{displayPrice.currency} {displayPrice.amount}</span></div>
                                 <div className="space-y-2">
                                     <Label htmlFor="mpesa-message">Payment Confirmation Message</Label>
                                     <Textarea 
@@ -267,3 +276,5 @@ export default function UpgradePlanDetailsPage() {
         </div>
     );
 }
+
+    
