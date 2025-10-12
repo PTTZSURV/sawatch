@@ -18,7 +18,6 @@ interface UserContextType {
     isAuthenticated: boolean;
     isUserLoading: boolean;
     isLoaded: boolean;
-    login: (email: string, password?: string) => Promise<boolean>;
     logout: () => void;
     signup: (name: string, email: string, password?: string, referralCode?: string) => Promise<boolean>;
     isFirstLogin: boolean;
@@ -109,11 +108,11 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }, [firebaseUser, isUserLoading, fetchUserData]);
     
      useEffect(() => {
-        if (!isLoaded) return; // Don't run redirect logic until everything is loaded
+        if (!isLoaded) return; 
 
         const path = window.location.pathname;
 
-        if (firebaseUser && user) { // Authenticated and user profile loaded
+        if (firebaseUser && user) { 
             if (user.isFirstLogin) {
                 if (path !== '/spin') router.replace('/spin');
             } else if (!user.isPhoneVerified) {
@@ -123,26 +122,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                     router.replace('/dashboard');
                 }
             }
-        } else { // Not authenticated
+        } else if (!firebaseUser) { 
             const allowedPaths = ['/login', '/home', '/'];
-            if (!allowedPaths.includes(path) && !path.startsWith('/referral')) {
-                router.replace('/login');
+            const isAllowed = allowedPaths.includes(path) || path.startsWith('/referral') || path.startsWith('/dashboard/upgrade/');
+            if (!isAllowed) {
+                 router.replace('/login');
             }
         }
     }, [isLoaded, firebaseUser, user, router]);
 
-
-    const login = async (email: string, password?: string) => {
-        if (!auth || !password) return false;
-        try {
-            await signInWithEmailAndPassword(auth, email, password);
-            return true;
-        } catch (error) {
-            console.error("Login failed:", error);
-            return false;
-        }
-    };
-    
     const generateReferralCode = (name: string) => {
         const namePart = name.split(' ')[0].toUpperCase().substring(0, 4);
         const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -176,14 +164,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
             const userDocRef = doc(firestore, 'users', firebaseUser.uid);
             
-            setDoc(userDocRef, newUser).catch(error => {
-                const permissionError = new FirestorePermissionError({
-                    path: userDocRef.path,
-                    operation: 'create',
-                    requestResourceData: newUser,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
+            await setDoc(userDocRef, newUser);
 
             if (referralCode) {
                 console.log(`User signed up with referral code: ${referralCode}. Rewarding referrer would need a backend process.`);
@@ -191,8 +172,21 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             
             setUser(newUser);
             return true;
-        } catch (error) {
+        } catch (error: any) {
             console.error("Signup failed: ", error);
+            if (error.code === 'auth/email-already-in-use') {
+                toast({
+                    title: "Signup Failed",
+                    description: "This email is already associated with an account. Please log in.",
+                    variant: "destructive",
+                });
+            } else {
+                 toast({
+                    title: "Signup Failed",
+                    description: "An unexpected error occurred. Please try again.",
+                    variant: "destructive",
+                });
+            }
             return false;
         }
     };
@@ -232,7 +226,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         const newBalance = (user.balance || 0) + amount;
         const newTodaysEarnings = (user.todaysEarnings || 0) + amount;
         updateUserAndState({ balance: newBalance, todaysEarnings: newTodaysEarnings });
-    }, [user, fetchUserData]);
+    }, [user]);
     
     const addPoints = useCallback((amount: number) => {
         if (!user) return;
@@ -300,7 +294,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         isAuthenticated: !!firebaseUser,
         isUserLoading: isUserLoading,
         isLoaded,
-        login,
         logout,
         signup,
         isFirstLogin: user?.isFirstLogin || false,

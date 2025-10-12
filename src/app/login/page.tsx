@@ -14,11 +14,14 @@ import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Logo } from '@/components/Logo';
+import { useFirebase } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { login, signup, isUserLoading } = useUser();
+    const { signup, isUserLoading } = useUser();
+    const { auth } = useFirebase();
     const { toast } = useToast();
     
     const [isLoading, setIsLoading] = useState(false);
@@ -46,11 +49,17 @@ export default function AuthPage() {
         e.preventDefault();
         setIsLoading(true);
         setError(null);
+        if (!auth) return;
         
-        const success = await login(loginEmail, loginPassword);
-        
-        if (!success) {
-            setError("Invalid email or password. Please try again.");
+        try {
+            await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+            // onAuthStateChanged in UserContext will handle the rest
+        } catch (error: any) {
+             if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                setError("Invalid email or password. Please try again.");
+            } else {
+                setError("An unexpected error occurred during login.");
+            }
             setIsLoading(false);
         }
     };
@@ -63,7 +72,7 @@ export default function AuthPage() {
         const success = await signup(signupName, signupEmail, signupPassword, signupReferral);
         
         if (!success) {
-            setError("Could not create an account. The email might already be in use.");
+            // Error toast is handled within the signup function
             setIsLoading(false);
         } else {
             if (signupReferral) {
