@@ -333,8 +333,8 @@ export default function DashboardPage() {
             
             items.push(surveyCard);
 
-            // Inject native ad after every 3 videos
-            if (adsEnabled && nativeAds.length > 0 && (index + 1) % 3 === 0) {
+            // Inject native ad after every 4 videos
+            if (adsEnabled && nativeAds.length > 0 && (index + 1) % 4 === 0) {
                  const randomNativeAd = nativeAds[Math.floor(Math.random() * nativeAds.length)];
                  items.push(
                     <div key={`native-ad-${index}`} className="sm:col-span-2 lg:col-span-3 xl:col-span-4">

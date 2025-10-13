@@ -26,13 +26,14 @@ export function AdBanner({ ad }: { ad: Ad }) {
           >
             <X className="h-4 w-4" />
           </Button>
-          <Image
-            src={ad.creative.imageUrl}
-            alt={ad.creative.headline}
-            width={64}
-            height={64}
-            className="w-16 h-16 rounded-md object-cover"
-          />
+          <div className="relative w-16 h-16">
+            <Image
+              src={ad.creative.imageUrl}
+              alt={ad.creative.headline}
+              fill
+              className="rounded-md object-cover"
+            />
+          </div>
           <div className="flex-1">
             <h3 className="font-bold text-sm">{ad.creative.headline}</h3>
             <p className="text-xs text-muted-foreground">{ad.creative.body}</p>
@@ -47,5 +48,3 @@ export function AdBanner({ ad }: { ad: Ad }) {
     </div>
   );
 }
-
-    
