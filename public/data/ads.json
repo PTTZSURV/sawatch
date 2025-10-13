@@ -1,38 +1,38 @@
 {
-  "adsEnabled": true,
-  "ads": [
-    {
-      "type": "native",
-      "id": "native-01",
-      "creative": {
-        "imageUrl": "https://picsum.photos/seed/mobiearn1/600/400",
-        "headline": "MobiEarn: Surveys for Cash",
-        "body": "Your opinion has value! Earn real money by completing simple surveys on MobiEarn. Download now!",
-        "cta": "Install Now",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
-      }
-    },
-    {
-      "type": "banner",
-      "id": "banner-01",
-      "creative": {
-        "imageUrl": "https://picsum.photos/seed/mobiearn2/128/128",
-        "headline": "Download MobiEarn Now!",
-        "body": "Get paid for your opinions with MobiEarn.",
-        "cta": "Download",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
-      }
-    },
-    {
-      "type": "interstitial",
-      "id": "interstitial-01",
-      "creative": {
-        "imageUrl": "https://picsum.photos/seed/mobiearn3/500/300",
-        "headline": "Earn Cash with MobiEarn",
-        "body": "Complete surveys and earn real money. It's that simple. Get started with MobiEarn today!",
-        "cta": "Download the App",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
-      }
-    }
-  ]
+    "adsEnabled": true,
+    "ads": [
+        {
+            "type": "native",
+            "id": "native-ad-1",
+            "creative": {
+                "imageUrl": "/landscape.png",
+                "headline": "MobiEarn: Surveys for Cash",
+                "body": "Your opinion matters! Earn real money by taking simple surveys. Download MobiEarn and start earning today.",
+                "cta": "Install Now",
+                "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
+            }
+        },
+        {
+            "type": "banner",
+            "id": "banner-ad-1",
+            "creative": {
+                "imageUrl": "/square.png",
+                "headline": "MobiEarn: Get Paid for Your Thoughts",
+                "body": "Quick surveys, real cash. Download the app.",
+                "cta": "Download",
+                "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
+            }
+        },
+        {
+            "type": "interstitial",
+            "id": "interstitial-ad-1",
+            "creative": {
+                "imageUrl": "/portrait.png",
+                "headline": "MobiEarn is Here!",
+                "body": "Turn your free time into cash with MobiEarn. Complete surveys and get paid.",
+                "cta": "Learn More",
+                "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
+            }
+        }
+    ]
 }
