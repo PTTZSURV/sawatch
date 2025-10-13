@@ -41,13 +41,13 @@ export default function DashboardLayout({
     <>
       {/* Event snippet for Page view conversion page */}
       <Script
-        id="gtag-conversion"
+        id="gtag-conversion-dashboard"
         strategy="lazyOnload"
       >
         {`
           if(typeof gtag === 'function') {
             gtag('event', 'conversion', {
-                'send_to': 'AW-17454971645/PR-TCJ_E3vwaEJHnmvNA',
+                'send_to': 'AW-17647684911/20OZCL2GkqwbEK-aid9B',
                 'value': 1.0,
                 'currency': 'USD'
             });
