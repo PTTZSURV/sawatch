@@ -1,85 +1,38 @@
-
 {
   "adsEnabled": true,
   "ads": [
     {
       "type": "native",
-      "id": "native-1",
+      "id": "native-01",
       "creative": {
-        "imageUrl": "https://img.youtube.com/vi/vvr7R835juI/mqdefault.jpg",
-        "headline": "Surveyiss App",
-        "body": "Surveyiss is the ultimate app for earning rewards by sharing your opinions!",
-        "cta": "Install",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
-      }
-    },
-    {
-      "type": "native",
-      "id": "native-2",
-      "creative": {
-        "imageUrl": "https://placehold.co/600x400.png",
-        "headline": "New Shopping App",
-        "body": "Get the best deals on your favorite brands. Download now!",
-        "cta": "Shop Now",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
-      }
-    },
-     {
-      "type": "native",
-      "id": "native-3",
-      "creative": {
-        "imageUrl": "https://placehold.co/600x400.png",
-        "headline": "Learn a New Skill",
-        "body": "Master a new skill in weeks with our online courses.",
-        "cta": "Enroll Today",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
-      }
-    },
-    {
-      "type": "banner",
-      "id": "banner-1",
-      "creative": {
-        "imageUrl": "https://placehold.co/128x128.png",
-        "headline": "Surveyiss App",
-        "body": "The ultimate app for earning rewards!",
-        "cta": "Install",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
-      }
-    },
-     {
-      "type": "banner",
-      "id": "banner-2",
-      "creative": {
-        "imageUrl": "https://placehold.co/128x128.png",
-        "headline": "Big Discounts!",
-        "body": "Get 50% off on all items this weekend.",
-        "cta": "Get Deal",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
-      }
-    },
-    {
-      "type": "interstitial",
-      "id": "interstitial-1",
-      "creative": {
-        "imageUrl": "https://placehold.co/500x300.png",
-        "headline": "Surveyiss App",
-        "body": "Your opinion matters! Earn cash for taking short surveys.",
+        "imageUrl": "https://picsum.photos/seed/mobiearn1/600/400",
+        "headline": "MobiEarn: Surveys for Cash",
+        "body": "Your opinion has value! Earn real money by completing simple surveys on MobiEarn. Download now!",
         "cta": "Install Now",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
       }
     },
-     {
-      "type": "interstitial",
-      "id": "interstitial-2",
+    {
+      "type": "banner",
+      "id": "banner-01",
       "creative": {
-        "imageUrl": "https://placehold.co/500x300.png",
-        "headline": "Don't Miss Out!",
-        "body": "Limited time offer on our premium plan. Upgrade today!",
-        "cta": "Upgrade",
-        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.surveyiss"
+        "imageUrl": "https://picsum.photos/seed/mobiearn2/128/128",
+        "headline": "Download MobiEarn Now!",
+        "body": "Get paid for your opinions with MobiEarn.",
+        "cta": "Download",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
+      }
+    },
+    {
+      "type": "interstitial",
+      "id": "interstitial-01",
+      "creative": {
+        "imageUrl": "https://picsum.photos/seed/mobiearn3/500/300",
+        "headline": "Earn Cash with MobiEarn",
+        "body": "Complete surveys and earn real money. It's that simple. Get started with MobiEarn today!",
+        "cta": "Download the App",
+        "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
       }
     }
   ]
 }
-
-    
