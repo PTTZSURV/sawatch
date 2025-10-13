@@ -43,8 +43,8 @@ const nextConfig = {
     ],
   },
   ...(process.env.NODE_ENV === 'development' && {
-      experimental: {
-        allowedDevOrigins: ["**"],
+    experimental: {
+      allowedDevOrigins: ["**"],
     },
   })
 };
