@@ -1,3 +1,4 @@
+
 {
     "adsEnabled": true,
     "ads": [
@@ -5,9 +6,9 @@
             "type": "native",
             "id": "native-ad-1",
             "creative": {
-                "imageUrl": "/landscape.png",
-                "headline": "MobiEarn: Surveys for Cash",
-                "body": "Your opinion matters! Earn real money by taking simple surveys. Download MobiEarn and start earning today.",
+                "imageUrl": "/square.png",
+                "headline": "MobiEarn: Earn Real Cash",
+                "body": "Get paid for your opinions! Take surveys and earn cash rewards directly to your M-PESA.",
                 "cta": "Install Now",
                 "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
             }
@@ -16,10 +17,10 @@
             "type": "banner",
             "id": "banner-ad-1",
             "creative": {
-                "imageUrl": "/square.png",
-                "headline": "MobiEarn: Get Paid for Your Thoughts",
-                "body": "Quick surveys, real cash. Download the app.",
-                "cta": "Download",
+                "imageUrl": "https://play-lh.googleusercontent.com/jSD2RKSHi1QsbJwlTDM-ebsaD9JvSnfMl-34tvOcVLCebKJRfM6B4YBJMy3_HjEEZKGsH0RyrNn301dL30LHUA=w480-h960-rw",
+                "headline": "MobiEarn - Surveys for Money",
+                "body": "Your opinion matters. Earn real money by taking simple surveys on your phone.",
+                "cta": "Download App",
                 "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
             }
         },
@@ -28,8 +29,8 @@
             "id": "interstitial-ad-1",
             "creative": {
                 "imageUrl": "/portrait.png",
-                "headline": "MobiEarn is Here!",
-                "body": "Turn your free time into cash with MobiEarn. Complete surveys and get paid.",
+                "headline": "Download MobiEarn Today!",
+                "body": "Start earning real cash rewards by completing surveys. Fast payouts via M-PESA.",
                 "cta": "Learn More",
                 "url": "https://play.google.com/store/apps/details?id=com.earn.surveys.MobiEarn"
             }
