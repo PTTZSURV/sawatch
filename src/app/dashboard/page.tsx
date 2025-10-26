@@ -155,7 +155,7 @@ export default function DashboardPage() {
         };
     }, [plan, plans]);
 
-    const canWithdraw = (whatsappInviteCount || 0) >= requiredInvites;
+    const canWithdrawInvites = (whatsappInviteCount || 0) >= requiredInvites;
 
     const { nativeAds, bannerAd, interstitialAds } = useMemo(() => {
         if (!adsEnabled) return { nativeAds: [], bannerAd: null, interstitialAds: [] };
@@ -244,7 +244,7 @@ export default function DashboardPage() {
              return;
         }
         
-        if (!canWithdraw) {
+        if (!canWithdrawInvites) {
             setWithdrawalError(`You need at least ${requiredInvites} referral link shares to withdraw. You have ${whatsappInviteCount || 0}.`);
             setIsWithdrawing(false);
             return;
@@ -378,7 +378,7 @@ export default function DashboardPage() {
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
-                                {!canWithdraw && (
+                                {(parseFloat(withdrawalAmount) / rate >= minWithdrawal) && !canWithdrawInvites && (
                                     <Alert variant="destructive">
                                         <AlertCircle className="h-4 w-4" />
                                         <AlertDescription>
@@ -394,7 +394,7 @@ export default function DashboardPage() {
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="amount">Amount to withdraw ({currency})</Label>
-                                    <Input id="amount" type="number" placeholder={`e.g. ${minWithdrawal * rate}`} value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} disabled={!canWithdraw} />
+                                    <Input id="amount" type="number" placeholder={`e.g. ${minWithdrawal * rate}`} value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
                                 </div>
                                 {withdrawalError && (
                                     <Alert variant="destructive">
@@ -408,7 +408,7 @@ export default function DashboardPage() {
                                     Cancel
                                     </Button>
                                 </DialogClose>
-                                <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount || !canWithdraw}>
+                                <Button onClick={handleWithdrawalRequest} disabled={isWithdrawing || !withdrawalAmount}>
                                     {isWithdrawing ? <Loader2 className="animate-spin" /> : "Request Withdrawal" }
                                 </Button>
                             </DialogFooter>
