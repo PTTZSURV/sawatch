@@ -148,6 +148,7 @@ export default function SpinPage() {
                         return (
                             <g key={index}>
                                 <path d={pathData} fill={segment.color} />
+<<<<<<< HEAD
                                 <text
                                     x={textPos.x}
                                     y={textPos.y}
@@ -159,6 +160,8 @@ export default function SpinPage() {
                                 >
                                     {format(parseInt(segment.value), 'KES')}
                                 </text>
+=======
+>>>>>>> 64482e5 (Remove the amounts on the wheel)
                             </g>
                         );
                     })}
