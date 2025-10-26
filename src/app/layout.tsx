@@ -71,6 +71,17 @@ export default function RootLayout({
             gtag('config', 'AW-17647684911');
           `}
         </Script>
+        {/* New Google tag (gtag.js) */}
+        <Script async src="https://www.googletagmanager.com/gtag/js?id=AW-17680146347"></Script>
+        <Script id="gtag-init-new-2" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'AW-17680146347');
+          `}
+        </Script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet" />
@@ -116,5 +127,6 @@ export default function RootLayout({
     </html>
   );
 }
+
 
 
