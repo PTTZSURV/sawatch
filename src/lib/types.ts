@@ -37,10 +37,10 @@ export interface User {
   referralCode: string;
   referredByCode?: string;
   referralEarnings: number;
-  referrals: Referral[];
   todaysEarnings?: number;
   lastLoginDate?: string;
   whatsappInviteCount: number;
+  referrals?: Referral[];
 }
 
 export interface AdCreative {

@@ -11,6 +11,7 @@ import { User, Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { awardReferral } from '@/ai/flows/award-referral-flow';
 
 interface UserContextType {
     user: User | null;
@@ -156,7 +157,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 isPhoneVerified: false,
                 referralCode: generateReferralCode(name),
                 referralEarnings: 0,
-                referrals: [],
                 todaysEarnings: 0,
                 lastLoginDate: new Date().toISOString().split('T')[0],
                 whatsappInviteCount: 0,
@@ -167,7 +167,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
             await setDoc(userDocRef, newUser);
 
             if (referralCode) {
-                console.log(`User signed up with referral code: ${referralCode}. Rewarding referrer would need a backend process.`);
+                await awardReferral({
+                    referralCode,
+                    newUser: { id: firebaseUser.uid, name: name }
+                });
             }
             
             setUser(newUser);
@@ -314,7 +317,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         watchedSurveyIds: user?.watchedSurveyIds,
         referralCode: user?.referralCode,
         referralEarnings: user?.referralEarnings,
-        referrals: user?.referrals,
+        referrals: user ? (user.referrals || []) : [],
         todaysEarnings: user?.todaysEarnings,
         whatsappInviteCount: user?.whatsappInviteCount,
     };
