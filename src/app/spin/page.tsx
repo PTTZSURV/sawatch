@@ -139,12 +139,6 @@ export default function SpinPage() {
                         const largeArcFlag = segmentAngle > 180 ? 1 : 0;
                         const pathData = `M 100,100 L ${start.x},${start.y} A 100,100 0 ${largeArcFlag} 1 ${end.x},${end.y} Z`;
                         
-                        const textAngle = startAngle + segmentAngle / 2;
-                        const textPos = {
-                            x: 100 + 70 * Math.cos(Math.PI * textAngle / 180),
-                            y: 100 + 70 * Math.sin(Math.PI * textAngle / 180)
-                        };
-                        
                         return (
                             <g key={index}>
                                 <path d={pathData} fill={segment.color} />
