@@ -62,19 +62,19 @@ export default function HomePage() {
             <ReviewCard 
               name="Jane Doe"
               review="I couldn't believe it at first, but PesaWatch is legit! I've made enough to cover my monthly subscriptions."
-              avatarUrl="https://placehold.co/100x100.png"
+              avatarUrl="/woman_portrait.png"
               data-ai-hint="woman portrait"
             />
             <ReviewCard 
               name="John Kamau"
               review="Super easy way to make some extra cash during my commute. The videos are actually interesting too."
-              avatarUrl="https://placehold.co/100x100.png"
+              avatarUrl="/man_portrait.png"
               data-ai-hint="man portrait"
             />
             <ReviewCard 
               name="Aisha Omar"
               review="The withdrawal process is fast and straightforward. I received my money in M-PESA within minutes. Highly recommend!"
-              avatarUrl="https://placehold.co/100x100.png"
+              avatarUrl="/woman_smiling.png"
               data-ai-hint="woman smiling"
             />
           </div>
@@ -92,5 +92,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
