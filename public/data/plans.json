@@ -1,37 +1,36 @@
-
 {
-    "surveyPlans": [
-        {
-            "planName": "Free Account",
-            "dailySurvey": 1,
-            "minimumWithdrawal": 3000,
-            "earningPerSurvey": "30 - 200",
-            "price": "0"
-        },
-        {
-            "planName": "Business Basic",
-            "dailySurvey": 4,
-            "minimumWithdrawal": 5500,
-            "earningPerSurvey": "50 - 600",
-            "price": "300"
-        },
-        {
-            "planName": "Business Premium",
-            "dailySurvey": 6,
-            "minimumWithdrawal": 5500,
-            "earningPerSurvey": "50 - 700",
-            "price": "600"
-        },
-        {
-            "planName": "Business Expert",
-            "dailySurvey": 10,
-            "minimumWithdrawal": 5500,
-            "earningPerSurvey": "50 - 1000",
-            "price": "1200"
-        }
-    ],
-    "mpesaPaymentDetails": {
-        "tillName": "TIPSCENTRALEA",
-        "tillNumber": "937226"
+  "mpesaPaymentDetails": {
+    "tillName": "Spesa Bulks",
+    "tillNumber": "5623361"
+  },
+  "surveyPlans": [
+    {
+      "planName": "Free Account",
+      "dailySurvey": 1,
+      "minimumWithdrawal": 3000,
+      "earningPerSurvey": "30 - 50",
+      "price": "0"
+    },
+    {
+      "planName": "Business Basic",
+      "dailySurvey": 5,
+      "minimumWithdrawal": 2500,
+      "earningPerSurvey": "30 - 50",
+      "price": "500"
+    },
+    {
+      "planName": "Business Plus",
+      "dailySurvey": 10,
+      "minimumWithdrawal": 2000,
+      "earningPerSurvey": "30 - 50",
+      "price": "1000"
+    },
+    {
+      "planName": "Business Premium",
+      "dailySurvey": 20,
+      "minimumWithdrawal": 1500,
+      "earningPerSurvey": "30 - 50",
+      "price": "2000"
     }
+  ]
 }
