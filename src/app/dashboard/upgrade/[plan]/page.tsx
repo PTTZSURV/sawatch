@@ -68,7 +68,7 @@ export default function UpgradePlanDetailsPage() {
             if (result.success) {
                 toast({
                     title: "STK Push Sent!",
-                    description: `Check your phone to approve the payment of ${currency} ${displayPrice.amount} for the ${planDetails.planName} plan.`,
+                    description: result.message || `Check your phone to approve the payment of ${currency} ${displayPrice.amount} for the ${planDetails.planName} plan.`,
                 });
                 
                 localStorage.setItem(transactionKey, 'true');

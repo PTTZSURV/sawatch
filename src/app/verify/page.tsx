@@ -71,7 +71,7 @@ export default function VerifyPage() {
             if (result.success) {
                 toast({
                     title: "STK Push Sent!",
-                    description: "Please check your phone and enter your M-PESA PIN to complete the payment.",
+                    description: result.message || "Please check your phone and enter your M-PESA PIN to complete the payment.",
                 });
 
                 // Mark this transaction purpose as used
