@@ -42,7 +42,7 @@ const stkPushFlow = ai.defineFlow(
         const password = process.env.PAYHERO_API_PASSWORD;
 
         if (!username || !password) {
-            console.error("Payhero API credentials are not set in .env.local");
+            console.error("Payhero API credentials are not set in .env");
             return { success: false, error: 'Server configuration error.' };
         }
 
@@ -50,7 +50,7 @@ const stkPushFlow = ai.defineFlow(
         const url = 'https://api.payhero.co.ke/v1/mpesa/stk/push';
 
         const payload = {
-            account_id: 3115,
+            account_id: '3115',
             amount: parseInt(amount, 10),
             phone_number: phoneNumber,
             transaction_desc: transactionDesc,
