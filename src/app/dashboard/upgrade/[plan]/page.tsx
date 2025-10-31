@@ -60,7 +60,7 @@ export default function UpgradePlanDetailsPage() {
             }
 
             const result = await requestStkPush({
-                amount: planDetails.price, // Send base amount in KES
+                amount: parseInt(planDetails.price, 10), // Send base amount in KES
                 phoneNumber: phoneNumber,
                 transactionDesc: `Upgrade to ${planDetails.planName} for ${user?.email}`
             });

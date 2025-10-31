@@ -63,7 +63,7 @@ export default function VerifyPage() {
             }
 
             const result = await requestStkPush({
-                amount: String(VERIFICATION_FEE_KES), // Send the base amount in KES
+                amount: VERIFICATION_FEE_KES, // Send the base amount in KES
                 phoneNumber: phoneNumber,
                 transactionDesc: `PesaWatch Verification for ${user?.email}`
             });

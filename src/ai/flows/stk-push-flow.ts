@@ -13,7 +13,7 @@ import { z } from 'genkit';
 import axios from 'axios';
 
 const StkPushInputSchema = z.object({
-    amount: z.string().describe('The amount to be charged.'),
+    amount: z.number().describe('The amount to be charged.'),
     phoneNumber: z.string().describe('The M-PESA phone number to charge (e.g., 2547xxxxxxxx).'),
     transactionDesc: z.string().describe('A description for the transaction.'),
 });
@@ -51,7 +51,7 @@ const stkPushFlow = ai.defineFlow(
 
         const payload = {
             account_id: '3115',
-            amount: parseInt(amount, 10),
+            amount: amount,
             phone_number: phoneNumber,
             transaction_desc: transactionDesc,
             callback_url: 'https://pesawatch.com/api/payment-callback', // A placeholder callback
