@@ -1,36 +1,38 @@
 {
-  "mpesaPaymentDetails": {
-    "tillName": "Spesa Bulks",
-    "tillNumber": "5623361"
-  },
-  "surveyPlans": [
-    {
-      "planName": "Free Account",
-      "dailySurvey": 1,
-      "minimumWithdrawal": 3000,
-      "earningPerSurvey": "30 - 50",
-      "price": "0"
-    },
-    {
-      "planName": "Business Basic",
-      "dailySurvey": 5,
-      "minimumWithdrawal": 2500,
-      "earningPerSurvey": "30 - 50",
-      "price": "500"
-    },
-    {
-      "planName": "Business Plus",
-      "dailySurvey": 10,
-      "minimumWithdrawal": 2000,
-      "earningPerSurvey": "30 - 50",
-      "price": "1000"
-    },
-    {
-      "planName": "Business Premium",
-      "dailySurvey": 20,
-      "minimumWithdrawal": 1500,
-      "earningPerSurvey": "30 - 50",
-      "price": "2000"
+    "surveyPlans": [
+        {
+            "planName": "Free Account",
+            "dailySurvey": 1,
+            "minimumWithdrawal": 3000,
+            "earningPerSurvey": "30-50",
+            "price": "0"
+        },
+        {
+            "planName": "Business Basic",
+            "dailySurvey": 10,
+            "minimumWithdrawal": 2500,
+            "earningPerSurvey": "40-60",
+            "price": "50"
+        },
+        {
+            "planName": "Business Plus",
+            "dailySurvey": 25,
+            "minimumWithdrawal": 2000,
+            "earningPerSurvey": "50-80",
+            "price": "2500"
+        },
+        {
+            "planName": "Business Premier",
+            "dailySurvey": 50,
+            "minimumWithdrawal": 1500,
+            "earningPerSurvey": "50-100",
+            "price": "5000"
+        }
+    ],
+    "adsEnabled": false,
+    "ads": [],
+    "mpesaPaymentDetails": {
+        "tillName": "Spesa Bulks",
+        "tillNumber": "5623361"
     }
-  ]
 }
