@@ -5,8 +5,8 @@ import { collection, query, where, getDocs, updateDoc, doc } from 'firebase/fire
 
 
 /**
- * Handles the incoming callback from the Pesaflux payment gateway.
- * @param request The incoming request from Pesaflux.
+ * Handles the incoming callback from the Payhero payment gateway.
+ * @param request The incoming request from Payhero.
  * @returns A NextResponse to acknowledge receipt of the callback.
  */
 export async function POST(request: NextRequest) {
@@ -14,28 +14,29 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     // Log the entire callback body for debugging purposes.
-    console.log('Received Pesaflux Callback:', JSON.stringify(body, null, 2));
+    console.log('Received Payhero Callback:', JSON.stringify(body, null, 2));
     
-    // PesaFlux sends the transaction ID in the 'transaction_request_id' field.
-    const { success, transaction_request_id, status } = body;
+    // PayHero sends the transaction ID in the 'transaction_id' field.
+    const { status, transaction_id, message } = body;
 
-    if (!transaction_request_id) {
-        console.error("Callback is missing transaction_request_id");
+    if (!transaction_id) {
+        console.error("Callback is missing transaction_id");
         return NextResponse.json({ message: 'Callback received but missing ID' }, { status: 400 });
     }
 
     const { firestore } = initializeFirebase();
     const transactionsRef = collection(firestore, 'transactions');
-    const q = query(transactionsRef, where("transaction_request_id", "==", transaction_request_id));
+    // Payhero uses `transaction_id`, our flow uses `transaction_request_id` to store it.
+    const q = query(transactionsRef, where("transaction_request_id", "==", transaction_id));
     
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {
-      console.error(`Transaction with transaction_request_id ${transaction_request_id} not found.`);
+      console.error(`Transaction with transaction_id ${transaction_id} not found.`);
       return NextResponse.json({ message: 'Transaction not found' }, { status: 404 });
     }
 
-    // Assuming transaction_request_id is unique, so we take the first doc.
+    // Assuming transaction_id is unique, so we take the first doc.
     const transactionDoc = querySnapshot.docs[0];
     const transactionDocRef = doc(firestore, 'transactions', transactionDoc.id);
 
@@ -46,8 +47,8 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date().toISOString(),
     });
 
-    if (success === "200" || success === 200 && status === 'completed') {
-      console.log(`Transaction ${transaction_request_id} completed successfully.`);
+    if (status === 'completed') {
+      console.log(`Transaction ${transaction_id} completed successfully.`);
       // TODO: Find the user associated with this transaction and update their account.
       // This is where you would link the transaction back to a user and update their plan or verification status.
       // For example, if you stored the user's ID in the transaction document:
@@ -55,14 +56,14 @@ export async function POST(request: NextRequest) {
       // const userRef = doc(firestore, 'users', userId);
       // await updateDoc(userRef, { isPhoneVerified: true }); 
     } else {
-       console.log(`Transaction ${transaction_request_id} failed or has status: ${status}.`);
+       console.log(`Transaction ${transaction_id} had status: ${status}. Reason: ${message}`);
     }
 
-    // Pesaflux expects a 200 OK response to know the callback was received.
+    // Payhero expects a 200 OK response to know the callback was received.
     return NextResponse.json({ message: 'Callback processed successfully' }, { status: 200 });
 
   } catch (error) {
-    console.error('Error processing Pesaflux callback:', error);
+    console.error('Error processing Payhero callback:', error);
     // Return a server error status if something goes wrong.
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

@@ -47,7 +47,7 @@ const stkPushFlow = ai.defineFlow(
         const accountId = process.env.PAYHERO_ACCOUNT_ID;
 
         if (!username || !password || !accountId) {
-            console.error("Payhero API credentials are not set in .env file");
+            console.error("Payhero API credentials are not set in .env.local file");
             return { success: false, error: 'Server configuration error.' };
         }
 
@@ -86,7 +86,6 @@ const stkPushFlow = ai.defineFlow(
                         status: 'pending',
                         amount: amount,
                         phone: phoneNumber,
-                        reference: transactionId,
                         description: transactionDesc,
                         createdAt: new Date().toISOString(),
                     });
@@ -98,7 +97,7 @@ const stkPushFlow = ai.defineFlow(
 
                 return {
                     success: true,
-                    message: 'Payment initiated successfully. Please check your phone.',
+                    message: data.message || 'Payment initiated successfully. Please check your phone.',
                     transaction_request_id: transactionId,
                 };
 
