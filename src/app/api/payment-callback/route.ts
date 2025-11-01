@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     const { firestore } = initializeFirebase();
     const transactionsRef = collection(firestore, 'transactions');
-    // Payhero uses `transaction_id`, our flow uses `transaction_request_id` to store it.
+    // The transaction_id from PayHero callback matches the transaction_request_id we stored
     const q = query(transactionsRef, where("transaction_request_id", "==", transaction_id));
     
     const querySnapshot = await getDocs(q);

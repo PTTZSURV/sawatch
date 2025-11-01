@@ -47,7 +47,7 @@ const stkPushFlow = ai.defineFlow(
         const accountId = process.env.PAYHERO_ACCOUNT_ID;
 
         if (!username || !password || !accountId) {
-            console.error("Payhero API credentials are not set in .env.local file");
+            console.error("Payhero API credentials are not set in .env file");
             return { success: false, error: 'Server configuration error.' };
         }
 
@@ -77,7 +77,7 @@ const stkPushFlow = ai.defineFlow(
             console.log('Payhero API Response:', JSON.stringify(response.data, null, 2));
             const data = response.data;
 
-            // Assuming Payhero returns a 200 OK for successful initiation
+            // According to PayHero docs, status 200 means the request was accepted for processing.
             if (response.status === 200 && data) {
                  try {
                     const { firestore } = initializeFirebase();
@@ -92,7 +92,7 @@ const stkPushFlow = ai.defineFlow(
                      console.log('Transaction stored in database:', transactionId);
                 } catch (dbError) {
                     console.error('Database insert error:', dbError);
-                    // We don't fail the whole flow if DB write fails, but we log it.
+                    // Don't fail the whole flow if DB write fails, but log it.
                 }
 
                 return {
@@ -103,7 +103,7 @@ const stkPushFlow = ai.defineFlow(
 
             } else {
                  const errorMessage = data?.message || 'Payment initiation failed';
-                 console.error('Payhero error:', data);
+                 console.error('Payhero error:', errorMessage);
                  return {
                     success: false,
                     error: errorMessage,
