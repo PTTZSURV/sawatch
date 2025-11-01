@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A flow to initiate an M-PESA STK push via the Payhero API.
+ * @fileOverview A flow to initiate an M-PESA STK push via the PesaFlux API.
  *
  * - requestStkPush - A function that triggers the STK push.
  * - StkPushInput - The input type for the requestStkPush function.
@@ -11,6 +11,8 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import axios from 'axios';
+import { getFirestore, collection, addDoc } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
 
 const StkPushInputSchema = z.object({
     amount: z.number().int().describe('The integer amount to be charged.'),
@@ -23,6 +25,7 @@ const StkPushOutputSchema = z.object({
     success: z.boolean().describe('Whether the STK push was initiated successfully.'),
     error: z.string().optional().describe('The reason for failure, if any.'),
     message: z.string().optional().describe('A success or informational message from the provider.'),
+    transaction_request_id: z.string().optional().describe('The unique ID for the transaction request.'),
 });
 export type StkPushOutput = z.infer<typeof StkPushOutputSchema>;
 
@@ -39,56 +42,78 @@ const stkPushFlow = ai.defineFlow(
         outputSchema: StkPushOutputSchema,
     },
     async ({ amount, phoneNumber, transactionDesc }) => {
-        const username = process.env.PAYHERO_API_USERNAME;
-        const password = process.env.PAYHERO_API_PASSWORD;
+        const apiKey = process.env.PESAFLUX_API_KEY;
+        const email = process.env.PESAFLUX_EMAIL;
 
-        if (!username || !password) {
-            console.error("Payhero API credentials are not set in .env");
+        if (!apiKey || !email) {
+            console.error("PesaFlux API credentials are not set in .env.local");
             return { success: false, error: 'Server configuration error.' };
         }
-
-        const auth = Buffer.from(`${username}:${password}`).toString('base64');
-        const url = 'https://api.payhero.co.ke/v1/mpesa/stk/push';
         
-        // Generate a unique transaction ID as required by the documentation
-        const transactionId = `PW${Date.now()}${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        const externalReference = `PW-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
         const payload = {
-            account_id: '3115',
-            amount: amount,
-            phone_number: phoneNumber,
-            transaction_id: transactionId,
-            transaction_desc: transactionDesc,
-            callback_url: 'https://pesawatch.com/api/payment-callback',
+          api_key: apiKey,
+          email: email,
+          amount: amount.toString(),
+          msisdn: phoneNumber,
+          reference: externalReference,
+          // description is part of our internal model but not in PesaFlux payload
         };
-
-        console.log('Sending STK Push payload:', JSON.stringify(payload, null, 2));
+        
+        const url = 'https://api.pesaflux.co.ke/v1/initiatestk';
+        console.log('Sending STK Push payload to PesaFlux:', JSON.stringify(payload, null, 2));
 
         try {
             const response = await axios.post(url, payload, {
                 headers: {
-                    'Authorization': `Basic ${auth}`,
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                 },
             });
 
-            console.log('Payhero API Response:', JSON.stringify(response.data, null, 2));
+            console.log('PesaFlux API Response:', JSON.stringify(response.data, null, 2));
+            const data = response.data;
+            
+            // PesaFlux returns success as a string "200"
+            if (data.success === '200' || data.success === 200) {
+                 try {
+                    const { firestore } = initializeFirebase();
+                    await addDoc(collection(firestore, 'transactions'), {
+                        transaction_request_id: data.transaction_request_id,
+                        status: 'pending',
+                        amount: amount,
+                        phone: phoneNumber,
+                        email: email,
+                        reference: externalReference,
+                        description: transactionDesc,
+                        createdAt: new Date().toISOString(),
+                    });
+                     console.log('Transaction stored in database:', data.transaction_request_id);
+                } catch (dbError) {
+                    console.error('Database insert error:', dbError);
+                    // We don't fail the whole flow if DB write fails, but we log it.
+                }
 
-            // According to Payhero docs, a 200 status can still contain business logic errors.
-            // A successful initiation will have a `status` of `success` in the body.
-            if (response.status === 200 && response.data?.status === 'success') {
-                return { success: true, message: response.data.message || 'STK push initiated successfully.' };
+                return { 
+                    success: true, 
+                    message: 'Payment initiated successfully',
+                    transaction_request_id: data.transaction_request_id,
+                };
+
             } else {
-                // Capture error message from the API response body if it exists
-                const errorMessage = response.data?.message || `API returned status ${response.status} with no message.`;
-                return { success: false, error: errorMessage };
+                 const errorMessage = data.massage || data.message || 'Payment initiation failed';
+                 console.error('PesaFlux error:', data);
+                 return {
+                    success: false,
+                    error: errorMessage,
+                };
             }
 
         } catch (error) {
-            console.error('STK Push API call failed:', error);
+            console.error('PesaFlux API call failed:', error);
             if (axios.isAxiosError(error) && error.response) {
-                // Log the detailed error response from Payhero
-                console.error('Payhero Error Response Body:', error.response.data);
+                console.error('PesaFlux Error Response Body:', error.response.data);
                 const apiError = error.response.data?.message || 'An unknown error occurred with the payment provider.';
                 return { success: false, error: apiError };
             }

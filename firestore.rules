@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Firestore Security Rules for PesaWatch.
  *
@@ -13,12 +14,13 @@
  * - /users/{userId}/referrals/{referralId}: Stores referral information, owned by the user.
  * - /userProfiles/{userId}/withdrawalRequests/{withdrawalRequestId}: Stores withdrawal requests, owned by the user.
  * - /mpesaPaymentDetails/{mpesaPaymentDetailsId}: Stores M-PESA payment details.
+ * - /transactions/{transactionId}: Logs payment transaction attempts from the backend.
  *
  * Key Security Decisions:
  * - Users can only access their own profile data and related subcollections.
  * - Surveys and survey plans are publicly readable to allow easy discovery and participation.
- * - Listing of other users is not permitted, enhancing privacy.
  * - Write access to surveys and survey plans is disabled in this prototyping phase.
+ * - The 'transactions' collection is write-only from the client to allow backend logging, but not readable to protect privacy.
  *
  * Denormalization for Authorization:
  * - Referral documents store both referrerId and referredId to enable independent authorization checks without additional reads.
@@ -171,6 +173,17 @@ service cloud.firestore {
       allow delete: if isExistingOwner(userId);
       // Allow the owner to list their own withdrawal requests.
       allow list: if isOwner(userId);
+    }
+    
+    /**
+     * @description Security rules for the transactions collection.
+     * This collection is used by the backend (Genkit flow) to log payment initiations.
+     * It should not be readable or writable by clients directly to protect sensitive information.
+     * Backend services operate with admin privileges and bypass these client-side rules.
+     */
+    match /transactions/{transactionId} {
+      // Deny all client-side read and write operations.
+      allow read, write: if false;
     }
 
     // Define helper functions to improve readability
