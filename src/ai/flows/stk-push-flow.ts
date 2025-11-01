@@ -46,11 +46,12 @@ const stkPushFlow = ai.defineFlow(
         const email = process.env.PESAFLUX_EMAIL;
 
         if (!apiKey || !email) {
-            console.error("PesaFlux API credentials are not set in .env.local");
+            console.error("PesaFlux API credentials are not set in .env file");
             return { success: false, error: 'Server configuration error.' };
         }
         
         const externalReference = `PW-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        const callbackUrl = 'https://pesawatch.com/api/payment-callback';
 
         const payload = {
           api_key: apiKey,
@@ -58,7 +59,7 @@ const stkPushFlow = ai.defineFlow(
           amount: amount.toString(),
           msisdn: phoneNumber,
           reference: externalReference,
-          // description is part of our internal model but not in PesaFlux payload
+          callback_url: callbackUrl,
         };
         
         const url = 'https://api.pesaflux.co.ke/v1/initiatestk';

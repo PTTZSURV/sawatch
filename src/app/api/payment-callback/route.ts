@@ -16,6 +16,7 @@ export async function POST(request: NextRequest) {
     // Log the entire callback body for debugging purposes.
     console.log('Received Pesaflux Callback:', JSON.stringify(body, null, 2));
     
+    // PesaFlux sends the transaction ID in the 'transaction_request_id' field.
     const { success, transaction_request_id, status } = body;
 
     if (!transaction_request_id) {
@@ -45,11 +46,14 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date().toISOString(),
     });
 
-    if (success && status === 'completed') {
+    if (success === "200" || success === 200 && status === 'completed') {
       console.log(`Transaction ${transaction_request_id} completed successfully.`);
       // TODO: Find the user associated with this transaction and update their account.
-      // e.g., `const userRef = doc(firestore, 'users', transactionDoc.data().userId);`
-      // `await updateDoc(userRef, { isPhoneVerified: true });` or update their plan.
+      // This is where you would link the transaction back to a user and update their plan or verification status.
+      // For example, if you stored the user's ID in the transaction document:
+      // const userId = transactionDoc.data().userId;
+      // const userRef = doc(firestore, 'users', userId);
+      // await updateDoc(userRef, { isPhoneVerified: true }); 
     } else {
        console.log(`Transaction ${transaction_request_id} failed or has status: ${status}.`);
     }
