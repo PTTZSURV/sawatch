@@ -54,7 +54,7 @@ export default function UpgradePage() {
                                 {currentPlan === plan.planName && <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">CURRENT</div>}
                             </div>
                             <div className="h-16">
-                                <span className="text-3xl font-bold text-primary">{formatCurrency(parseInt(plan.price, 10))}</span>
+                                <span className="text-3xl font-bold text-primary">{parseInt(plan.price, 10) === 0 ? 'Free' : formatCurrency(parseInt(plan.price, 10))}</span>
                                 {plan.planName !== 'Free Account' && <span className="text-muted-foreground"> / one-time</span>}
                             </div>
                         </CardHeader>
@@ -71,6 +71,10 @@ export default function UpgradePage() {
                         <CardFooter>
                             {currentPlan === plan.planName ? (
                                 <Button disabled className="w-full">Your Current Plan</Button>
+                            ) : plan.planName === 'Free Account' ? (
+                                <Button disabled variant="outline" className="w-full">
+                                    Free Plan
+                                </Button>
                             ) : (
                                 <Link href={`/dashboard/upgrade/${encodeURIComponent(plan.planName)}`} className="w-full">
                                     <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
