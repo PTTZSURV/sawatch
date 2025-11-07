@@ -1,32 +1,32 @@
 {
-  "surveyPlans": [
-    {
-      "planName": "Free Account",
-      "dailySurvey": 1,
-      "minimumWithdrawal": 3000,
-      "earningPerSurvey": "50-100",
-      "price": "0"
-    },
-    {
-      "planName": "Business Basic",
-      "dailySurvey": 5,
-      "minimumWithdrawal": 2500,
-      "earningPerSurvey": "100-150",
-      "price": "300"
-    },
-    {
-      "planName": "Business Plus",
-      "dailySurvey": 15,
-      "minimumWithdrawal": 1500,
-      "earningPerSurvey": "150-200",
-      "price": "600"
-    },
-    {
-      "planName": "Business Premier",
-      "dailySurvey": 30,
-      "minimumWithdrawal": 500,
-      "earningPerSurvey": "200-250",
-      "price": "1000"
-    }
-  ]
+    "surveyPlans": [
+        {
+            "planName": "Free Account",
+            "dailySurvey": 2,
+            "minimumWithdrawal": 3000,
+            "earningPerSurvey": "30 - 50",
+            "price": "0"
+        },
+        {
+            "planName": "Business Basic",
+            "dailySurvey": 5,
+            "minimumWithdrawal": 2500,
+            "earningPerSurvey": "40 - 60",
+            "price": "300"
+        },
+        {
+            "planName": "Business Plus",
+            "dailySurvey": 10,
+            "minimumWithdrawal": 2000,
+            "earningPerSurvey": "50 - 70",
+            "price": "600"
+        },
+        {
+            "planName": "Business Premier",
+            "dailySurvey": 25,
+            "minimumWithdrawal": 1500,
+            "earningPerSurvey": "60 - 80",
+            "price": "1000"
+        }
+    ]
 }
