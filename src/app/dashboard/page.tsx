@@ -19,7 +19,7 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog";
-import { Survey, Plan, Ad, Referral } from '@/lib/types';
+import { Survey, Plan, Referral } from '@/lib/types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
@@ -28,11 +28,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { NotificationCard } from '@/components/NotificationCard';
 import Image from 'next/image';
 import { subDays, format as formatDate } from 'date-fns';
-import { NativeAd } from '@/components/NativeAd';
-import { AdBanner } from '@/components/AdBanner';
-import { AdInterstitial } from '@/components/AdInterstitial';
-import { useCurrency } from '@/contexts/CurrencyContext';
-
 
 interface Notification {
     name: string;
@@ -41,6 +36,8 @@ interface Notification {
     imageUrl: string;
     aiHint?: string;
 }
+
+const formatCurrency = (amount: number) => `Kshs ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 function getYouTubeID(url: string): string | null {
     if (!url) return null;
@@ -53,7 +50,6 @@ export default function DashboardPage() {
     const { user, balance, points, plan, withdraw, watchedSurveyIds, referrals, todaysEarnings, referralEarnings, redeemPoints, whatsappInviteCount } = useUser();
     const router = useRouter();
     const { toast } = useToast();
-    const { format, currency, rate, isCurrencyLoading } = useCurrency();
     const [surveys, setSurveys] = useState<Survey[]>([]);
     const [plans, setPlans] = useState<Plan[]>([]);
     const [isLoadingSurveys, setIsLoadingSurveys] = useState(true);
@@ -64,32 +60,20 @@ export default function DashboardPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [currentNotification, setCurrentNotification] = useState<Notification | null>(null);
 
-    const [ads, setAds] = useState<Ad[]>([]);
-    const [adsEnabled, setAdsEnabled] = useState(false);
-    const [showInterstitial, setShowInterstitial] = useState(false);
-    const [interstitialAd, setInterstitialAd] = useState<Ad | null>(null);
-    const [targetSurveyId, setTargetSurveyId] = useState<string | null>(null);
-
-
     useEffect(() => {
         const fetchSurveysAndPlans = async () => {
             setIsLoadingSurveys(true);
             try {
-                const [surveysRes, plansRes, adsRes] = await Promise.all([
+                const [surveysRes, plansRes] = await Promise.all([
                     fetch('/data/surveys.json'),
                     fetch('/data/plans.json'),
-                    fetch('/data/ads.json'),
                 ]);
                 if (!surveysRes.ok) throw new Error('Failed to fetch surveys');
                 if (!plansRes.ok) throw new Error('Failed to fetch plans');
-                if (!adsRes.ok) throw new Error('Failed to fetch ads');
 
                 const surveysData = await surveysRes.json();
                 const plansData = await plansRes.json();
-                const adsData = await adsRes.json();
                 
-                setAdsEnabled(adsData.adsEnabled);
-                setAds(adsData.ads);
                 setPlans(plansData.surveyPlans);
 
                 const today = new Date().toISOString().split('T')[0];
@@ -157,19 +141,6 @@ export default function DashboardPage() {
 
     const canWithdrawInvites = (whatsappInviteCount || 0) >= requiredInvites;
 
-    const { nativeAds, bannerAd, interstitialAds } = useMemo(() => {
-        if (!adsEnabled) return { nativeAds: [], bannerAd: null, interstitialAds: [] };
-        const native = ads.filter(ad => ad.type === 'native');
-        const banners = ads.filter(ad => ad.type === 'banner');
-        const interstitials = ads.filter(ad => ad.type === 'interstitial');
-        return {
-            nativeAds: native,
-            bannerAd: banners.length > 0 ? banners[Math.floor(Math.random() * banners.length)] : null,
-            interstitialAds: interstitials,
-        };
-    }, [ads, adsEnabled]);
-
-
     const referralChartData = useMemo(() => {
         const data: { [key: string]: number } = {};
         for (let i = 6; i >= 0; i--) {
@@ -183,13 +154,13 @@ export default function DashboardPage() {
                 const refDate = new Date(ref.date);
                 const formattedDate = formatDate(refDate, 'MMM d');
                 if (data.hasOwnProperty(formattedDate)) {
-                    data[formattedDate] += ref.amount * rate;
+                    data[formattedDate] += ref.amount;
                 }
             });
         }
 
         return Object.keys(data).map(date => ({ date, earnings: data[date] }));
-    }, [referrals, rate]);
+    }, [referrals]);
 
 
     const handleSurveyClick = (e: React.MouseEvent, isDisabled: boolean, isLocked: boolean, surveyId: string) => {
@@ -202,21 +173,7 @@ export default function DashboardPage() {
         } 
         
         if (!isDisabled) {
-            if (adsEnabled && interstitialAds.length > 0) {
-                const randomInterstitial = interstitialAds[Math.floor(Math.random() * interstitialAds.length)];
-                setInterstitialAd(randomInterstitial);
-                setTargetSurveyId(surveyId);
-                setShowInterstitial(true);
-            } else {
-                router.push(`/dashboard/survey/${surveyId}`);
-            }
-        }
-    };
-    
-    const handleInterstitialClose = () => {
-        setShowInterstitial(false);
-        if (targetSurveyId) {
-            router.push(`/dashboard/survey/${targetSurveyId}`);
+            router.push(`/dashboard/survey/${surveyId}`);
         }
     };
 
@@ -224,7 +181,7 @@ export default function DashboardPage() {
         if (!balance) return;
         setIsWithdrawing(true);
         setWithdrawalError('');
-        const amount = parseFloat(withdrawalAmount) / rate; // Convert back to KES for backend
+        const amount = parseFloat(withdrawalAmount); 
 
         if (isNaN(amount) || amount <= 0) {
             setWithdrawalError("Please enter a valid amount.");
@@ -239,7 +196,7 @@ export default function DashboardPage() {
         }
         
         if(amount < minWithdrawal) {
-             setWithdrawalError(`The minimum withdrawal for the ${plan} plan is ${format(minWithdrawal, 'KES')}.`);
+             setWithdrawalError(`The minimum withdrawal for the ${plan} plan is ${formatCurrency(minWithdrawal)}.`);
              setIsWithdrawing(false);
              return;
         }
@@ -270,21 +227,19 @@ export default function DashboardPage() {
         redeemPoints();
         toast({
             title: "Points Redeemed!",
-            description: `${format(redeemedPoints, 'KES')} has been added to your main balance.`,
+            description: `${formatCurrency(redeemedPoints)} has been added to your main balance.`,
         });
     };
     
     const surveyAndAdCards = useMemo(() => {
-        const items: JSX.Element[] = [];
-
-        surveys.forEach((survey, index) => {
+        return surveys.map((survey) => {
             const isWatched = watchedSurveyIds?.includes(survey.surveyId);
             const isLocked = surveys.indexOf(survey) >= surveyLimit && !isWatched;
             const isDisabled = isWatched || isLocked;
             const videoId = getYouTubeID(survey.surveyVideoUrl);
             const thumbnailUrl = videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : 'https://placehold.co/320x180.png';
 
-            const surveyCard = (
+            return (
                  <Card key={survey.surveyId}
                     onClick={(e) => handleSurveyClick(e, isDisabled, isLocked, survey.surveyId)}
                     className={cn(
@@ -321,7 +276,7 @@ export default function DashboardPage() {
                     </div>
                     <CardHeader className="flex-grow">
                         <CardDescription>{survey.surveyCategory}</CardDescription>
-                        <CardTitle className="text-lg leading-tight">Earn {format(survey.surveyAmount, 'KES')}</CardTitle>
+                        <CardTitle className="text-lg leading-tight">Earn {formatCurrency(survey.surveyAmount)}</CardTitle>
                     </CardHeader>
                     <CardContent className="mt-auto">
                          <Button className={cn("w-full", isWatched && 'bg-gray-400')} disabled={isWatched || isLocked}>
@@ -330,39 +285,11 @@ export default function DashboardPage() {
                     </CardContent>
                 </Card>
             );
-            
-            items.push(surveyCard);
-
-            // Inject native ad after every 4 videos
-            if (adsEnabled && nativeAds.length > 0 && (index + 1) % 4 === 0) {
-                 const randomNativeAd = nativeAds[Math.floor(Math.random() * nativeAds.length)];
-                 items.push(
-                    <div key={`native-ad-${index}`} className="sm:col-span-2 lg:col-span-3 xl:col-span-4">
-                        <NativeAd ad={randomNativeAd} />
-                    </div>
-                 );
-            }
         });
-
-        return items;
-
-    }, [surveys, watchedSurveyIds, surveyLimit, handleSurveyClick, adsEnabled, nativeAds, format]);
-
-    if (isCurrencyLoading) {
-        return (
-            <div className="flex items-center justify-center min-h-screen bg-background">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-2">Loading dashboard...</p>
-            </div>
-        );
-    }
+    }, [surveys, watchedSurveyIds, surveyLimit, handleSurveyClick, router]);
 
     return (
         <div className="space-y-8">
-            {adsEnabled && showInterstitial && interstitialAd && (
-                <AdInterstitial ad={interstitialAd} onClose={handleInterstitialClose} />
-            )}
-            
             <div className="flex flex-wrap gap-4 justify-between items-center">
                 <h1 className="text-3xl font-headline font-bold">Dashboard</h1>
                 <div className="flex gap-2">
@@ -378,7 +305,7 @@ export default function DashboardPage() {
                                 </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
-                                {(parseFloat(withdrawalAmount) / rate >= minWithdrawal) && !canWithdrawInvites && (
+                                {(parseFloat(withdrawalAmount) >= minWithdrawal) && !canWithdrawInvites && (
                                     <Alert variant="destructive">
                                         <AlertCircle className="h-4 w-4" />
                                         <AlertDescription>
@@ -387,14 +314,14 @@ export default function DashboardPage() {
                                     </Alert>
                                 )}
                                 <div className="flex justify-between">
-                                    <span>Current Balance:</span><span className="font-bold">{format(balance || 0, 'KES')}</span>
+                                    <span>Current Balance:</span><span className="font-bold">{formatCurrency(balance || 0)}</span>
                                 </div>
                                  <div className="flex justify-between">
-                                    <span>Minimum Withdrawal:</span><span className="font-bold">{format(minWithdrawal, 'KES')}</span>
+                                    <span>Minimum Withdrawal:</span><span className="font-bold">{formatCurrency(minWithdrawal)}</span>
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="amount">Amount to withdraw ({currency})</Label>
-                                    <Input id="amount" type="number" placeholder={`e.g. ${minWithdrawal * rate}`} value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
+                                    <Label htmlFor="amount">Amount to withdraw (Kshs)</Label>
+                                    <Input id="amount" type="number" placeholder={`e.g. ${minWithdrawal}`} value={withdrawalAmount} onChange={e => setWithdrawalAmount(e.target.value)} />
                                 </div>
                                 {withdrawalError && (
                                     <Alert variant="destructive">
@@ -439,7 +366,7 @@ export default function DashboardPage() {
                         <DollarSign className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">{format(balance || 0, 'KES')}</p>
+                        <p className="text-2xl font-bold">{formatCurrency(balance || 0)}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -448,7 +375,7 @@ export default function DashboardPage() {
                         <Calendar className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">{format(todaysEarnings || 0, 'KES')}</p>
+                        <p className="text-2xl font-bold">{formatCurrency(todaysEarnings || 0)}</p>
                     </CardContent>
                 </Card>
                  <Card>
@@ -457,7 +384,7 @@ export default function DashboardPage() {
                         <Gift className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">{format(referralEarnings || 0, 'KES')}</p>
+                        <p className="text-2xl font-bold">{formatCurrency(referralEarnings || 0)}</p>
                     </CardContent>
                 </Card>
                  <Card className="flex flex-col">
@@ -466,7 +393,7 @@ export default function DashboardPage() {
                         <Star className="text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <p className="text-2xl font-bold">{format(points || 0, 'KES')}</p>
+                        <p className="text-2xl font-bold">{formatCurrency(points || 0)}</p>
                     </CardContent>
                     <CardFooter className="mt-auto">
                         <Button onClick={handleRedeemPoints} disabled={!points || points <= 0} className="w-full">
@@ -497,14 +424,14 @@ export default function DashboardPage() {
                                 <XAxis dataKey="date" />
                                 <YAxis />
                                 <Tooltip
-                                    formatter={(value) => `${currency} ${Number(value).toFixed(2)}`}
+                                    formatter={(value) => `Kshs ${Number(value).toFixed(2)}`}
                                     contentStyle={{
                                         backgroundColor: 'hsl(var(--background))',
                                         borderColor: 'hsl(var(--border))'
                                     }}
                                 />
                                 <Legend />
-                                <Bar dataKey="earnings" fill="hsl(var(--primary))" name={`Earnings (${currency})`} />
+                                <Bar dataKey="earnings" fill="hsl(var(--primary))" name="Earnings (Kshs)" />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
@@ -526,10 +453,6 @@ export default function DashboardPage() {
                     {surveyAndAdCards}
                 </div>
             )}
-             {adsEnabled && bannerAd && (
-                <AdBanner ad={bannerAd} />
-            )}
         </div>
     );
 }
-

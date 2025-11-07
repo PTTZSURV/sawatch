@@ -8,7 +8,6 @@ import { UserProvider } from '@/contexts/UserContext';
 import { ToastProvider } from '@/hooks/use-toast.tsx';
 import Script from 'next/script';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { CurrencyProvider } from '@/contexts/CurrencyContext';
 
 
 export const metadata: Metadata = {
@@ -116,10 +115,8 @@ export default function RootLayout({
         <ToastProvider>
            <FirebaseClientProvider>
              <UserProvider>
-               <CurrencyProvider>
-                  {children}
-                  <Toaster />
-                </CurrencyProvider>
+                {children}
+                <Toaster />
              </UserProvider>
            </FirebaseClientProvider>
         </ToastProvider>
@@ -127,6 +124,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-
-

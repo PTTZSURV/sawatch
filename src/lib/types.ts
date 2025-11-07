@@ -42,25 +42,3 @@ export interface User {
   whatsappInviteCount: number;
   referrals?: Referral[];
 }
-
-export interface AdCreative {
-    imageUrl: string;
-    headline: string;
-    body: string;
-    cta: string;
-    url: string;
-}
-
-export interface Ad {
-    type: 'native' | 'banner' | 'interstitial';
-    id: string;
-    creative: AdCreative;
-}
-
-export interface AdConfig {
-    adsEnabled: boolean;
-    ads: Ad[];
-}
-
-
-    

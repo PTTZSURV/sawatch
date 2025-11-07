@@ -8,12 +8,12 @@ import { Plan } from '@/lib/types';
 import Link from 'next/link';
 import { CheckCircle, Shield } from 'lucide-react';
 import { useUser } from '@/contexts/UserContext';
-import { useCurrency } from '@/contexts/CurrencyContext';
+
+const formatCurrency = (amount: number) => `Kshs ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function UpgradePage() {
     const [plans, setPlans] = useState<Plan[]>([]);
     const { plan: currentPlan } = useUser();
-    const { format } = useCurrency();
 
     useEffect(() => {
         fetch('/data/plans.json')
@@ -33,10 +33,10 @@ export default function UpgradePage() {
 
         return [
             `Videos per day: ${plan.dailySurvey}`,
-            plan.planName !== 'Free Account' && `Potential daily income: ${format(minDaily, 'KES')} - ${format(maxDaily, 'KES')}`,
-            plan.planName !== 'Free Account' && `Potential monthly income: ${format(minMonthly, 'KES')} - ${format(maxMonthly, 'KES')}`,
-            `Minimum withdrawals: ${format(plan.minimumWithdrawal, 'KES')}`,
-            `Earnings per video: ${format(minEarning, 'KES')} - ${format(maxEarning, 'KES')}`
+            plan.planName !== 'Free Account' && `Potential daily income: ${formatCurrency(minDaily)} - ${formatCurrency(maxDaily)}`,
+            plan.planName !== 'Free Account' && `Potential monthly income: ${formatCurrency(minMonthly)} - ${formatCurrency(maxMonthly)}`,
+            `Minimum withdrawals: ${formatCurrency(plan.minimumWithdrawal)}`,
+            `Earnings per video: ${formatCurrency(minEarning)} - ${formatCurrency(maxEarning)}`
         ].filter(Boolean) as string[];
     }
 
@@ -54,7 +54,7 @@ export default function UpgradePage() {
                                 {currentPlan === plan.planName && <div className="text-xs font-bold bg-primary text-primary-foreground px-2 py-1 rounded-full">CURRENT</div>}
                             </div>
                             <div className="h-16">
-                                <span className="text-3xl font-bold text-primary">{format(parseInt(plan.price, 10), 'KES')}</span>
+                                <span className="text-3xl font-bold text-primary">{formatCurrency(parseInt(plan.price, 10))}</span>
                                 {plan.planName !== 'Free Account' && <span className="text-muted-foreground"> / one-time</span>}
                             </div>
                         </CardHeader>

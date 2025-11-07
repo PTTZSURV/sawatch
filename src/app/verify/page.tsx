@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -12,7 +13,6 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/Logo';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { useCurrency } from '@/contexts/CurrencyContext';
 import { requestStkPush } from '@/ai/flows/stk-push-flow';
 
 const USED_TRANSACTIONS_STORAGE_KEY = 'usedMpesaTransactions';
@@ -22,7 +22,6 @@ export default function VerifyPage() {
     const router = useRouter();
     const { user, logout, verifyPhone, isPhoneVerified, isLoaded } = useUser();
     const { toast } = useToast();
-    const { currency, rate, isCurrencyLoading } = useCurrency();
     const [phoneNumber, setPhoneNumber] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [stkError, setStkError] = useState<string | null>(null);
@@ -42,7 +41,7 @@ export default function VerifyPage() {
         router.push('/home');
     }
     
-    const verificationFee = VERIFICATION_FEE_KES * rate;
+    const verificationFee = VERIFICATION_FEE_KES;
 
     const handlePayment = async () => {
         if (!phoneNumber) {
@@ -104,7 +103,7 @@ export default function VerifyPage() {
         }
     };
 
-    if (!isLoaded || !user || isPhoneVerified || isCurrencyLoading) {
+    if (!isLoaded || !user || isPhoneVerified) {
         return (
             <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2" />
@@ -122,7 +121,7 @@ export default function VerifyPage() {
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="font-headline text-center">Account Verification</CardTitle>
-                    <CardDescription className="text-center">A one-time fee of <span className="font-bold">{currency} {verificationFee.toFixed(2)}</span> is required to verify your account and prevent spam.</CardDescription>
+                    <CardDescription className="text-center">A one-time fee of <span className="font-bold">Kshs {verificationFee.toFixed(2)}</span> is required to verify your account and prevent spam.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                      <div className="space-y-2">
@@ -148,7 +147,7 @@ export default function VerifyPage() {
                 </CardContent>
                 <CardFooter className="flex-col gap-4">
                     <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" onClick={handlePayment} disabled={isLoading}>
-                        {isLoading ? <Loader2 className="animate-spin" /> : `Pay ${currency} ${verificationFee.toFixed(2)}`}
+                        {isLoading ? <Loader2 className="animate-spin" /> : `Pay Kshs ${verificationFee.toFixed(2)}`}
                     </Button>
                     <Button variant="link" size="sm" className="text-muted-foreground" onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" /> Not you? Logout
