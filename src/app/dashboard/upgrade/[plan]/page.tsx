@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { validatePayment } from '@/ai/flows/validate-payment-flow';
+import Image from 'next/image';
 
 const USED_TRANSACTIONS_STORAGE_KEY = 'usedMpesaTransactions';
 const formatCurrency = (amount: number) => `Kshs ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -124,7 +125,10 @@ export default function UpgradePlanDetailsPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="space-y-4 p-4 border rounded-lg">
-                        <h3 className="font-semibold text-lg">Payment Procedure</h3>
+                        <div className="flex justify-center">
+                            <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/M-PESA_LOGO-01.svg/1280px-M-PESA_LOGO-01.svg.png" alt="M-PESA Logo" width={120} height={40} />
+                        </div>
+                        <h3 className="font-semibold text-lg text-center">Payment Procedure</h3>
                         <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
                             <li>Go to your M-PESA menu.</li>
                             <li>Select **Lipa na M-PESA**, then **Buy Goods and Services**.</li>
