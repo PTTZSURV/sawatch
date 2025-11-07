@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -122,8 +121,21 @@ export default function VerifyPage() {
                     <CardDescription className="text-center">A one-time fee of <span className="font-bold">Kshs {VERIFICATION_FEE_KES.toFixed(2)}</span> is required to verify your account and prevent spam.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                    <div className="space-y-4 p-4 border rounded-lg">
+                        <h3 className="font-semibold text-lg">Payment Procedure</h3>
+                        <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
+                            <li>Go to your M-PESA menu.</li>
+                            <li>Select **Lipa na M-PESA**, then **Buy Goods and Services**.</li>
+                            <li>Enter the Till Number: <strong className="text-primary font-mono">{mpesaDetails.tillNumber}</strong></li>
+                            <li>Enter the Amount: <strong className="text-primary font-mono">Kshs {VERIFICATION_FEE_KES.toFixed(2)}</strong></li>
+                            <li>Enter your M-PESA PIN and confirm.</li>
+                            <li>You will receive a confirmation SMS from M-PESA.</li>
+                            <li>Copy the entire confirmation message.</li>
+                            <li>Paste the message in the text area below to verify.</li>
+                        </ol>
+                    </div>
                    <div className="space-y-4">
-                        <h3 className="font-semibold text-center text-sm">Step 1: Make Payment</h3>
+                        <h3 className="font-semibold text-center text-sm">Step 1: Payment Details</h3>
                         <div className="bg-muted p-4 rounded-lg space-y-2">
                              <div className="flex justify-between items-center">
                                 <div>

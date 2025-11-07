@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -124,8 +123,22 @@ export default function UpgradePlanDetailsPage() {
                     <CardDescription>Follow the steps below to complete your upgrade.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                    <div className="space-y-4 p-4 border rounded-lg">
+                        <h3 className="font-semibold text-lg">Payment Procedure</h3>
+                        <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
+                            <li>Go to your M-PESA menu.</li>
+                            <li>Select **Lipa na M-PESA**, then **Buy Goods and Services**.</li>
+                            <li>Enter the Till Number: <strong className="text-primary font-mono">{mpesaDetails.tillNumber}</strong></li>
+                            <li>Enter the Amount: <strong className="text-primary font-mono">{formatCurrency(parseInt(planDetails.price, 10))}</strong></li>
+                            <li>Enter your M-PESA PIN and confirm.</li>
+                            <li>You will receive a confirmation SMS from M-PESA.</li>
+                            <li>Copy the entire confirmation message.</li>
+                            <li>Paste the message in the text area below to verify.</li>
+                        </ol>
+                    </div>
+
                     <div className="space-y-4">
-                        <h3 className="font-semibold">Step 1: Make Payment</h3>
+                        <h3 className="font-semibold">Step 1: Payment Details</h3>
                         <div className="bg-muted p-4 rounded-lg space-y-2">
                              <p className="text-sm text-muted-foreground">Send <span className="font-bold text-primary">{formatCurrency(parseInt(planDetails.price, 10))}</span> to:</p>
                             <div className="flex justify-between items-center">
