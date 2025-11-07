@@ -3,38 +3,30 @@
     "surveyPlans": [
         {
             "planName": "Free Account",
-            "dailySurvey": 2,
-            "monthlyIncome": "1500",
-            "dailyIncome": "50",
+            "dailySurvey": 1,
             "minimumWithdrawal": 3000,
-            "earningPerSurvey": "20 - 25",
+            "earningPerSurvey": "50-100",
             "price": "0"
         },
         {
             "planName": "Business Basic",
             "dailySurvey": 5,
-            "monthlyIncome": "6000",
-            "dailyIncome": "200",
             "minimumWithdrawal": 2500,
-            "earningPerSurvey": "30 - 40",
+            "earningPerSurvey": "50-100",
             "price": "300"
         },
         {
             "planName": "Business Plus",
-            "dailySurvey": 10,
-            "monthlyIncome": "15000",
-            "dailyIncome": "500",
+            "dailySurvey": 15,
             "minimumWithdrawal": 1500,
-            "earningPerSurvey": "40 - 50",
-            "price": "6000"
+            "earningPerSurvey": "50-150",
+            "price": "600"
         },
         {
             "planName": "Business Premier",
-            "dailySurvey": 25,
-            "monthlyIncome": "30000",
-            "dailyIncome": "1000",
+            "dailySurvey": 30,
             "minimumWithdrawal": 500,
-            "earningPerSurvey": "50 - 80",
+            "earningPerSurvey": "50-200",
             "price": "1000"
         }
     ]
