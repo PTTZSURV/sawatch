@@ -7,13 +7,14 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useUser } from '@/contexts/UserContext';
-import { Loader2, LogOut, Phone } from 'lucide-react';
+import { Loader2, LogOut, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Logo } from '@/components/Logo';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { requestStkPush } from '@/ai/flows/stk-push-flow';
+import { validatePayment } from '@/ai/flows/validate-payment-flow';
+import { MpesaDetails } from '@/lib/types';
 
 const USED_TRANSACTIONS_STORAGE_KEY = 'usedMpesaTransactions';
 const VERIFICATION_FEE_KES = 100;
@@ -22,9 +23,10 @@ export default function VerifyPage() {
     const router = useRouter();
     const { user, logout, verifyPhone, isPhoneVerified, isLoaded } = useUser();
     const { toast } = useToast();
-    const [phoneNumber, setPhoneNumber] = useState('');
+    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails | null>(null);
+    const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [stkError, setStkError] = useState<string | null>(null);
+    const [validationError, setValidationError] = useState<string | null>(null);
 
     useEffect(() => {
         if (isLoaded) {
@@ -34,76 +36,72 @@ export default function VerifyPage() {
                 router.replace('/dashboard');
             }
         }
+         fetch('/data/mpesa.json')
+            .then(res => res.json())
+            .then(data => setMpesaDetails(data));
     }, [user, isPhoneVerified, isLoaded, router]);
 
     const handleLogout = () => {
         logout();
         router.push('/home');
-    }
+    };
     
-    const verificationFee = VERIFICATION_FEE_KES;
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text);
+        toast({ title: "Copied!", description: `${text} copied to clipboard.` });
+    };
 
-    const handlePayment = async () => {
-        if (!phoneNumber) {
-            setStkError("Please enter your M-PESA phone number.");
+    const handlePaymentValidation = async () => {
+        if (!mpesaDetails) return;
+        if (!paymentMessage) {
+            setValidationError("Please paste your M-PESA confirmation message.");
             return;
         }
 
         setIsLoading(true);
-        setStkError(null);
+        setValidationError(null);
 
         try {
-            // Check for used transaction for this specific purpose
-            const usedForVerification = localStorage.getItem(`${USED_TRANSACTIONS_STORAGE_KEY}_verification`);
-            if (usedForVerification) {
-                setStkError("A payment has already been initiated for this verification. Please check your phone or contact support if you did not receive the prompt.");
-                setIsLoading(false);
-                return;
-            }
-
-            const result = await requestStkPush({
-                amount: VERIFICATION_FEE_KES, // Send the base amount in KES
-                phoneNumber: phoneNumber,
-                transactionDesc: `PesaWatch Verification for ${user?.email}`
+            const validationResult = await validatePayment({
+                message: paymentMessage,
+                planName: 'Phone Verification',
+                planPrice: VERIFICATION_FEE_KES.toString(),
+                tillName: mpesaDetails.tillName,
             });
 
-            if (result.success) {
+            if (validationResult.isValid && validationResult.transactionCode) {
+                const usedTransactions = JSON.parse(localStorage.getItem(USED_TRANSACTIONS_STORAGE_KEY) || '[]');
+                if (usedTransactions.includes(validationResult.transactionCode)) {
+                    setValidationError("This transaction code has already been used. Please make a new payment if needed.");
+                    setIsLoading(false);
+                    return;
+                }
+                
+                usedTransactions.push(validationResult.transactionCode);
+                localStorage.setItem(USED_TRANSACTIONS_STORAGE_KEY, JSON.stringify(usedTransactions));
+                
+                verifyPhone();
                 toast({
-                    title: "STK Push Sent!",
-                    description: result.message || "Please check your phone and enter your M-PESA PIN to complete the payment.",
+                    title: "Verification Successful!",
+                    description: "Your account has been verified. Welcome to PesaWatch!",
+                    variant: 'default',
+                    duration: 5000,
                 });
-
-                // Mark this transaction purpose as used
-                localStorage.setItem(`${USED_TRANSACTIONS_STORAGE_KEY}_verification`, 'true');
-
-                // Simulate waiting for callback and verification
-                toast({
-                    title: "Processing Payment...",
-                    description: "We are confirming your payment. This may take a moment.",
-                });
-
-                setTimeout(() => {
-                    verifyPhone();
-                    toast({
-                        title: "Verification Successful!",
-                        description: "Your account has been verified. Welcome to PesaWatch!",
-                        variant: 'default',
-                    });
-                    router.push('/dashboard');
-                }, 8000); // Simulate delay for payment processing
+                router.push('/dashboard');
 
             } else {
-                setStkError(result.error || "Failed to initiate STK push. Please try again.");
+                setValidationError(validationResult.reason || "Payment validation failed. Please check the message and try again.");
             }
         } catch (error) {
             console.error(error);
-            setStkError("An unexpected error occurred. Please try again.");
+            setValidationError("An unexpected error occurred during validation. Please try again.");
         } finally {
             setIsLoading(false);
         }
     };
 
-    if (!isLoaded || !user || isPhoneVerified) {
+
+    if (!isLoaded || !user || isPhoneVerified || !mpesaDetails) {
         return (
             <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2" />
@@ -121,33 +119,51 @@ export default function VerifyPage() {
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="font-headline text-center">Account Verification</CardTitle>
-                    <CardDescription className="text-center">A one-time fee of <span className="font-bold">Kshs {verificationFee.toFixed(2)}</span> is required to verify your account and prevent spam.</CardDescription>
+                    <CardDescription className="text-center">A one-time fee of <span className="font-bold">Kshs {VERIFICATION_FEE_KES.toFixed(2)}</span> is required to verify your account and prevent spam.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                     <div className="space-y-2">
-                        <Label htmlFor="phone-number">M-PESA Phone Number</Label>
-                        <div className="relative">
-                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input 
-                                id="phone-number" 
-                                type="tel" 
-                                placeholder="e.g. 254712345678" 
-                                value={phoneNumber}
-                                onChange={e => setPhoneNumber(e.target.value)}
-                                className="pl-10"
+                <CardContent className="space-y-6">
+                   <div className="space-y-4">
+                        <h3 className="font-semibold text-center text-sm">Step 1: Make Payment</h3>
+                        <div className="bg-muted p-4 rounded-lg space-y-2">
+                             <div className="flex justify-between items-center">
+                                <div>
+                                    <p className="text-xs">Till Name</p>
+                                    <p className="font-mono font-semibold">{mpesaDetails.tillName}</p>
+                                </div>
+                                <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillName)}><Copy className="h-4 w-4"/></Button>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <p className="text-xs">Till Number</p>
+                                    <p className="font-mono font-semibold">{mpesaDetails.tillNumber}</p>
+                                </div>
+                                <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillNumber.toString())}><Copy className="h-4 w-4"/></Button>
+                            </div>
+                        </div>
+                    </div>
+                     <div className="space-y-4">
+                        <h3 className="font-semibold text-center text-sm">Step 2: Verify Payment</h3>
+                        <div className="space-y-2">
+                            <Label htmlFor="payment-message">Paste M-PESA Confirmation Message Below</Label>
+                            <Textarea
+                                id="payment-message"
+                                placeholder="e.g. QF45... Confirmed. Ksh100.00 sent to Spesa Bulks for account..."
+                                value={paymentMessage}
+                                onChange={(e) => setPaymentMessage(e.target.value)}
+                                rows={5}
                             />
                         </div>
                     </div>
-                     {stkError && (
+
+                     {validationError && (
                         <Alert variant="destructive">
-                            <AlertDescription>{stkError}</AlertDescription>
+                            <AlertDescription>{validationError}</AlertDescription>
                         </Alert>
                     )}
-                    <p className="text-xs text-muted-foreground text-center">You will receive a prompt on your phone to enter your M-PESA PIN.</p>
                 </CardContent>
                 <CardFooter className="flex-col gap-4">
-                    <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" onClick={handlePayment} disabled={isLoading}>
-                        {isLoading ? <Loader2 className="animate-spin" /> : `Pay Kshs ${verificationFee.toFixed(2)}`}
+                    <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" onClick={handlePaymentValidation} disabled={isLoading}>
+                        {isLoading ? <Loader2 className="animate-spin" /> : `Verify & Pay Kshs ${VERIFICATION_FEE_KES.toFixed(2)}`}
                     </Button>
                     <Button variant="link" size="sm" className="text-muted-foreground" onClick={handleLogout}>
                         <LogOut className="mr-2 h-4 w-4" /> Not you? Logout

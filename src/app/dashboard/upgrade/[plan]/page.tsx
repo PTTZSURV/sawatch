@@ -6,14 +6,14 @@ import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plan } from '@/lib/types';
+import { Plan, MpesaDetails } from '@/lib/types';
 import { useUser } from '@/contexts/UserContext';
-import { ArrowLeft, Loader2, Phone } from 'lucide-react';
+import { ArrowLeft, Loader2, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { requestStkPush } from '@/ai/flows/stk-push-flow';
+import { validatePayment } from '@/ai/flows/validate-payment-flow';
 
 const USED_TRANSACTIONS_STORAGE_KEY = 'usedMpesaTransactions';
 const formatCurrency = (amount: number) => `Kshs ${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -21,12 +21,14 @@ const formatCurrency = (amount: number) => `Kshs ${amount.toLocaleString(undefin
 export default function UpgradePlanDetailsPage() {
     const params = useParams();
     const router = useRouter();
-    const { user, setPlan, addPoints } = useUser();
+    const { setPlan, addPoints } = useUser();
     const { toast } = useToast();
+    
     const [planDetails, setPlanDetails] = useState<Plan | null>(null);
-    const [phoneNumber, setPhoneNumber] = useState('');
+    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails | null>(null);
+    const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const [stkError, setStkError] = useState<string | null>(null);
+    const [validationError, setValidationError] = useState<string | null>(null);
 
     const planName = decodeURIComponent(params.plan as string);
 
@@ -39,77 +41,76 @@ export default function UpgradePlanDetailsPage() {
                     setPlanDetails(foundPlan);
                 });
         }
+        fetch('/data/mpesa.json')
+            .then(res => res.json())
+            .then(data => setMpesaDetails(data));
     }, [planName]);
 
-    const handlePayment = async () => {
-        if (!planDetails) return;
-        if (!phoneNumber) {
-            setStkError("Please enter your M-PESA phone number.");
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text);
+        toast({ title: "Copied!", description: `${text} copied to clipboard.` });
+    };
+
+    const handlePaymentValidation = async () => {
+        if (!planDetails || !mpesaDetails) return;
+        if (!paymentMessage) {
+            setValidationError("Please paste your M-PESA confirmation message.");
             return;
         }
 
         setIsLoading(true);
-        setStkError(null);
+        setValidationError(null);
 
         try {
-            const transactionKey = `${USED_TRANSACTIONS_STORAGE_KEY}_${planDetails.planName}`;
-            if (localStorage.getItem(transactionKey)) {
-                setStkError("A payment has already been initiated for this plan upgrade. Please check your phone or contact support.");
-                setIsLoading(false);
-                return;
-            }
-
-            const result = await requestStkPush({
-                amount: parseInt(planDetails.price, 10), // Send base amount in KES
-                phoneNumber: phoneNumber,
-                transactionDesc: `Upgrade to ${planDetails.planName} for ${user?.email}`
+            const validationResult = await validatePayment({
+                message: paymentMessage,
+                planName: planDetails.planName,
+                planPrice: planDetails.price,
+                tillName: mpesaDetails.tillName,
             });
 
-            if (result.success) {
-                toast({
-                    title: "STK Push Sent!",
-                    description: result.message || `Check your phone to approve the payment of ${formatCurrency(parseInt(planDetails.price, 10))} for the ${planDetails.planName} plan.`,
-                });
+            if (validationResult.isValid && validationResult.transactionCode) {
+                const usedTransactions = JSON.parse(localStorage.getItem(USED_TRANSACTIONS_STORAGE_KEY) || '[]');
+                if (usedTransactions.includes(validationResult.transactionCode)) {
+                    setValidationError("This transaction code has already been used for an upgrade. Please make a new payment.");
+                    setIsLoading(false);
+                    return;
+                }
+
+                usedTransactions.push(validationResult.transactionCode);
+                localStorage.setItem(USED_TRANSACTIONS_STORAGE_KEY, JSON.stringify(usedTransactions));
+
+                const planPrice = parseInt(planDetails.price, 10);
+                if (!isNaN(planPrice)) {
+                    addPoints(planPrice);
+                }
+                setPlan(planDetails.planName);
                 
-                localStorage.setItem(transactionKey, 'true');
-
-                // Simulate waiting for callback and verification
                 toast({
-                    title: "Processing Upgrade...",
-                    description: "We are confirming your payment. This may take a moment.",
+                    title: "Upgrade Successful!",
+                    description: `You are now on the ${planDetails.planName} plan. ${planPrice} points have been added to your loyalty balance.`,
+                    variant: 'default',
+                    duration: 5000,
                 });
-
-                setTimeout(() => {
-                    const planPrice = parseInt(planDetails.price, 10);
-                    if (!isNaN(planPrice)) {
-                        addPoints(planPrice);
-                    }
-                    setPlan(planDetails.planName);
-                    toast({
-                        title: "Upgrade Successful!",
-                        description: `You are now on the ${planDetails.planName} plan. ${planPrice} points have been added to your loyalty balance.`,
-                        variant: 'default',
-                    });
-                    router.push('/dashboard');
-                }, 8000); // Simulate delay for payment processing
+                router.push('/dashboard');
 
             } else {
-                setStkError(result.error || "Failed to initiate payment. Please try again.");
+                setValidationError(validationResult.reason || "Payment validation failed. Please check the message and try again.");
             }
         } catch (error) {
             console.error(error);
-            setStkError("An unexpected error occurred. Please try again.");
+            setValidationError("An unexpected error occurred during validation. Please try again.");
         } finally {
             setIsLoading(false);
         }
     }
-
+    
     const displayPrice = useMemo(() => {
         if (!planDetails) return '0.00';
         return parseInt(planDetails.price, 10).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }, [planDetails]);
 
-    if (!planDetails) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
+    if (!planDetails || !mpesaDetails) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
 
     return (
         <div className="max-w-xl mx-auto">
@@ -120,40 +121,52 @@ export default function UpgradePlanDetailsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Upgrade to {planDetails.planName}</CardTitle>
-                    <CardDescription>To complete your upgrade, please pay the one-time fee.</CardDescription>
+                    <CardDescription>Follow the steps below to complete your upgrade.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div className="text-center bg-muted p-4 rounded-lg">
-                        <p className="text-muted-foreground">Amount Due</p>
-                        <p className="text-4xl font-bold text-primary">Kshs {displayPrice}</p>
+                    <div className="space-y-4">
+                        <h3 className="font-semibold">Step 1: Make Payment</h3>
+                        <div className="bg-muted p-4 rounded-lg space-y-2">
+                             <p className="text-sm text-muted-foreground">Send <span className="font-bold text-primary">{formatCurrency(parseInt(planDetails.price, 10))}</span> to:</p>
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <p className="text-xs">Till Name</p>
+                                    <p className="font-mono font-semibold">{mpesaDetails.tillName}</p>
+                                </div>
+                                <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillName)}><Copy className="h-4 w-4"/></Button>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <p className="text-xs">Till Number</p>
+                                    <p className="font-mono font-semibold">{mpesaDetails.tillNumber}</p>
+                                </div>
+                                <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillNumber.toString())}><Copy className="h-4 w-4"/></Button>
+                            </div>
+                        </div>
                     </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="phone-number">M-PESA Phone Number</Label>
-                        <div className="relative">
-                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                id="phone-number"
-                                type="tel"
-                                placeholder="e.g. 254712345678"
-                                value={phoneNumber}
-                                onChange={e => setPhoneNumber(e.target.value)}
-                                className="pl-10"
+                     <div className="space-y-4">
+                        <h3 className="font-semibold">Step 2: Verify Payment</h3>
+                        <div className="space-y-2">
+                            <Label htmlFor="payment-message">Paste M-PESA Confirmation Message</Label>
+                            <Textarea
+                                id="payment-message"
+                                placeholder="e.g. QF45... Confirmed. Ksh100.00 sent to Spesa Bulks for account..."
+                                value={paymentMessage}
+                                onChange={(e) => setPaymentMessage(e.target.value)}
+                                rows={5}
                             />
                         </div>
                     </div>
-                     {stkError && (
+
+                     {validationError && (
                         <Alert variant="destructive">
-                            <AlertDescription>{stkError}</AlertDescription>
+                            <AlertDescription>{validationError}</AlertDescription>
                         </Alert>
                     )}
-                    <p className="text-xs text-muted-foreground text-center">
-                        You will receive a prompt on your phone to enter your M-PESA PIN to complete the payment.
-                    </p>
                 </CardContent>
                 <CardFooter>
-                    <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" onClick={handlePayment} disabled={isLoading}>
-                        {isLoading ? <Loader2 className="animate-spin" /> : "Initiate Payment"}
+                    <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" onClick={handlePaymentValidation} disabled={isLoading}>
+                        {isLoading ? <Loader2 className="animate-spin" /> : "Verify & Complete Upgrade"}
                     </Button>
                 </CardFooter>
             </Card>

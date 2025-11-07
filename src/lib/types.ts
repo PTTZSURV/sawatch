@@ -24,6 +24,11 @@ export interface Referral {
     amount: number;
 }
 
+export interface MpesaDetails {
+    tillName: string;
+    tillNumber: number;
+}
+
 export interface User {
   id: string;
   name: string;

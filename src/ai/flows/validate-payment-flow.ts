@@ -39,7 +39,7 @@ Your task is to validate a mobile money payment confirmation message (like M-PES
 
 A valid message must meet the following criteria:
 1. It must be a legitimate mobile money confirmation message.
-2. The recipient's name must be '{{{tillName}}}' or reference Payhero with Account ID 3115.
+2. The recipient's name must be '{{{tillName}}}'.
 3. The amount paid must be equal to or greater than KShs {{{planPrice}}}. The currency must be in a Kenyan Shilling (Ksh, KES) equivalent.
 
 Do NOT check for the plan name in the message. Only the amount and recipient name matter.
