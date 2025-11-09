@@ -21,7 +21,7 @@ const VERIFICATION_FEE_KES = 100;
 
 export default function VerifyPage() {
     const router = useRouter();
-    const { user, logout, verifyPhone, isPhoneVerified, isLoaded } = useUser();
+    const { user, logout, verifyPhone, isPhoneVerified, isLoaded, addPoints } = useUser();
     const { toast } = useToast();
     const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails | null>(null);
     const [paymentMessage, setPaymentMessage] = useState('');
@@ -80,10 +80,11 @@ export default function VerifyPage() {
                 usedTransactions.push(validationResult.transactionCode);
                 localStorage.setItem(USED_TRANSACTIONS_STORAGE_KEY, JSON.stringify(usedTransactions));
                 
+                addPoints(VERIFICATION_FEE_KES);
                 verifyPhone();
                 toast({
                     title: "Verification Successful!",
-                    description: "Your account has been verified. Welcome to PesaWatch!",
+                    description: `Your account has been verified. Kshs ${VERIFICATION_FEE_KES} has been added to your loyalty points.`,
                     variant: 'default',
                     duration: 5000,
                 });
@@ -121,7 +122,7 @@ export default function VerifyPage() {
                     <>
                         <CardHeader>
                             <CardTitle className="font-headline text-center">Account Verification</CardTitle>
-                            <CardDescription className="text-center">A one-time fee of <span className="font-bold">Kshs {VERIFICATION_FEE_KES.toFixed(2)}</span> is required to verify your account and prevent spam.</CardDescription>
+                            <CardDescription className="text-center">A one-time fee of <span className="font-bold">Kshs {VERIFICATION_FEE_KES.toFixed(2)}</span> is required. This amount will be added to your loyalty points balance, which you can redeem for cash.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
                             <div className="space-y-4 p-4 border rounded-lg">
@@ -189,7 +190,7 @@ export default function VerifyPage() {
                         </CardContent>
                         <CardFooter className="flex-col gap-4">
                             <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" onClick={handlePaymentValidation} disabled={isLoading}>
-                                {isLoading ? <Loader2 className="animate-spin" /> : `Verify & Pay Kshs ${VERIFICATION_FEE_KES.toFixed(2)}`}
+                                {isLoading ? <Loader2 className="animate-spin" /> : `Verify & Pay Kshs ${VERIFICATION_FEES_KES.toFixed(2)}`}
                             </Button>
                         </CardFooter>
                     </>

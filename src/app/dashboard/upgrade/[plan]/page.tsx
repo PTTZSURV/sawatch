@@ -88,7 +88,7 @@ export default function UpgradePlanDetailsPage() {
                 
                 toast({
                     title: "Upgrade Successful!",
-                    description: `You are now on the ${planDetails.planName} plan. ${planPrice} points have been added to your loyalty balance.`,
+                    description: `You are now on the ${planDetails.planName} plan. ${formatCurrency(planPrice)} in points has been added to your loyalty balance.`,
                     variant: 'default',
                     duration: 5000,
                 });
@@ -121,7 +121,7 @@ export default function UpgradePlanDetailsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Upgrade to {planDetails.planName}</CardTitle>
-                    <CardDescription>Follow the steps below to complete your upgrade.</CardDescription>
+                    <CardDescription>Follow the steps below to complete your upgrade. The fee will be added to your loyalty points.</CardDescription>
                 </CardHeader>
                 {step === 1 ? (
                     <>
