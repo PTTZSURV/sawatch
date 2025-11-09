@@ -4,10 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useUser } from '@/contexts/UserContext';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import { Loader2, LogOut } from 'lucide-react';
 import Script from 'next/script';
 import { Logo } from '@/components/Logo';
 import { BottomNavBar } from '@/components/BottomNavBar';
+import { Button } from '@/components/ui/button';
 
 
 export default function DashboardLayout({
@@ -15,7 +16,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated, isUserLoading } = useUser();
+  const { user, isAuthenticated, isUserLoading, logout } = useUser();
   const router = useRouter();
 
   useEffect(() => {
@@ -23,6 +24,11 @@ export default function DashboardLayout({
       router.replace('/login');
     }
   }, [isUserLoading, isAuthenticated, user, router]);
+
+  const handleLogout = () => {
+    logout();
+    router.push('/home');
+  };
 
 
   if (isUserLoading || !user) {
@@ -52,11 +58,15 @@ export default function DashboardLayout({
         `}
       </Script>
       <div className="flex min-h-screen w-full flex-col bg-muted/40">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
             <Link href="/dashboard" className="flex items-center gap-2">
                 <Logo className="h-8 w-8" />
                 <span className="text-xl font-bold font-headline">PesaWatch</span>
             </Link>
+            <Button variant="ghost" size="icon" onClick={handleLogout}>
+                <LogOut className="h-5 w-5" />
+                <span className="sr-only">Logout</span>
+            </Button>
         </header>
         <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-auto pb-24">
             {children}
