@@ -110,10 +110,10 @@ export default function UpgradePlanDetailsPage() {
         return parseInt(planDetails.price, 10).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }, [planDetails]);
 
-    if (!planDetails || !mpesaDetails) return <div className="flex h-full items-center justify-center">Loading plan details...</div>;
+    if (!planDetails || !mpesaDetails) return <div className="flex h-full items-center justify-center"><Loader2 className="animate-spin" /> Loading plan details...</div>;
 
     return (
-        <div className="max-w-xl mx-auto">
+        <div className="max-w-xl mx-auto p-4">
             <Button variant="ghost" onClick={() => step === 1 ? router.back() : setStep(1)} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 {step === 1 ? 'Back to Plans' : 'Back to Payment'}

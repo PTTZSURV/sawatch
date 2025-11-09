@@ -190,7 +190,7 @@ export default function VerifyPage() {
                         </CardContent>
                         <CardFooter className="flex-col gap-4">
                             <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90" onClick={handlePaymentValidation} disabled={isLoading}>
-                                {isLoading ? <Loader2 className="animate-spin" /> : `Verify & Pay Kshs ${VERIFICATION_FEES_KES.toFixed(2)}`}
+                                {isLoading ? <Loader2 className="animate-spin" /> : `Verify & Pay Kshs ${VERIFICATION_FEE_KES.toFixed(2)}`}
                             </Button>
                         </CardFooter>
                     </>
