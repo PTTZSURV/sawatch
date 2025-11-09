@@ -29,6 +29,7 @@ export default function UpgradePlanDetailsPage() {
     const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
+    const [step, setStep] = useState(1);
 
     const planName = decodeURIComponent(params.plan as string);
 
@@ -113,71 +114,82 @@ export default function UpgradePlanDetailsPage() {
 
     return (
         <div className="max-w-xl mx-auto">
-            <Button variant="ghost" onClick={() => router.back()} className="mb-4">
+            <Button variant="ghost" onClick={() => step === 1 ? router.back() : setStep(1)} className="mb-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Plans
+                {step === 1 ? 'Back to Plans' : 'Back to Payment'}
             </Button>
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline">Upgrade to {planDetails.planName}</CardTitle>
                     <CardDescription>Follow the steps below to complete your upgrade.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="space-y-4 p-4 border rounded-lg">
-                        <div className="flex justify-center">
-                            <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/M-PESA_LOGO-01.svg/1280px-M-PESA_LOGO-01.svg.png" alt="M-PESA Logo" width={120} height={40} />
-                        </div>
-                        <h3 className="font-semibold text-lg text-center">Payment Procedure</h3>
-                        <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-                            <li>Go to your M-PESA menu.</li>
-                            <li>Select **Lipa na M-PESA**, then **Buy Goods and Services**.</li>
-                            <li>Enter the Till Number: <strong className="text-primary font-mono">{mpesaDetails.tillNumber}</strong></li>
-                            <li>Enter the Amount: <strong className="text-primary font-mono">{formatCurrency(parseInt(planDetails.price, 10))}</strong></li>
-                            <li>Enter your M-PESA PIN and confirm.</li>
-                            <li>You will receive a confirmation SMS from M-PESA.</li>
-                            <li>Copy the entire confirmation message.</li>
-                            <li>Paste the message in the text area below to verify.</li>
-                        </ol>
-                    </div>
-
-                    <div className="space-y-4">
-                        <h3 className="font-semibold">Step 1: Payment Details</h3>
-                        <div className="bg-muted p-4 rounded-lg space-y-2">
-                             <p className="text-sm text-muted-foreground">Send <span className="font-bold text-primary">{formatCurrency(parseInt(planDetails.price, 10))}</span> to:</p>
-                            <div className="flex justify-between items-center">
-                                <div>
-                                    <p className="text-xs">Till Number</p>
-                                    <p className="font-mono font-semibold">{mpesaDetails.tillNumber}</p>
+                {step === 1 ? (
+                    <>
+                        <CardContent className="space-y-6">
+                            <div className="space-y-4 p-4 border rounded-lg">
+                                <div className="flex justify-center">
+                                    <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/M-PESA_LOGO-01.svg/1280px-M-PESA_LOGO-01.svg.png" alt="M-PESA Logo" width={120} height={40} />
                                 </div>
-                                <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillNumber.toString())}><Copy className="h-4 w-4"/></Button>
+                                <h3 className="font-semibold text-lg text-center">Step 1: Make Payment</h3>
+                                <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
+                                    <li>Go to your M-PESA menu.</li>
+                                    <li>Select **Lipa na M-PESA**, then **Buy Goods and Services**.</li>
+                                    <li>Enter the Till Number: <strong className="text-primary font-mono">{mpesaDetails.tillNumber}</strong></li>
+                                    <li>Enter the Amount: <strong className="text-primary font-mono">{formatCurrency(parseInt(planDetails.price, 10))}</strong></li>
+                                    <li>Enter your M-PESA PIN and confirm.</li>
+                                    <li>You will receive a confirmation SMS from M-PESA.</li>
+                                    <li>Copy the entire confirmation message.</li>
+                                    <li>Click the button below to proceed to verification.</li>
+                                </ol>
                             </div>
-                        </div>
-                    </div>
-                     <div className="space-y-4">
-                        <h3 className="font-semibold">Step 2: Verify Payment</h3>
-                        <div className="space-y-2">
-                            <Label htmlFor="payment-message">Paste M-PESA Confirmation Message</Label>
-                            <Textarea
-                                id="payment-message"
-                                placeholder="e.g. QF45... Confirmed. Ksh100.00 sent to Spesa Bulks for account..."
-                                value={paymentMessage}
-                                onChange={(e) => setPaymentMessage(e.target.value)}
-                                rows={5}
-                            />
-                        </div>
-                    </div>
 
-                     {validationError && (
-                        <Alert variant="destructive">
-                            <AlertDescription>{validationError}</AlertDescription>
-                        </Alert>
-                    )}
-                </CardContent>
-                <CardFooter>
-                    <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" onClick={handlePaymentValidation} disabled={isLoading}>
-                        {isLoading ? <Loader2 className="animate-spin" /> : "Verify & Complete Upgrade"}
-                    </Button>
-                </CardFooter>
+                            <div className="bg-muted p-4 rounded-lg space-y-2">
+                                <p className="text-sm text-muted-foreground">Send <span className="font-bold text-primary">{formatCurrency(parseInt(planDetails.price, 10))}</span> to:</p>
+                                <div className="flex justify-between items-center">
+                                    <div>
+                                        <p className="text-xs">Till Number</p>
+                                        <p className="font-mono font-semibold">{mpesaDetails.tillNumber}</p>
+                                    </div>
+                                    <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillNumber.toString())}><Copy className="h-4 w-4"/></Button>
+                                </div>
+                            </div>
+                        </CardContent>
+                        <CardFooter>
+                            <Button className="w-full" onClick={() => setStep(2)}>
+                                I Have Paid, Proceed to Verify
+                            </Button>
+                        </CardFooter>
+                    </>
+                ) : (
+                    <>
+                        <CardContent className="space-y-6">
+                             <div className="space-y-4">
+                                <h3 className="font-semibold">Step 2: Verify Payment</h3>
+                                <div className="space-y-2">
+                                    <Label htmlFor="payment-message">Paste M-PESA Confirmation Message</Label>
+                                    <Textarea
+                                        id="payment-message"
+                                        placeholder="e.g. QF45... Confirmed. Ksh... sent to Spesa Bulks for account..."
+                                        value={paymentMessage}
+                                        onChange={(e) => setPaymentMessage(e.target.value)}
+                                        rows={5}
+                                    />
+                                </div>
+                            </div>
+
+                            {validationError && (
+                                <Alert variant="destructive">
+                                    <AlertDescription>{validationError}</AlertDescription>
+                                </Alert>
+                            )}
+                        </CardContent>
+                        <CardFooter>
+                            <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" onClick={handlePaymentValidation} disabled={isLoading}>
+                                {isLoading ? <Loader2 className="animate-spin" /> : "Verify & Complete Upgrade"}
+                            </Button>
+                        </CardFooter>
+                    </>
+                )}
             </Card>
         </div>
     );
