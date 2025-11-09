@@ -66,7 +66,6 @@ export default function UpgradePlanDetailsPage() {
                 message: paymentMessage,
                 planName: planDetails.planName,
                 planPrice: planDetails.price,
-                tillName: mpesaDetails.tillName,
             });
 
             if (validationResult.isValid && validationResult.transactionCode) {
@@ -145,13 +144,6 @@ export default function UpgradePlanDetailsPage() {
                         <h3 className="font-semibold">Step 1: Payment Details</h3>
                         <div className="bg-muted p-4 rounded-lg space-y-2">
                              <p className="text-sm text-muted-foreground">Send <span className="font-bold text-primary">{formatCurrency(parseInt(planDetails.price, 10))}</span> to:</p>
-                            <div className="flex justify-between items-center">
-                                <div>
-                                    <p className="text-xs">Till Name</p>
-                                    <p className="font-mono font-semibold">{mpesaDetails.tillName}</p>
-                                </div>
-                                <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillName)}><Copy className="h-4 w-4"/></Button>
-                            </div>
                             <div className="flex justify-between items-center">
                                 <div>
                                     <p className="text-xs">Till Number</p>

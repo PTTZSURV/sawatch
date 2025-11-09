@@ -66,7 +66,6 @@ export default function VerifyPage() {
                 message: paymentMessage,
                 planName: 'Phone Verification',
                 planPrice: VERIFICATION_FEE_KES.toString(),
-                tillName: mpesaDetails.tillName,
             });
 
             if (validationResult.isValid && validationResult.transactionCode) {
@@ -141,13 +140,6 @@ export default function VerifyPage() {
                    <div className="space-y-4">
                         <h3 className="font-semibold text-center text-sm">Step 1: Payment Details</h3>
                         <div className="bg-muted p-4 rounded-lg space-y-2">
-                             <div className="flex justify-between items-center">
-                                <div>
-                                    <p className="text-xs">Till Name</p>
-                                    <p className="font-mono font-semibold">{mpesaDetails.tillName}</p>
-                                </div>
-                                <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillName)}><Copy className="h-4 w-4"/></Button>
-                            </div>
                             <div className="flex justify-between items-center">
                                 <div>
                                     <p className="text-xs">Till Number</p>

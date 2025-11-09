@@ -15,7 +15,6 @@ const ValidatePaymentInputSchema = z.object({
   message: z.string().describe('The M-PESA or other mobile money confirmation message.'),
   planName: z.string().describe('The name of the plan or service the user is trying to purchase (e.g., "Phone Verification").'),
   planPrice: z.string().describe('The price of the plan the user is trying to purchase.'),
-  tillName: z.string().describe('The recipient name the payment should be made to (e.g., "Spesa Bulks").'),
 });
 export type ValidatePaymentInput = z.infer<typeof ValidatePaymentInputSchema>;
 
@@ -39,7 +38,7 @@ Your task is to validate a mobile money payment confirmation message (like M-PES
 
 A valid message must meet the following criteria:
 1. It must be a legitimate mobile money confirmation message.
-2. The recipient's name must be '{{{tillName}}}'.
+2. The recipient's name must be 'Spesa Bulks'.
 3. The amount paid must be equal to or greater than KShs {{{planPrice}}}. The currency must be in a Kenyan Shilling (Ksh, KES) equivalent.
 
 Do NOT check for the plan name in the message. Only the amount and recipient name matter.
