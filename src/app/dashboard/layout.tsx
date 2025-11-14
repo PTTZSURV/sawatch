@@ -57,6 +57,21 @@ export default function DashboardLayout({
           }
         `}
       </Script>
+       {/* Event snippet for Page view conversion page */}
+      <Script
+        id="gtag-conversion-dashboard-2"
+        strategy="lazyOnload"
+      >
+        {`
+          if(typeof gtag === 'function') {
+            gtag('event', 'conversion', {
+                'send_to': 'AW-17720621152/gKWQCMCA5r8bEODw7IFC',
+                'value': 1.0,
+                'currency': 'USD'
+            });
+          }
+        `}
+      </Script>
       <div className="flex min-h-screen w-full flex-col bg-muted/40">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
             <Link href="/dashboard" className="flex items-center gap-2">
