@@ -1,5 +1,4 @@
 
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
@@ -79,6 +78,17 @@ export default function RootLayout({
             gtag('js', new Date());
 
             gtag('config', 'AW-17680146347');
+          `}
+        </Script>
+        {/* New Google tag (gtag.js) */}
+        <Script async src="https://www.googletagmanager.com/gtag/js?id=AW-17720621152"></Script>
+        <Script id="gtag-init-new-3" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'AW-17720621152');
           `}
         </Script>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
