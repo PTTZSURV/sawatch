@@ -25,7 +25,7 @@ export default function UpgradePlanDetailsPage() {
     const { toast } = useToast();
     
     const [planDetails, setPlanDetails] = useState<Plan | null>(null);
-    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails | null>(null);
+    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '123456' });
     const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
@@ -42,9 +42,6 @@ export default function UpgradePlanDetailsPage() {
                     setPlanDetails(foundPlan);
                 });
         }
-        fetch('/data/mpesa.json')
-            .then(res => res.json())
-            .then(data => setMpesaDetails(data));
     }, [planName]);
 
     const copyToClipboard = (text: string) => {
@@ -169,7 +166,7 @@ export default function UpgradePlanDetailsPage() {
                                     <Label htmlFor="payment-message">Paste M-PESA Confirmation Message</Label>
                                     <Textarea
                                         id="payment-message"
-                                        placeholder="e.g. QF45... Confirmed. Ksh... sent to Spesa Bulks for account..."
+                                        placeholder="e.g. QF45... Confirmed. Ksh... sent to ... for account..."
                                         value={paymentMessage}
                                         onChange={(e) => setPaymentMessage(e.target.value)}
                                         rows={5}
@@ -194,3 +191,5 @@ export default function UpgradePlanDetailsPage() {
         </div>
     );
 }
+
+    

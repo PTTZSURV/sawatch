@@ -23,7 +23,7 @@ export default function VerifyPage() {
     const router = useRouter();
     const { user, logout, verifyPhone, isPhoneVerified, isLoaded, addPoints } = useUser();
     const { toast } = useToast();
-    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails | null>(null);
+    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '123456' });
     const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
@@ -37,9 +37,6 @@ export default function VerifyPage() {
                 router.replace('/dashboard');
             }
         }
-         fetch('/data/mpesa.json')
-            .then(res => res.json())
-            .then(data => setMpesaDetails(data));
     }, [user, isPhoneVerified, isLoaded, router]);
 
     const handleLogout = () => {
@@ -175,7 +172,7 @@ export default function VerifyPage() {
                                 <Label htmlFor="payment-message">M-PESA Confirmation Message</Label>
                                 <Textarea
                                     id="payment-message"
-                                    placeholder="e.g. QF45... Confirmed. Ksh100.00 sent to Spesa Bulks for account..."
+                                    placeholder="e.g. QF45... Confirmed. Ksh100.00 sent to ... for account..."
                                     value={paymentMessage}
                                     onChange={(e) => setPaymentMessage(e.target.value)}
                                     rows={5}
@@ -199,3 +196,5 @@ export default function VerifyPage() {
         </div>
     );
 }
+
+    
