@@ -39,8 +39,7 @@ Your task is to validate a mobile money payment confirmation message (like M-PES
 A valid message must meet the following criteria:
 1. It must be a legitimate mobile money confirmation message.
 2. The amount paid must be equal to or greater than KShs {{{planPrice}}}. The currency must be in a Kenyan Shilling (Ksh, KES) equivalent.
-
-Do NOT check for the plan name or a recipient name in the message. Only the amount matters.
+3. The recipient of the funds must be "SUBZERO TECHNOLOGIES".
 
 Analyze the following message and determine if it is valid based on these criteria.
 
@@ -51,7 +50,7 @@ Message:
 
 First, extract the unique transaction code (e.g., TH13FP8WPN, RII21X4L9P, MP2407...). Set the 'transactionCode' field to this value. If no code is found, set it to an empty string.
 
-Then, validate the message. If the message is not valid, provide a brief, user-friendly reason. For example, "The amount paid is incorrect.", or "The message does not seem to be a valid payment confirmation."
+Then, validate the message. If the message is not valid, provide a brief, user-friendly reason. For example, "The amount paid is incorrect.", "The payment was sent to the wrong recipient.", or "The message does not seem to be a valid payment confirmation."
 If the message is valid, set isValid to true and the reason to an empty string.
 `,
 });
@@ -70,5 +69,3 @@ const validatePaymentFlow = ai.defineFlow(
     return output!;
   }
 );
-
-    

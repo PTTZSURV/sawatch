@@ -26,6 +26,7 @@ export interface Referral {
 
 export interface MpesaDetails {
     tillNumber: string;
+    tillName: string;
 }
 
 export interface User {
@@ -46,5 +47,3 @@ export interface User {
   whatsappInviteCount: number;
   referrals?: Referral[];
 }
-
-    
