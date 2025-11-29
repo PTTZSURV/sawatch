@@ -20,7 +20,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { signup, isUserLoading } = useUser();
+    const { signup, isUserLoading, isLoaded, isAuthenticated, user } = useUser();
     const { auth } = useFirebase();
     const { toast } = useToast();
     
@@ -44,6 +44,12 @@ export default function AuthPage() {
             setSignupReferral(ref);
         }
     }, [searchParams]);
+
+    useEffect(() => {
+        if (isLoaded && isAuthenticated && user) {
+            router.replace(user.isFirstLogin ? '/spin' : !user.isPhoneVerified ? '/verify' : '/dashboard');
+        }
+    }, [isLoaded, isAuthenticated, user, router]);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -84,7 +90,7 @@ export default function AuthPage() {
         }
     };
 
-    if (isUserLoading) {
+    if (isUserLoading || (isLoaded && isAuthenticated)) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
                 <Loader2 className="h-8 w-8 animate-spin" />

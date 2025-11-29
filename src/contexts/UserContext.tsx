@@ -108,30 +108,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         }
     }, [firebaseUser, isUserLoading, fetchUserData]);
     
-     useEffect(() => {
-        if (!isLoaded) return; 
-
-        const path = window.location.pathname;
-
-        if (firebaseUser && user) { 
-            if (user.isFirstLogin) {
-                if (path !== '/spin') router.replace('/spin');
-            } else if (!user.isPhoneVerified) {
-                if (path !== '/verify') router.replace('/verify');
-            } else {
-                if (path === '/login' || path === '/spin' || path === '/verify' || path === '/home' || path === '/') {
-                    router.replace('/dashboard');
-                }
-            }
-        } else if (!firebaseUser) { 
-            const allowedPaths = ['/login', '/home', '/'];
-            const isAllowed = allowedPaths.includes(path) || path.startsWith('/referral') || path.startsWith('/dashboard/upgrade/');
-            if (!isAllowed) {
-                 router.replace('/login');
-            }
-        }
-    }, [isLoaded, firebaseUser, user, router]);
-
     const generateReferralCode = (name: string) => {
         const namePart = name.split(' ')[0].toUpperCase().substring(0, 4);
         const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -321,15 +297,6 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         todaysEarnings: user?.todaysEarnings,
         whatsappInviteCount: user?.whatsappInviteCount,
     };
-
-    if (!isLoaded) {
-        return (
-            <div className="flex items-center justify-center min-h-screen bg-background">
-                <Loader2 className="h-8 w-8 animate-spin" />
-            </div>
-        );
-    }
-
 
     return (
         <UserContext.Provider value={value}>

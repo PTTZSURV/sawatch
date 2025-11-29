@@ -44,11 +44,12 @@ export default function SpinPage() {
   const [rotation, setRotation] = useState(0);
 
   useEffect(() => {
-    if (isLoaded && !isAuthenticated) {
-      router.replace('/login');
-    }
-    if (isLoaded && isAuthenticated && user && !isFirstLogin) {
-      router.replace('/dashboard');
+    if (isLoaded) {
+      if (!isAuthenticated) {
+        router.replace('/login');
+      } else if (user && !isFirstLogin) {
+        router.replace('/dashboard');
+      }
     }
   }, [isLoaded, isAuthenticated, user, router, isFirstLogin]);
 
@@ -83,7 +84,7 @@ export default function SpinPage() {
     router.replace('/verify');
   };
 
-  if (!isLoaded || !isAuthenticated || !user || isFirstLogin === false) {
+  if (!isLoaded || !isAuthenticated || !user || !isFirstLogin) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

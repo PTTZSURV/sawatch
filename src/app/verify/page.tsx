@@ -21,7 +21,7 @@ const VERIFICATION_FEE_KES = 100;
 
 export default function VerifyPage() {
     const router = useRouter();
-    const { user, logout, verifyPhone, isPhoneVerified, isLoaded, addPoints } = useUser();
+    const { user, logout, verifyPhone, isPhoneVerified, isLoaded, addPoints, isAuthenticated, isFirstLogin } = useUser();
     const { toast } = useToast();
     const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '8440394', tillName: 'SUBZERO TECHNOLOGIES' });
     const [paymentMessage, setPaymentMessage] = useState('');
@@ -31,17 +31,18 @@ export default function VerifyPage() {
 
     useEffect(() => {
         if (isLoaded) {
-            if (!user) {
+            if (!isAuthenticated) {
                 router.replace('/login');
+            } else if (isFirstLogin) {
+                router.replace('/spin');
             } else if (isPhoneVerified) {
                 router.replace('/dashboard');
             }
         }
-    }, [user, isPhoneVerified, isLoaded, router]);
+    }, [user, isPhoneVerified, isLoaded, router, isAuthenticated, isFirstLogin]);
 
     const handleLogout = () => {
         logout();
-        router.push('/home');
     };
     
     const copyToClipboard = (text: string) => {
@@ -99,7 +100,7 @@ export default function VerifyPage() {
     };
 
 
-    if (!isLoaded || !user || isPhoneVerified || !mpesaDetails) {
+    if (!isLoaded || !user || isPhoneVerified) {
         return (
             <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2" />
