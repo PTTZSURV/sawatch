@@ -3,7 +3,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import Script from 'next/script';
-import { AppProviders } from '@/components/AppProviders';
+import { Providers } from '@/components/Providers';
 
 
 export const metadata: Metadata = {
@@ -119,9 +119,9 @@ export default function RootLayout({
         </Script>
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        <AppProviders>
+        <Providers>
             {children}
-        </AppProviders>
+        </Providers>
       </body>
     </html>
   );

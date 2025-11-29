@@ -4,8 +4,8 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { User as FirebaseAuthUser, signOut, createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { useFirestore, useUser as useFirebaseUser, Auth, Firestore } from '@/firebase';
+import { doc, getDoc, setDoc, updateDoc, Firestore } from 'firebase/firestore';
+import { useFirestore, useUser as useFirebaseUser, Auth } from '@/firebase';
 import { User, Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -51,26 +51,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const { toast } = useToast();
     const router = useRouter();
 
-    // These hooks will be called conditionally inside useEffect
-    const [firestore, setFirestore] = useState<Firestore | null>(null);
-    const [auth, setAuth] = useState<Auth | null>(null);
-    const [firebaseUser, setFirebaseUser] = useState<FirebaseAuthUser | null>(null);
-    const [isFirebaseUserLoading, setIsFirebaseUserLoading] = useState(true);
-
-    // This block safely gets the firebase services only on the client
-    try {
-      const fbUserHook = useFirebaseUser();
-      const fsHook = useFirestore();
-      useEffect(() => {
-        setFirestore(fsHook);
-        setAuth(fbUserHook.auth);
-        setFirebaseUser(fbUserHook.user);
-        setIsFirebaseUserLoading(fbUserHook.isUserLoading);
-      }, [fsHook, fbUserHook]);
-    } catch (e) {
-      // This will catch the error on the server, but we'll handle state in useEffect
-    }
-
+    const firestore = useFirestore();
+    const { user: firebaseUser, isUserLoading: isFirebaseUserLoading, auth } = useFirebaseUser();
 
     const logout = useCallback(() => {
         if (!auth) return;
@@ -87,21 +69,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         };
         const userDocRef = doc(firestore, 'users', uid);
         
-        getDoc(userDocRef).then(userDoc => {
+        try {
+            const userDoc = await getDoc(userDocRef);
             if (userDoc.exists()) {
                 const userData = userDoc.data() as User;
                 const today = new Date().toISOString().split('T')[0];
                 if (userData.lastLoginDate !== today) {
                     const updateData = { todaysEarnings: 0, lastLoginDate: today };
-                     updateDoc(userDocRef, updateData).catch(error => {
-                        const permissionError = new FirestorePermissionError({
-                            path: userDocRef.path,
-                            operation: 'update',
-                            requestResourceData: updateData,
-                        });
-                        errorEmitter.emit('permission-error', permissionError);
-                    });
-                     setUser(prevUser => prevUser ? { ...prevUser, ...updateData } : { ...userData, ...updateData });
+                    await updateDoc(userDocRef, updateData);
+                    setUser(prevUser => prevUser ? { ...prevUser, ...updateData } : { ...userData, ...updateData });
                 } else {
                     setUser(userData);
                 }
@@ -109,15 +85,15 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 console.log("User document doesn't exist yet.");
                  setUser(null);
             }
-        }).catch(error => {
-            const permissionError = new FirestorePermissionError({
+        } catch (error) {
+             const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'get',
             });
             errorEmitter.emit('permission-error', permissionError);
-        }).finally(() => {
+        } finally {
             setIsLoaded(true);
-        });
+        }
     }, [firestore]);
 
 
@@ -162,15 +138,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
             const userDocRef = doc(firestore, 'users', newFirebaseUser.uid);
             
-            setDoc(userDocRef, newUser).catch(serverError => {
-                 const permissionError = new FirestorePermissionError({
-                    path: userDocRef.path,
-                    operation: 'create',
-                    requestResourceData: newUser,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-
+            await setDoc(userDocRef, newUser);
 
             if (referralCode) {
                 await awardReferral({
@@ -200,14 +168,16 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         }
     };
     
-    const updateUserAndState = (updatedData: Partial<User>) => {
+    const updateUserAndState = async (updatedData: Partial<User>) => {
         if (user && firestore) {
             const userDocRef = doc(firestore, 'users', user.id);
             
             setUser(prevUser => prevUser ? { ...prevUser, ...updatedData } : null);
 
-            updateDoc(userDocRef, updatedData).catch(error => {
-                const permissionError = new FirestorePermissionError({
+            try {
+                await updateDoc(userDocRef, updatedData);
+            } catch (error) {
+                 const permissionError = new FirestorePermissionError({
                     path: userDocRef.path,
                     operation: 'update',
                     requestResourceData: updatedData,
@@ -215,7 +185,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 errorEmitter.emit('permission-error', permissionError);
                 console.error("Failed to update user data in Firestore. Reverting local state.");
                 fetchUserData(user.id); 
-            });
+            }
         }
     };
 

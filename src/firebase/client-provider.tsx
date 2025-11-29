@@ -1,38 +1,35 @@
 
 'use client';
+import { useMemo, type ReactNode } from 'react';
+import { initializeFirebase } from './index';
+import { FirebaseProvider } from './provider';
 
-import React, { useMemo, type ReactNode } from 'react';
-import { FirebaseProvider } from '@/firebase/provider';
-import { initializeFirebase } from '@/firebase';
-
-interface FirebaseClientProviderProps {
-  children: ReactNode;
-}
-
-export function FirebaseClientProvider({ children }: FirebaseClientProviderProps) {
+/**
+ * @deprecated This component is part of a previous, incorrect implementation.
+ * It is no longer used and can be removed in a future cleanup.
+ * The logic has been centralized in `src/components/Providers.tsx` and `src/firebase/provider.tsx`.
+ */
+export function FirebaseClientProvider({ children }: { children: ReactNode }) {
   const firebaseServices = useMemo(() => {
     if (typeof window !== 'undefined') {
       return initializeFirebase();
     }
-    // On the server, return null services.
     return { firebaseApp: null, auth: null, firestore: null };
   }, []);
 
-  // On the server, firebaseApp will be null, so we just render children.
-  // The UserProvider and other hooks need to handle this gracefully.
-  if (!firebaseServices.firebaseApp || !firebaseServices.auth || !firebaseServices.firestore) {
+  if (!firebaseServices.firebaseApp) {
+    // During SSR or if Firebase fails to initialize, just render children.
+    // The actual FirebaseProvider will be rendered on the client inside Providers.
     return <>{children}</>;
   }
 
-  // On the client, we have the services and can render the full provider.
   return (
     <FirebaseProvider
       firebaseApp={firebaseServices.firebaseApp}
-      auth={firebaseServices.auth}
-      firestore={firebaseServices.firestore}
+      auth={firebaseServices.auth!}
+      firestore={firebaseServices.firestore!}
     >
       {children}
     </FirebaseProvider>
   );
 }
-
