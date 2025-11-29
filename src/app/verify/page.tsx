@@ -23,7 +23,7 @@ export default function VerifyPage() {
     const router = useRouter();
     const { user, logout, verifyPhone, isPhoneVerified, isUserLoading, addPoints, isAuthenticated } = useUser();
     const { toast } = useToast();
-    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '8440394', tillName: 'SUBZERO TECHNOLOGIES' });
+    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '8440394' });
     const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);

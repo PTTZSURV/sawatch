@@ -25,7 +25,7 @@ export default function UpgradePlanDetailsPage() {
     const { toast } = useToast();
     
     const [planDetails, setPlanDetails] = useState<Plan | null>(null);
-    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '8440394', tillName: 'SUBZERO TECHNOLOGIES' });
+    const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '8440394' });
     const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
