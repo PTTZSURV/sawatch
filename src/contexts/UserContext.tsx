@@ -3,10 +3,9 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { User as FirebaseAuthUser, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc, setDoc, collection, addDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { Loader2 } from 'lucide-react';
-import { useFirebase } from '@/firebase';
+import { User as FirebaseAuthUser, signOut, createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { useAuth, useFirestore, useUser as useFirebaseUser } from '@/firebase';
 import { User, Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -47,7 +46,9 @@ interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
-    const { auth, firestore, user: firebaseUser, isUserLoading } = useFirebase();
+    const auth = useAuth();
+    const firestore = useFirestore();
+    const { user: firebaseUser, isUserLoading } = useFirebaseUser();
     const [user, setUser] = useState<User | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
     const { toast } = useToast();

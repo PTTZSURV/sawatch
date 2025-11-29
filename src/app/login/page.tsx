@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Logo } from '@/components/Logo';
-import { useFirebase } from '@/firebase';
+import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { signup, isUserLoading, isLoaded, isAuthenticated, user } = useUser();
-    const { auth } = useFirebase();
+    const auth = useAuth();
     const { toast } = useToast();
     
     const [isLoading, setIsLoading] = useState(false);
