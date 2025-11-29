@@ -1,6 +1,7 @@
 
-/** @type {import('next').NextConfig} */
-const withPWA = require('@ducanh2912/next-pwa').default({
+import _withPWA from '@ducanh2912/next-pwa';
+
+const withPWA = _withPWA({
   dest: 'public',
   cacheOnFrontEndNav: true,
   aggressiveFrontEndNavCaching: true,
@@ -12,6 +13,7 @@ const withPWA = require('@ducanh2912/next-pwa').default({
   },
 });
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   /* config options here */
   typescript: {
@@ -40,7 +42,7 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
-      {
+       {
         protocol: 'https',
         hostname: 'play-lh.googleusercontent.com',
         port: '',
@@ -56,4 +58,4 @@ const nextConfig = {
   },
 };
 
-module.exports = process.env.NODE_ENV === 'development' ? nextConfig : withPWA(nextConfig);
+export default process.env.NODE_ENV === 'development' ? nextConfig : withPWA(nextConfig);
