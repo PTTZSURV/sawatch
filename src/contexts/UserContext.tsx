@@ -63,7 +63,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     }, [auth, router]);
 
     const fetchUserData = useCallback(async (uid: string) => {
-        if (!firestore) return;
+        if (!firestore) {
+            setIsLoaded(true);
+            return;
+        };
         const userDocRef = doc(firestore, 'users', uid);
         
         getDoc(userDocRef).then(userDoc => {
@@ -271,8 +274,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
     const value: UserContextType = {
         user,
         firebaseUser,
-        isAuthenticated: !!firebaseUser,
-        isUserLoading: isUserLoading,
+        isAuthenticated: !!firebaseUser && !!user,
+        isUserLoading: isUserLoading || !isLoaded,
         isLoaded,
         logout,
         signup,

@@ -9,10 +9,10 @@ import HomePage from './home/page';
 
 export default function SplashPage() {
   const router = useRouter();
-  const { user, isLoaded, isFirstLogin, isPhoneVerified, isAuthenticated } = useUser();
+  const { user, isUserLoading, isFirstLogin, isPhoneVerified, isAuthenticated } = useUser();
 
   useEffect(() => {
-    if (isLoaded) {
+    if (!isUserLoading) {
       if (isAuthenticated && user) {
         if (isFirstLogin) {
           router.replace('/spin');
@@ -21,16 +21,12 @@ export default function SplashPage() {
         } else {
           router.replace('/dashboard');
         }
-      } else if (!isAuthenticated) {
-        // If the user is not authenticated and we are not already on a public page,
-        // redirect to login. This is a failsafe. The primary entry for unauthenticated
-        // users is showing the HomePage component.
       }
     }
-  }, [isLoaded, isAuthenticated, user, isFirstLogin, isPhoneVerified, router]);
+  }, [isUserLoading, isAuthenticated, user, isFirstLogin, isPhoneVerified, router]);
 
   // While checking auth state, show a global loader.
-  if (!isLoaded) {
+  if (isUserLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background text-foreground p-4">
         <Loader2 className="h-8 w-8 animate-spin" />

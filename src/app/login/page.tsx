@@ -17,12 +17,10 @@ import { Logo } from '@/components/Logo';
 import { useAuth } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
-export const dynamic = 'force-dynamic';
-
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { signup, isUserLoading, isLoaded, isAuthenticated, user } = useUser();
+    const { signup, isUserLoading, isAuthenticated } = useUser();
     const auth = useAuth();
     const { toast } = useToast();
     
@@ -47,21 +45,19 @@ export default function AuthPage() {
         }
     }, [searchParams]);
 
-    useEffect(() => {
-        if (isLoaded && isAuthenticated) {
-             router.replace('/dashboard');
-        }
-    }, [isLoaded, isAuthenticated, router]);
-
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setError(null);
-        if (!auth) return;
+        if (!auth) {
+            setError("Authentication service is not available. Please try again later.");
+            setIsLoading(false);
+            return;
+        }
         
         try {
             await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-            // onAuthStateChanged in UserContext will handle the rest, and the main page will redirect.
+            router.replace('/dashboard');
         } catch (error: any) {
              if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
                 setError("Invalid email or password. Please try again.");
@@ -79,23 +75,32 @@ export default function AuthPage() {
         
         const success = await signup(signupName, signupEmail, signupPassword, signupReferral);
         
-        if (!success) {
-            // Error toast is handled within the signup function
-            setIsLoading(false);
-        } else {
+        if (success) {
             if (signupReferral) {
                 toast({
                     title: "Referral Applied!",
                     description: "Your referrer has been awarded Ksh 30. Thank you!"
                 });
             }
-             // Let the main page handle the redirect after signup.
+             router.replace('/spin');
+        } else {
+            // Error toast is handled within the signup function in UserContext
+            setIsLoading(false);
         }
     };
 
-    if (isUserLoading || (isLoaded && isAuthenticated)) {
+    if (isUserLoading) {
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        );
+    }
+
+    if (isAuthenticated) {
+        router.replace('/dashboard');
+        return (
+             <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
                 <Loader2 className="h-8 w-8 animate-spin" />
                 <p className="ml-2">Redirecting...</p>
             </div>

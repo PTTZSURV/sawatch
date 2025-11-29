@@ -21,13 +21,23 @@ const VERIFICATION_FEE_KES = 100;
 
 export default function VerifyPage() {
     const router = useRouter();
-    const { user, logout, verifyPhone, isPhoneVerified, isLoaded, addPoints, isAuthenticated, isFirstLogin } = useUser();
+    const { user, logout, verifyPhone, isPhoneVerified, isUserLoading, addPoints, isAuthenticated } = useUser();
     const { toast } = useToast();
     const [mpesaDetails, setMpesaDetails] = useState<MpesaDetails>({ tillNumber: '8440394', tillName: 'SUBZERO TECHNOLOGIES' });
     const [paymentMessage, setPaymentMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
     const [step, setStep] = useState(1);
+
+    useEffect(() => {
+        if (!isUserLoading) {
+            if (!isAuthenticated) {
+                router.replace('/login');
+            } else if (isPhoneVerified) {
+                router.replace('/dashboard');
+            }
+        }
+    }, [isUserLoading, isAuthenticated, isPhoneVerified, router]);
 
     const handleLogout = () => {
         logout();
@@ -88,21 +98,11 @@ export default function VerifyPage() {
     };
 
 
-    if (!isLoaded || !user) {
+    if (isUserLoading || !user || !isAuthenticated || isPhoneVerified) {
         return (
             <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2" />
                 <p>Loading...</p>
-            </div>
-        );
-    }
-    
-    // If user is loaded and phone is already verified, let the main redirector handle it
-    if (isPhoneVerified) {
-         return (
-            <div className="flex h-screen items-center justify-center">
-                <Loader2 className="animate-spin mr-2" />
-                <p>Redirecting...</p>
             </div>
         );
     }

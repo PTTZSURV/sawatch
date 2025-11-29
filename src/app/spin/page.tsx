@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -36,12 +35,20 @@ const segmentAngle = 360 / segmentCount;
 
 export default function SpinPage() {
   const router = useRouter();
-  const { user, isAuthenticated, isLoaded, addBalance, completeFirstLogin, isFirstLogin } = useUser();
+  const { user, isAuthenticated, isUserLoading, addBalance, completeFirstLogin, isFirstLogin } = useUser();
   const { toast } = useToast();
   const [spinning, setSpinning] = useState(false);
   const [spun, setSpun] = useState(false);
   const [prize, setPrize] = useState(0);
   const [rotation, setRotation] = useState(0);
+
+    useEffect(() => {
+        if (!isUserLoading && !isAuthenticated) {
+            router.replace('/login');
+        } else if (!isUserLoading && isAuthenticated && !isFirstLogin) {
+            router.replace('/dashboard');
+        }
+    }, [isUserLoading, isAuthenticated, isFirstLogin, router]);
 
   const handleSpin = () => {
     if (spinning || spun) return;
@@ -74,22 +81,13 @@ export default function SpinPage() {
     router.replace('/verify');
   };
 
-  if (!isLoaded || !isAuthenticated || !user) {
+  if (isUserLoading || !isAuthenticated || !user || !isFirstLogin) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+         <p className="ml-2">Loading...</p>
       </div>
     );
-  }
-
-  // Render content if it's the first login, otherwise let the main redirector handle it
-  if (!isFirstLogin) {
-      return (
-         <div className="flex items-center justify-center min-h-screen bg-background">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-             <p className="ml-2">Redirecting...</p>
-        </div>
-      )
   }
 
   return (
