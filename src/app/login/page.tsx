@@ -17,6 +17,8 @@ import { Logo } from '@/components/Logo';
 import { useFirebase } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
+export const dynamic = 'force-dynamic';
+
 export default function AuthPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
