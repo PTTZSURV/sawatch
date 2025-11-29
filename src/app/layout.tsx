@@ -3,10 +3,8 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
-import { UserProvider } from '@/contexts/UserContext';
-import { ToastProvider } from '@/hooks/use-toast.tsx';
 import Script from 'next/script';
-import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { AppProviders } from '@/components/AppProviders';
 
 
 export const metadata: Metadata = {
@@ -122,14 +120,9 @@ export default function RootLayout({
         </Script>
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
-        <FirebaseClientProvider>
-          <ToastProvider>
-            <UserProvider>
-              {children}
-              <Toaster />
-            </UserProvider>
-          </ToastProvider>
-        </FirebaseClientProvider>
+        <AppProviders>
+            {children}
+        </AppProviders>
       </body>
     </html>
   );
