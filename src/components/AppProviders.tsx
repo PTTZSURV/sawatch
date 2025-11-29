@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Toaster } from "@/components/ui/toaster";
@@ -16,15 +15,14 @@ export function AppProviders({
 }) {
   return (
     <FirebaseClientProvider>
+      <ToastProvider>
         <UserProvider>
-          <ToastProvider>
-            <CurrencyProvider>
-              {children}
-              <Toaster />
-            </CurrencyProvider>
-          </ToastProvider>
+          <CurrencyProvider>
+            {children}
+            <Toaster />
+          </CurrencyProvider>
         </UserProvider>
+      </ToastProvider>
     </FirebaseClientProvider>
   );
 }
-
