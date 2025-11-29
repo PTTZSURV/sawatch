@@ -131,7 +131,6 @@ export default function VerifyPage() {
                                     <li>Go to your M-PESA menu.</li>
                                     <li>Select **Lipa na M-PESA**, then **Buy Goods and Services**.</li>
                                     <li>Enter the Till Number: <strong className="text-primary font-mono">{mpesaDetails.tillNumber}</strong></li>
-                                     <li>Confirm the Till Name is <strong className="text-primary">{mpesaDetails.tillName}</strong>.</li>
                                     <li>Enter the Amount: <strong className="text-primary font-mono">Kshs {VERIFICATION_FEE_KES.toFixed(2)}</strong></li>
                                     <li>Enter your M-PESA PIN and confirm.</li>
                                     <li>You will receive a confirmation SMS from M-PESA.</li>
@@ -146,12 +145,6 @@ export default function VerifyPage() {
                                         <p className="font-mono font-semibold">{mpesaDetails.tillNumber}</p>
                                     </div>
                                     <Button size="sm" variant="ghost" onClick={() => copyToClipboard(mpesaDetails.tillNumber.toString())}><Copy className="h-4 w-4"/></Button>
-                                </div>
-                                 <div className="flex justify-between items-center">
-                                    <div>
-                                        <p className="text-xs">Till Name</p>
-                                        <p className="font-semibold">{mpesaDetails.tillName}</p>
-                                    </div>
                                 </div>
                             </div>
                         </CardContent>
