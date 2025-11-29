@@ -48,10 +48,10 @@ export default function AuthPage() {
     }, [searchParams]);
 
     useEffect(() => {
-        if (isLoaded && isAuthenticated && user) {
-            router.replace(user.isFirstLogin ? '/spin' : !user.isPhoneVerified ? '/verify' : '/dashboard');
+        if (isLoaded && isAuthenticated) {
+             router.replace('/dashboard');
         }
-    }, [isLoaded, isAuthenticated, user, router]);
+    }, [isLoaded, isAuthenticated, router]);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -61,7 +61,7 @@ export default function AuthPage() {
         
         try {
             await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-            // onAuthStateChanged in UserContext will handle the rest
+            // onAuthStateChanged in UserContext will handle the rest, and the main page will redirect.
         } catch (error: any) {
              if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
                 setError("Invalid email or password. Please try again.");
@@ -89,6 +89,7 @@ export default function AuthPage() {
                     description: "Your referrer has been awarded Ksh 30. Thank you!"
                 });
             }
+             // Let the main page handle the redirect after signup.
         }
     };
 
@@ -96,7 +97,7 @@ export default function AuthPage() {
         return (
             <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">
                 <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-2">Loading...</p>
+                <p className="ml-2">Redirecting...</p>
             </div>
         );
     }

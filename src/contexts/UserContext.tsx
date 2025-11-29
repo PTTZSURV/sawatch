@@ -59,7 +59,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         signOut(auth);
         setUser(null);
         localStorage.clear();
-        router.push('/home');
+        router.push('/login');
     }, [auth, router]);
 
     const fetchUserData = useCallback(async (uid: string) => {

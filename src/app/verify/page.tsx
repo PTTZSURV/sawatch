@@ -29,18 +29,6 @@ export default function VerifyPage() {
     const [validationError, setValidationError] = useState<string | null>(null);
     const [step, setStep] = useState(1);
 
-    useEffect(() => {
-        if (isLoaded) {
-            if (!isAuthenticated) {
-                router.replace('/login');
-            } else if (isFirstLogin) {
-                router.replace('/spin');
-            } else if (isPhoneVerified) {
-                router.replace('/dashboard');
-            }
-        }
-    }, [user, isPhoneVerified, isLoaded, router, isAuthenticated, isFirstLogin]);
-
     const handleLogout = () => {
         logout();
     };
@@ -100,7 +88,7 @@ export default function VerifyPage() {
     };
 
 
-    if (!isLoaded || !user || isPhoneVerified) {
+    if (!isLoaded || !user) {
         return (
             <div className="flex h-screen items-center justify-center">
                 <Loader2 className="animate-spin mr-2" />
@@ -108,6 +96,17 @@ export default function VerifyPage() {
             </div>
         );
     }
+    
+    // If user is loaded and phone is already verified, let the main redirector handle it
+    if (isPhoneVerified) {
+         return (
+            <div className="flex h-screen items-center justify-center">
+                <Loader2 className="animate-spin mr-2" />
+                <p>Redirecting...</p>
+            </div>
+        );
+    }
+
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 p-4">

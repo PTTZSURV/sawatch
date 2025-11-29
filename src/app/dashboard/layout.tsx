@@ -29,23 +29,13 @@ export default function DashboardLayout({
     logout();
   };
 
-  if (!isLoaded) {
+  if (!isLoaded || !isAuthenticated) {
     return (
         <div className="flex items-center justify-center min-h-screen bg-background">
             <Loader2 className="h-8 w-8 animate-spin" />
-            <p className="ml-2">Loading dashboard...</p>
+            <p className="ml-2">Loading...</p>
         </div>
     );
-  }
-  
-  if (!isAuthenticated) {
-      // Return null or a loading spinner while redirecting
-      return (
-        <div className="flex items-center justify-center min-h-screen bg-background">
-            <Loader2 className="h-8 w-8 animate-spin" />
-            <p className="ml-2">Redirecting...</p>
-        </div>
-      );
   }
 
   return (
