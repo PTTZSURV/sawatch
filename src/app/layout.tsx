@@ -123,12 +123,12 @@ export default function RootLayout({
       </head>
       <body className={cn('min-h-screen bg-background font-body antialiased')}>
         <FirebaseClientProvider>
-          <UserProvider>
-            <ToastProvider>
+          <ToastProvider>
+            <UserProvider>
               {children}
               <Toaster />
-            </ToastProvider>
-          </UserProvider>
+            </UserProvider>
+          </ToastProvider>
         </FirebaseClientProvider>
       </body>
     </html>
