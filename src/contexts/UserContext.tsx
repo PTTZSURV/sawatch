@@ -5,7 +5,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect, useCa
 import { useRouter } from 'next/navigation';
 import { User as FirebaseAuthUser, signOut, createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { useAuth, useFirestore, useUser as useFirebaseUser } from '@/firebase';
+import { useFirestore, useUser as useFirebaseUser, Auth, Firestore } from '@/firebase';
 import { User, Referral } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -46,13 +46,31 @@ interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
-    const auth = useAuth();
-    const firestore = useFirestore();
-    const { user: firebaseUser, isUserLoading } = useFirebaseUser();
     const [user, setUser] = useState<User | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
     const { toast } = useToast();
     const router = useRouter();
+
+    // These hooks will be called conditionally inside useEffect
+    const [firestore, setFirestore] = useState<Firestore | null>(null);
+    const [auth, setAuth] = useState<Auth | null>(null);
+    const [firebaseUser, setFirebaseUser] = useState<FirebaseAuthUser | null>(null);
+    const [isFirebaseUserLoading, setIsFirebaseUserLoading] = useState(true);
+
+    // This block safely gets the firebase services only on the client
+    try {
+      const fbUserHook = useFirebaseUser();
+      const fsHook = useFirestore();
+      useEffect(() => {
+        setFirestore(fsHook);
+        setAuth(fbUserHook.auth);
+        setFirebaseUser(fbUserHook.user);
+        setIsFirebaseUserLoading(fbUserHook.isUserLoading);
+      }, [fsHook, fbUserHook]);
+    } catch (e) {
+      // This will catch the error on the server, but we'll handle state in useEffect
+    }
+
 
     const logout = useCallback(() => {
         if (!auth) return;
@@ -104,13 +122,13 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 
 
     useEffect(() => {
-        if (!isUserLoading && firebaseUser) {
+        if (!isFirebaseUserLoading && firebaseUser) {
             fetchUserData(firebaseUser.uid);
-        } else if (!isUserLoading && !firebaseUser) {
+        } else if (!isFirebaseUserLoading && !firebaseUser) {
             setUser(null);
             setIsLoaded(true);
         }
-    }, [firebaseUser, isUserLoading, fetchUserData]);
+    }, [firebaseUser, isFirebaseUserLoading, fetchUserData]);
     
     const generateReferralCode = (name: string) => {
         const namePart = name.split(' ')[0].toUpperCase().substring(0, 4);
@@ -123,10 +141,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            const firebaseUser = userCredential.user;
+            const newFirebaseUser = userCredential.user;
 
             const newUser: User = {
-                id: firebaseUser.uid,
+                id: newFirebaseUser.uid,
                 name,
                 email,
                 balance: 0,
@@ -142,14 +160,22 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
                 whatsappInviteCount: 0,
             };
 
-            const userDocRef = doc(firestore, 'users', firebaseUser.uid);
+            const userDocRef = doc(firestore, 'users', newFirebaseUser.uid);
             
-            await setDoc(userDocRef, newUser);
+            setDoc(userDocRef, newUser).catch(serverError => {
+                 const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'create',
+                    requestResourceData: newUser,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
+
 
             if (referralCode) {
                 await awardReferral({
                     referralCode,
-                    newUser: { id: firebaseUser.uid, name: name }
+                    newUser: { id: newFirebaseUser.uid, name: name }
                 });
             }
             
@@ -275,7 +301,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         user,
         firebaseUser,
         isAuthenticated: !!firebaseUser && !!user,
-        isUserLoading: isUserLoading || !isLoaded,
+        isUserLoading: isFirebaseUserLoading || !isLoaded,
         isLoaded,
         logout,
         signup,
@@ -316,3 +342,5 @@ export const useUser = () => {
     }
     return context;
 };
+
+    

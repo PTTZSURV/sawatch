@@ -1,12 +1,9 @@
 
 'use client';
 
-import { Toaster } from "@/components/ui/toaster";
-import { UserProvider } from '@/contexts/UserContext';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { ToastProvider } from '@/hooks/use-toast';
 import { type ReactNode } from "react";
-import { CurrencyProvider } from "@/contexts/CurrencyContext";
+import { Providers } from './Providers';
 
 export function AppProviders({
   children,
@@ -15,14 +12,9 @@ export function AppProviders({
 }) {
   return (
     <FirebaseClientProvider>
-      <ToastProvider>
-        <UserProvider>
-          <CurrencyProvider>
-            {children}
-            <Toaster />
-          </CurrencyProvider>
-        </UserProvider>
-      </ToastProvider>
+      <Providers>
+        {children}
+      </Providers>
     </FirebaseClientProvider>
   );
 }
