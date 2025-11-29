@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo, type ReactNode } from 'react';
@@ -13,7 +14,7 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
     // Initialize Firebase on the client side.
     // This will return null during server-side rendering.
     return initializeFirebase();
-  }, []); // Empty dependency array ensures this runs only once on mount
+  }, []);
 
   if (!firebaseServices.firebaseApp || !firebaseServices.auth || !firebaseServices.firestore) {
     // During SSR or if initialization fails, you can render a loading state or nothing.
